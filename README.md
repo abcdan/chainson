@@ -145,3 +145,11 @@ the tested commit with a matching tag such as `v0.0.14-a`. The workflow runs lin
 build and tests before publishing the verified tarball with provenance. Prerelease
 versions and releases marked as prereleases use `next`. Stable versions use
 `latest`. Merging a PR alone does not publish to npm.
+
+## Local file permissions
+
+Keep the database and its parent directory under the control of the application
+account. History uses real directories beneath that parent. Chainson refuses
+linked history directories and skips non-regular recovery candidates.
+The filesystem checks assume other users cannot replace directory entries
+during an operation. Use separate private directories for separate tenants.
