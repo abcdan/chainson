@@ -199,6 +199,12 @@ the tested commit with a matching tag such as <code>v0.0.14-a</code>. The workfl
 build and tests before publishing the verified tarball with provenance. Prerelease
 versions and releases marked as prereleases use <code>next</code>. Stable versions use
 <code>latest</code>. Merging a PR alone does not publish to npm.</p>
+<h2 id="local-file-permissions" class="tsd-anchor-link">Local file permissions<a href="#local-file-permissions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Keep the database and its parent directory under the control of the application
+account. History uses real directories beneath that parent. Chainson refuses
+linked history directories and skips non-regular recovery candidates.
+The filesystem checks assume other users cannot replace directory entries
+during an operation. Use separate private directories for separate tenants.</p>
 </div></div>
 <div class="col-sidebar">
 <div class="page-menu">
@@ -221,7 +227,8 @@ versions and releases marked as prereleases use <code>next</code>. Stable versio
 <li><a href="#benchmarks"><span>Benchmarks</span></a></li>
 <li><a href="#development"><span>Development</span></a></li>
 <li><a href="#license"><span>License</span></a></li>
-<li><a href="#publishing-to-npm"><span>Publishing to npm</span></a></li></ul></div></details></div>
+<li><a href="#publishing-to-npm"><span>Publishing to npm</span></a></li>
+<li><a href="#local-file-permissions"><span>Local file permissions</span></a></li></ul></div></details></div>
 <div class="site-menu">
 <nav class="tsd-navigation"><a href="modules.html">chainson</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
