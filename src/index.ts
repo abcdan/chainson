@@ -1,29 +1,45 @@
-import { log } from './modules/log';
-import { Options } from './models/options';
+import { SyncDatabase } from './modules/sync-api';
 import { join } from 'path';
+import { Options } from './models/options';
+import { AsyncDatabase } from './modules/api';
+import { run, runSync } from './modules/io';
+import { log } from './modules/log';
 import { Operations } from './modules/operations';
 import { ChainQueue } from './modules/queue';
 import { openFile } from './modules/recovery';
-import { runSync } from './modules/io';
 
-class Chainson extends Operations {
-  constructor(chainLocation = 'chainfile', output: string | Options = 'NORMAL') {
-    const file = join(chainLocation + '.json');
-    const options = typeof output === 'string' ? {} : output;
-    if (typeof options.history === 'number' && (!Number.isSafeInteger(options.history) || options.history <= 0))
+function* initialize(location: string, options: Options, blocking = false) {
+  const file = join(location + '.json');
+  try {
+    if (
+      options.history !== undefined &&
+      options.history !== 'change' &&
+      (!Number.isSafeInteger(options.history) || options.history <= 0)
+    )
       throw new RangeError('Invalid history interval');
     if (options.undoLimit !== undefined && (!Number.isSafeInteger(options.undoLimit) || options.undoLimit < 0))
       throw new RangeError('Invalid undo limit');
-    let result;
-    try {
-      result = runSync(openFile(file, options));
-      log(options, file, 'open');
-    } catch (error) {
-      log(options, file, 'open', error);
-      throw error;
-    }
-    const { data, text } = result;
-    super(data, new ChainQueue(file, text, options, data), options.undoLimit);
+    const { data, text } = yield* openFile(file, options);
+    log(options, file, 'open');
+    return [data, new ChainQueue(file, text, options, data, blocking), options.undoLimit] as const;
+  } catch (error) {
+    log(options, file, 'open', error);
+    throw error;
+  }
+}
+
+class Chainson extends Operations {
+  /** Legacy API with immediate in-memory mutations and queued persistence. */
+  constructor(chainLocation = 'chainfile', output: string | Options = 'NORMAL') {
+    super(...runSync(initialize(chainLocation, typeof output === 'string' ? {} : { ...output })));
+  }
+
+  public static async open(location = 'chainfile', options: Options = {}) {
+    return new AsyncDatabase(new Operations(...(await run(initialize(location, { ...options })))));
+  }
+
+  public static openSync(location = 'chainfile', options: Options = {}) {
+    return new SyncDatabase(new Operations(...runSync(initialize(location, { ...options }, true))));
   }
 }
 
