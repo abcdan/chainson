@@ -15,6 +15,8 @@ function isRecord(value: any): boolean {
 const owns = (object: object, key: string) => Object.prototype.hasOwnProperty.call(object, key);
 
 export function lookup(links: Links, key: string) {
+  if (links.has(key)) return { value: links.get(key) };
+  if (!key.includes('.')) return;
   const [root, ...parts] = segments(links, key);
   if (!links.has(root)) return;
   let value = links.get(root);
@@ -31,7 +33,7 @@ export function edit(links: Links, key: string, value: any, remove = false) {
   if (!parts.length) {
     if (remove) links.delete(root);
     else links.set(root, value);
-    return;
+    return root;
   }
   const copy = (item: any) => {
     if (!isRecord(item)) throw new TypeError('Expected an object along path ' + key);
@@ -48,6 +50,7 @@ export function edit(links: Links, key: string, value: any, remove = false) {
   if (remove) delete parent[leaf];
   else define(parent, leaf, value);
   links.set(root, branch);
+  return root;
 }
 
 function define(parent: object, key: string, value: any) {

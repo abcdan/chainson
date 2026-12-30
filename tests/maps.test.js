@@ -14,3 +14,10 @@ test('round trips nested Map values and ordinary objects resembling codec tags',
   assert.deepEqual(next.get('ordinary'), plain);
   assert.equal(next.get('$chainson'), 'key');
 });
+
+test('decode escaped Map tags only for opted-in chainfiles', () => {
+  const { parse } = require('../lib/modules/codec');
+  const tagged = String.raw`{"encoding":"maps-v1","chain":{"x":{"\u0024chainson":"map","entries":[["ok",true]]}}}`;
+  assert.equal(parse(tagged).chain.x.get('ok'), true);
+  assert.equal(parse(tagged.replace('maps-v1', 'legacy')).chain.x.$chainson, 'map');
+});

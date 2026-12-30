@@ -18,7 +18,9 @@ function decode(_key: string, value: any) {
 // Only interpret tags in files explicitly written with this codec.
 export function parse(text: string) {
   const raw = JSON.parse(text);
-  return raw && raw.encoding === 'maps-v1' ? JSON.parse(text, decode) : raw;
+  // Most files contain no tagged objects. A Unicode escape may hide a tag.
+  if (raw?.encoding !== 'maps-v1' || (!text.includes(tag) && !text.includes('\\u'))) return raw;
+  return JSON.parse(text, decode);
 }
 
 export function stringify(data: object) {
