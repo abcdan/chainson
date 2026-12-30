@@ -1,6 +1,6 @@
 const tag = '$chainson';
 
-function encode(this: any, key: string, value: any) {
+function encode(_key: string, value: any) {
   if (value instanceof Map) return { [tag]: 'map', entries: Array.from(value) };
   if (value && Object.prototype.hasOwnProperty.call(value, tag)) {
     return { [tag]: 'object', entries: Object.entries(value) };
@@ -8,7 +8,7 @@ function encode(this: any, key: string, value: any) {
   return value;
 }
 
-function decode(key: string, value: any) {
+function decode(_key: string, value: any) {
   if (!value || !Object.prototype.hasOwnProperty.call(value, tag)) return value;
   if (value[tag] === 'map') return new Map(value.entries);
   if (value[tag] === 'object') return Object.fromEntries(value.entries);

@@ -8,7 +8,10 @@ import { locked } from './lock';
 import { storeToDisk } from './storage';
 
 export class FileValidator {
-  constructor(private readonly file: string, private readonly options: Options) {}
+  constructor(
+    private readonly file: string,
+    private readonly options: Options,
+  ) {}
 
   public *prepare() {
     const file = this.file;

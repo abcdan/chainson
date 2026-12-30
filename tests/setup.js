@@ -1,11 +1,10 @@
-const fs = require('fs')
-const path = require('path')
+const fs = require('node:fs');
+const path = require('node:path');
+const { test } = require('node:test');
 
-beforeEach(() => {
-  const dir = fs.mkdtempSync(path.join(__dirname, '.chain-'))
-  global.locationBase = path.join(dir, 'testchain')
-})
-
-afterEach(() => {
-  fs.rmSync(path.dirname(global.locationBase), { recursive: true, force: true })
-})
+module.exports = (name, callback) =>
+  test(name, (t) => {
+    const dir = fs.mkdtempSync(path.join(__dirname, '.chain-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    return callback(path.join(dir, 'testchain'));
+  });
