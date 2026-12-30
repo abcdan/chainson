@@ -2,6 +2,7 @@ const Chainson = require('../lib/index')
 
 describe('Altering chain', () => {
   const chain = new Chainson(chainLocation = './testchain')
+  afterAll(() => chain.flush())
 
   test('Add to chain', () => {
     chain.add('hello', 'world')
