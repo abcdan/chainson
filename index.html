@@ -17,17 +17,14 @@
 <a href="https://snyk.io/test/github/abcdan/chainson?targetFile=package.json"><img src="https://snyk.io/test/github/abcdan/chainson/badge.svg?targetFile=package.json" alt="Known Vulnerabilities" data-canonical-src="https://snyk.io/test/github/abcdan/chainson?targetFile=package.json" style="max-width:100%;"></a>
 <a href="https://ecologi.com/lngzl?r=6005cc57f70194001deaedfa"><img src="https://img.shields.io/ecologi/trees/lngzl" alt="Ecologi (Trees)"></a></p>
 <p>🪐 Chainson is a database-backed Map with zero dependencies for Node.js</p>
-<p>Chainson is in alpha. Pin the version you test and keep a backup before upgrading.</p>
-<h2 id="installing-the-alpha" class="tsd-anchor-link">Installing the alpha<a href="#installing-the-alpha" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
-<p>Use Node.js 22 or 24, or Bun 1.5. Run one of these commands in your project.
-The <code>next</code> tag selects the newest alpha. Save the exact version and commit the
-lockfile for the package manager you use. The default <code>latest</code> tag can lag behind
-and older releases lack the APIs below.</p>
+<h2 id="installing" class="tsd-anchor-link">Installing<a href="#installing" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Use Node.js 22 or 24, or Bun 1.5. The default npm tag installs the stable
+release. Commit your lockfile to reproduce the same version in CI.</p>
 <table>
 <thead>
 <tr>
 <th>Manager</th>
-<th>Install or update to the newest alpha</th>
+<th>Install the stable version</th>
 <th>Reinstall in CI</th>
 <th>Run the example</th>
 </tr>
@@ -35,25 +32,25 @@ and older releases lack the APIs below.</p>
 <tbody>
 <tr>
 <td>npm</td>
-<td><code>npm install --save-exact chainson@next</code></td>
+<td><code>npm install --save-exact chainson</code></td>
 <td><code>npm ci</code></td>
 <td><code>node demo.mjs</code></td>
 </tr>
 <tr>
 <td>pnpm</td>
-<td><code>pnpm add --save-exact chainson@next</code></td>
+<td><code>pnpm add --save-exact chainson</code></td>
 <td><code>pnpm install --frozen-lockfile</code></td>
 <td><code>pnpm exec node demo.mjs</code></td>
 </tr>
 <tr>
 <td>Bun</td>
-<td><code>bun add --exact chainson@next</code></td>
+<td><code>bun add --exact chainson</code></td>
 <td><code>bun install --frozen-lockfile</code></td>
 <td><code>bun demo.mjs</code></td>
 </tr>
 <tr>
 <td>Yarn 4</td>
-<td><code>yarn add --exact chainson@next</code></td>
+<td><code>yarn add --exact chainson</code></td>
 <td><code>yarn install --immutable</code></td>
 <td><code>yarn node demo.mjs</code></td>
 </tr>
@@ -69,8 +66,40 @@ changes a name, undoes the change, then reopens the file and prints <code>Ada</c
 
 <p>For CommonJS, use <code>const Chainson = require('chainson')</code> and wrap the awaited
 calls in an async function. TypeScript declarations are included.
-To reproduce an earlier release, replace <code>@next</code> with its exact version, for
-example <code>@0.0.14-a</code>. Back up your data before switching versions.</p>
+To pin a specific release, use a package specifier such as <code>chainson@1.0.0</code>.
+The <code>next</code> tag is reserved for prereleases and can point to an older version.</p>
+<h2 id="upgrading-from-an-alpha" class="tsd-anchor-link">Upgrading from an alpha<a href="#upgrading-from-an-alpha" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Keep a backup before upgrading. The top-level <code>version</code> in the JSON file
+identifies the format. Opening a valid file leaves its bytes untouched.
+Saving keeps the original version and existing keys.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Result of setting <code>user.name</code> to <code>Ada</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original files through <code>0.0.13-a</code></td>
+<td><code>{&quot;user.name&quot;:&quot;Ada&quot;}</code></td>
+</tr>
+<tr>
+<td><code>0.0.14-a</code> through <code>0.0.18-a</code> and new <code>1.0.0</code> files</td>
+<td><code>{&quot;user&quot;:{&quot;name&quot;:&quot;Ada&quot;}}</code></td>
+</tr>
+</tbody>
+</table>
+<p>Files upgraded by the path-aware alphas can still carry an earlier version.
+Chainson recognizes their <code>maps-v1</code> encoding and retains nested behavior.
+Existing literal keys always take priority. Chainson never automatically
+splits a stored key, even if a nested field with the same name exists.</p>
+<p><strong>Creating a new file from legacy code?</strong> Use
+<code>new Chainson('people', { paths: false })</code> if dots must stay literal.
+Pass <code>{ paths: true }</code> to enable paths for new keys on a legacy file.
+All three APIs accept this option. An explicit choice persists on the next write.
+Older clients cannot read every new feature. Avoid mixing versions when using
+Map values or undo history.</p>
 <h2 id="using-chainson" class="tsd-anchor-link">Using Chainson<a href="#using-chainson" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <p>Chainson stores one in-memory Map per instance. Use a file path without the
 <code>.json</code> suffix. Its parent directory must already exist. Chainson needs a
@@ -117,7 +146,7 @@ regular file and permission to create sibling files for locks and atomic writes.
 </tr>
 </tbody>
 </table>
-<p>Dotted keys traverse plain objects. Existing literal dotted keys take priority.
+<p>In path mode, dotted keys traverse plain objects. Existing literal dotted keys take priority.
 Writing through a scalar, array or Map throws. Use JSON-compatible values or
 nested Maps with JSON-compatible entries. Object identity does not survive
 reopening. JSON omits undefined object fields. Avoid circular values and BigInt.
@@ -133,6 +162,11 @@ clients cannot decode the new Map encoding.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>paths</code></td>
+<td>File format</td>
+<td>Interpret dotted keys as nested paths. See the upgrade guide above.</td>
+</tr>
 <tr>
 <td><code>includeSuccess</code></td>
 <td><code>true</code></td>
@@ -195,7 +229,7 @@ Target the latest version branch with feature PRs, then merge that branch into
 Use owner <code>abcdan</code>, repository <code>chainson</code> and workflow filename <code>publish.yml</code>.
 Leave the environment blank. The workflow uses OIDC and requires no npm token.</p>
 <p>Update the package and lockfile version together. Publish a GitHub Release from
-the tested commit with a matching tag such as <code>v0.0.14-a</code>. The workflow runs lint,
+the tested commit with a matching tag such as <code>v1.0.0</code>. The workflow runs lint,
 build and tests before publishing the verified tarball with provenance. Prerelease
 versions and releases marked as prereleases use <code>next</code>. Stable versions use
 <code>latest</code>. Merging a PR alone does not publish to npm.</p>
@@ -227,7 +261,8 @@ encodings always stop the open operation, even with restoration enabled.</p>
 <h3>On This Page</h3></summary>
 <div class="tsd-accordion-details"><a href="#chainson"><span>chainson</span></a>
 <ul>
-<li><a href="#installing-the-alpha"><span>Installing the alpha</span></a></li>
+<li><a href="#installing"><span>Installing</span></a></li>
+<li><a href="#upgrading-from-an-alpha"><span>Upgrading from an alpha</span></a></li>
 <li><a href="#using-chainson"><span>Using <wbr/>Chainson</span></a></li>
 <li><a href="#persistence-and-recovery"><span>Persistence and recovery</span></a></li>
 <li><a href="#benchmarks"><span>Benchmarks</span></a></li>
