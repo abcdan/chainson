@@ -16,7 +16,7 @@ export class FileValidator {
     this.checkAccess(fs.constants.W_OK, NoWritePermissions);
     const stats = fs.statSync(this.file);
     if (!stats.isFile()) throw new Error('Expected a regular chainfile');
-    if (!stats.size) {
+    if (!stats.size && !this.options.autoRestore) {
       if (this.options.initializeEmpty === false) throw new Error('Empty chainfile');
       this.initialize('w');
     }
