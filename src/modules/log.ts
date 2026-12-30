@@ -2,7 +2,8 @@ import { LogEntry, Options } from '../models/options';
 
 export function log(options: Options, file: string, event: LogEntry['event'], error?: unknown) {
   if (!options.logger) return;
-  const code = error instanceof Error ? (error as NodeJS.ErrnoException).code || error.name : undefined;
+  const reason = error as NodeJS.ErrnoException | undefined;
+  const code = reason?.code || reason?.name;
   try {
     const result = options.logger({
       timestamp: new Date().toISOString(),
