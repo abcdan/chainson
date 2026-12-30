@@ -1,14 +1,16 @@
 import { join } from 'path';
 import { Options } from '../models/options';
 import { historyDirectory, recent } from './history';
-import { list, read } from './io';
+import { locked } from './lock';
+import { createChainfile } from './default-chain';
+import { create, list, read } from './io';
 import { log } from './log';
 import { merge } from './merge';
 import { serialize, storeToDisk } from './storage';
 import { inspect, VersionError } from './validate-chain';
 import { FileValidator } from './validate-file';
 
-function* restore(file: string) {
+function* findBackup(file: string) {
   const dir = historyDirectory(file);
   let names: string[] = [];
   try {
@@ -24,11 +26,24 @@ function* restore(file: string) {
       // Ignore malformed backups, but propagate I/O errors.
     }
   }
-  throw new Error('No usable chainfile backup');
+  if (names.length) throw new Error('No usable chainfile backup');
+}
+
+function* restore(file: string) {
+  const data = yield* findBackup(file);
+  if (!data) throw new Error('No usable chainfile backup');
+  return data;
 }
 
 export function* openFile(file: string, options: Options) {
   const text = yield* new FileValidator(file, options).prepare();
+  if (text === undefined) {
+    const backup = options.autoRestore && options.repair !== false ? yield* findBackup(file) : undefined;
+    const initial = backup ? serialize(backup) : createChainfile(options.includeSuccess);
+    yield* locked(file, () => create(file, initial));
+    if (backup) log(options, file, 'restore');
+    return { data: inspect(initial).data, text: initial };
+  }
   let current;
   try {
     current = inspect(text);

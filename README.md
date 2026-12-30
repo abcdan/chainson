@@ -71,7 +71,7 @@ clients cannot decode the new Map encoding.
 | `initializeEmpty` | `true` | Initialize zero-byte files unless restoration is enabled. Set false to reject them. |
 | `repair` | `true` | Fill missing version or timestamp metadata and preserve the original in a sibling `.bak` file. Set false to reject repairs and restoration. |
 | `history` | Off | Archive the preceding revision under `Chainhistory/<filename>/` on every change with `'change'`, or at most once per interval in milliseconds, such as `300000`. No timer runs while idle. |
-| `autoRestore` | Off | Set true to recover an unreadable JSON structure from the latest usable snapshot. Use `'merge'` to also fill missing fields during metadata repair. Current values take precedence. |
+| `autoRestore` | Off | Set true to recover a missing or malformed file from the latest usable snapshot. Use `'merge'` to also fill missing fields during metadata repair. Current values take precedence. |
 | `undoLimit` | `0` | Keep this many prior Map snapshots inside the chainfile. Set on every open to keep recording. |
 | `logger` | Off | Receive events with timestamp, level, file, event and optional error code. Values are omitted. |
 

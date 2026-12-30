@@ -8,7 +8,7 @@ export function historyDirectory(file: string) {
 
 export function recent(names: string[]) {
   return names
-    .filter((name) => /^\d+-\d+-[a-f0-9]+\.json$/.test(name))
+    .filter((name) => /^\d+-(?:\d+-)?\d+-[a-f0-9]+\.json$/.test(name))
     .sort()
     .reverse();
 }
@@ -23,5 +23,7 @@ export function* archive(file: string, previous: string, owner: string, policy: 
     const latest = recent(yield* list(dir))[0];
     if (latest && now - Number(latest.split('-')[0]) < policy) return;
   }
-  yield* create(join(dir, now + '-' + owner + '.json'), previous);
+  // A blocking writer can commit several times in one millisecond.
+  const sequence = process.hrtime.bigint().toString().padStart(20, '0');
+  yield* create(join(dir, [now, sequence, owner].join('-') + '.json'), previous);
 }

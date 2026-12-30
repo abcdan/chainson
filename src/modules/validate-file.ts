@@ -3,8 +3,7 @@ import { NoReadPermissions } from '../errors/file/no-read-permissions';
 import { NoWritePermissions } from '../errors/file/no-write-permissions';
 import { Options } from '../models/options';
 import { createChainfile } from './default-chain';
-import { access, create, read, stat } from './io';
-import { locked } from './lock';
+import { access, read, stat } from './io';
 import { storeToDisk } from './storage';
 
 export class FileValidator {
@@ -20,9 +19,7 @@ export class FileValidator {
       stats = yield* stat(file);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-      const fresh = createChainfile(this.options.includeSuccess);
-      yield* locked(file, () => create(file, fresh));
-      return fresh;
+      return undefined;
     }
     if (!stats.isFile()) throw new Error('Expected a regular chainfile');
     yield* this.checkAccess(constants.R_OK, NoReadPermissions);
