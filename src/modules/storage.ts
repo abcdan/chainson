@@ -1,66 +1,15 @@
 import * as fs from 'fs';
 import { Chainfile } from '../models/chainfile';
-import { createChainfile } from './default-chain';
 
-/**
- * Write a fresh chainfile to the disk
- * @param chainLocation location of the chainfile
- */
-export function createFile(chainLocation: string) {
-  fs.writeFileSync(chainLocation, createChainfile());
+export function loadFromDisk(file: string): Chainfile {
+  const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  return { ...data, chain: new Map(Object.entries(data.chain)) };
 }
 
-/**
- * Load the chainfile from the disk
- * @param chainLocation location of the chainfile
- */
-export function loadFromDisk(chainLocation: string): Chainfile {
-  const data = JSON.parse(fs.readFileSync(chainLocation, 'utf8'));
-  data.chain = jsonToMap(data.chain);
-  return data as Chainfile;
+export function serialize(data: Chainfile): string {
+  return JSON.stringify({ ...data, chain: Object.fromEntries(data.chain), updatedAt: new Date() });
 }
 
-/**
- * Convert the raw JSON chain into the map that you can work with
- * @param chain chain json data
- */
-function jsonToMap(chain: object): Map<string, object> {
-  // TODO: Optimize for speed
-  const tempChain = new Map<string, object>();
-  for (const [key, value] of Object.entries(chain)) {
-    tempChain.set(key, value);
-  }
-
-  return tempChain;
-}
-
-/**
- * Safely write the file the chain to the disk
- * Do not call this function outside of the queue without a proper reason.
- * @param chainLocation chainfile location
- * @param chainfile chainfile contents
- */
-export function storeToDisk(chainLocation: string, chainfile: Chainfile): Promise<boolean> {
-  const tempChain = Object.assign({}, chainfile) as any;
-  tempChain.chain = mapToObject(chainfile.chain);
-  tempChain.updatedAt = new Date();
-  const chainJson = JSON.stringify(tempChain);
-  return new Promise((resolve, reject) => {
-    fs.writeFile(chainLocation, chainJson, (err) => {
-      if (err) {
-        reject(err);
-      } else {
-        resolve(true);
-      }
-    });
-  });
-}
-
-/**
- * Converst a map into an object (to store it)
- * @see https://gist.github.com/lukehorvat/133e2293ba6ae96a35ba#gistcomment-2624332
- * @param map map that needs to be converted
- */
-export function mapToObject(map: Map<string, any>) {
-  return Array.from(map.entries()).reduce((main, [key, value]) => ({ ...main, [key]: value }), {});
+export async function storeToDisk(file: string, data: Chainfile) {
+  await fs.promises.writeFile(file, serialize(data));
 }
