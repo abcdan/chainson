@@ -1,3 +1,4 @@
+import { log } from './log';
 import { Options } from '../models/options';
 import { Chainfile } from '../models/chainfile';
 import { serialize, storeToDisk } from './storage';
@@ -11,8 +12,14 @@ export class ChainQueue {
   public add(data: Chainfile) {
     const snapshot = serialize(data);
     this.pending = this.pending.then(async () => {
-      await storeToDisk(this.file, snapshot, this.revision, this.options);
-      this.revision = snapshot;
+      try {
+        await storeToDisk(this.file, snapshot, this.revision, this.options);
+        this.revision = snapshot;
+        log(this.options, this.file, 'write');
+      } catch (error) {
+        log(this.options, this.file, 'write', error);
+        throw error;
+      }
     });
     // Legacy callers may issue writes without awaiting them.
     this.pending.catch(() => undefined);

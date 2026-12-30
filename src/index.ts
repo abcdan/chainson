@@ -1,3 +1,4 @@
+import { log } from './modules/log';
 import { Options } from './models/options';
 import { join } from 'path';
 import { Operations } from './modules/operations';
@@ -13,8 +14,16 @@ class Chainson extends Operations {
       throw new RangeError('Invalid history interval');
     if (options.undoLimit !== undefined && (!Number.isSafeInteger(options.undoLimit) || options.undoLimit < 0))
       throw new RangeError('Invalid undo limit');
-    new FileValidator(file, options).prepare();
-    const { data, text } = openSync(file, options);
+    let result;
+    try {
+      new FileValidator(file, options).prepare();
+      result = openSync(file, options);
+      log(options, file, 'open');
+    } catch (error) {
+      log(options, file, 'open', error);
+      throw error;
+    }
+    const { data, text } = result;
     super(data, new ChainQueue(file, text, options), options.undoLimit);
   }
 }

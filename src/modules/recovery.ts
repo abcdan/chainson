@@ -1,3 +1,4 @@
+import { log } from './log';
 import { merge } from './merge';
 import * as fs from 'fs';
 import { Options } from '../models/options';
@@ -29,6 +30,7 @@ function resolveSync(file: string, text: string, options: Options) {
     return result;
   } catch (error) {
     if (!options.autoRestore || error instanceof VersionError) throw error;
+    log(options, file, 'restore');
     return { data: restoreSync(file), repaired: true };
   }
 }
@@ -50,5 +52,6 @@ export function openSync(file: string, options: Options) {
       fs.rmSync(temp, { force: true });
     }
   });
+  log(options, file, 'repair');
   return { data, text: fixed };
 }
