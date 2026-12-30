@@ -1,9 +1,9 @@
 import { join } from 'path';
 import { Options } from '../models/options';
-import { historyDirectory, recent } from './history';
+import { checkedHistory, recent } from './history';
 import { locked } from './lock';
 import { createChainfile } from './default-chain';
-import { create, list, read } from './io';
+import { create, list, read, stat } from './io';
 import { log } from './log';
 import { merge } from './merge';
 import { serialize, storeToDisk } from './storage';
@@ -11,15 +11,18 @@ import { inspect, VersionError } from './validate-chain';
 import { FileValidator } from './validate-file';
 
 function* findBackup(file: string) {
-  const dir = historyDirectory(file);
-  let names: string[] = [];
+  let dir;
   try {
-    names = yield* list(dir);
+    dir = yield* checkedHistory(file, false);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
+    throw error;
   }
-  for (const name of recent(names)) {
-    const candidate = yield* read(join(dir, name));
+  const names = recent(yield* list(dir));
+  for (const name of names) {
+    const path = join(dir, name);
+    if (!(yield* stat(path)).isFile()) continue;
+    const candidate = yield* read(path);
     try {
       return inspect(candidate).data;
     } catch {

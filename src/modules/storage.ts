@@ -21,11 +21,12 @@ export function storeToDisk(file: string, snapshot: string, expected: string, op
       yield* archive(file, expected, owner, options.history);
     }
     const temporary = file + '.' + owner + '.tmp';
+    yield* create(temporary, snapshot, stats.mode & 0o777);
     try {
-      yield* create(temporary, snapshot, stats.mode);
       yield* rename(temporary, file);
-    } finally {
+    } catch (error) {
       yield* remove(temporary);
+      throw error;
     }
   });
 }
