@@ -205,6 +205,12 @@ account. History uses real directories beneath that parent. Chainson refuses
 linked history directories and skips non-regular recovery candidates.
 The filesystem checks assume other users cannot replace directory entries
 during an operation. Use separate private directories for separate tenants.</p>
+<h2 id="data-validation" class="tsd-anchor-link">Data validation<a href="#data-validation" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Use distinct, JSON-compatible keys for nested Maps. For example, <code>null</code> and
+<code>NaN</code> both serialize as <code>null</code>. Chainson rejects a write that would collapse
+multiple entries into the same key. Malformed tagged data is rejected on
+open unless you explicitly enable restoration. Unknown versions and unknown
+encodings always stop the open operation, even with restoration enabled.</p>
 </div></div>
 <div class="col-sidebar">
 <div class="page-menu">
@@ -228,7 +234,8 @@ during an operation. Use separate private directories for separate tenants.</p>
 <li><a href="#development"><span>Development</span></a></li>
 <li><a href="#license"><span>License</span></a></li>
 <li><a href="#publishing-to-npm"><span>Publishing to npm</span></a></li>
-<li><a href="#local-file-permissions"><span>Local file permissions</span></a></li></ul></div></details></div>
+<li><a href="#local-file-permissions"><span>Local file permissions</span></a></li>
+<li><a href="#data-validation"><span>Data validation</span></a></li></ul></div></details></div>
 <div class="site-menu">
 <nav class="tsd-navigation"><a href="modules.html">chainson</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
