@@ -1,26 +1,31 @@
-import { archive } from './history';
-import { Options } from '../models/options';
-import { checkRevision, locked } from './lock';
-import { stringify } from './codec';
-import * as fs from 'fs';
 import { Chainfile } from '../models/chainfile';
+import { Options } from '../models/options';
+import { stringify } from './codec';
+import { archive } from './history';
+import { create, read, remove, rename, stat } from './io';
+import { locked } from './lock';
 
 export function serialize(data: Chainfile): string {
   return stringify({ ...data, chain: Object.fromEntries(data.chain), updatedAt: new Date() });
 }
 
-export async function storeToDisk(file: string, snapshot: string, expected: string, options: Options) {
-  const io = fs.promises;
-  await locked(file, async (owner) => {
-    checkRevision(await io.readFile(file, 'utf8'), expected);
-    await archive(file, expected, owner, options.history);
+export function storeToDisk(file: string, snapshot: string, expected: string, options: Options, repair = false) {
+  return locked(file, function* (owner) {
+    const stats = yield* stat(file);
+    if (!stats.isFile() || (yield* read(file)) !== expected) {
+      throw new Error('Chainfile changed on disk. Reopen before writing.');
+    }
+    if (repair) {
+      if (expected) yield* create(file + '.' + owner + '.bak', expected);
+    } else {
+      yield* archive(file, expected, owner, options.history);
+    }
     const temporary = file + '.' + owner + '.tmp';
-    const { mode } = await io.stat(file);
     try {
-      await io.writeFile(temporary, snapshot, { flag: 'wx', mode });
-      await io.rename(temporary, file);
+      yield* create(temporary, snapshot, stats.mode);
+      yield* rename(temporary, file);
     } finally {
-      await io.rm(temporary, { force: true });
+      yield* remove(temporary);
     }
   });
 }
