@@ -1,4 +1,4 @@
-import { run } from './io';
+import { run, runSync } from './io';
 import { inspect } from './validate-chain';
 import { log } from './log';
 import { Options } from '../models/options';
@@ -15,6 +15,7 @@ export class ChainQueue {
     private revision: string,
     private readonly options: Options,
     private readonly live: Chainfile,
+    private readonly blocking = false,
   ) {}
 
   public add(data: Chainfile) {
@@ -22,6 +23,12 @@ export class ChainQueue {
     let snapshot: string;
     try {
       snapshot = serialize(data);
+      if (this.blocking) {
+        runSync(storeToDisk(this.file, snapshot, this.revision, this.options));
+        this.revision = snapshot;
+        log(this.options, this.file, 'write');
+        return;
+      }
     } catch (error) {
       log(this.options, this.file, 'write', error);
       throw error;
