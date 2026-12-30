@@ -1,3 +1,5 @@
+import { parse, stringify } from './codec';
+import { record } from './validate-chain';
 import { edit, lookup } from './parser';
 import { LinkAlreadyExists } from '../errors/chain/link-already-exists';
 import { NoLinkFound } from '../errors/chain/no-link';
@@ -5,7 +7,11 @@ import { Chainfile } from '../models/chainfile';
 import { ChainQueue } from './queue';
 
 export class Operations {
-  constructor(protected readonly data: Chainfile, protected readonly queue: ChainQueue) {}
+  constructor(
+    protected readonly data: Chainfile,
+    protected readonly queue: ChainQueue,
+    private readonly undoLimit = 0,
+  ) {}
 
   public full(): Map<string, any> {
     return this.data.chain;
@@ -30,8 +36,7 @@ export class Operations {
   }
 
   public set(key: string, value: any) {
-    edit(this.full(), key, value);
-    this.forceStore();
+    this.change(key, value);
   }
 
   public update(key: string, value: any) {
@@ -41,8 +46,7 @@ export class Operations {
 
   public delete(key: string) {
     this.requireKey(key);
-    edit(this.full(), key, undefined, true);
-    this.forceStore();
+    this.change(key, undefined, true);
   }
 
   public remove(key: string) {
@@ -56,6 +60,32 @@ export class Operations {
 
   public flush() {
     return this.queue.flush();
+  }
+
+  public undo() {
+    const history = this.data.history;
+    if (!history || !history.length) return false;
+    const previous = parse(history[history.length - 1]);
+    if (!record(previous.chain)) throw new Error('Invalid undo snapshot');
+    this.commit(new Map(Object.entries(previous.chain)), history.slice(0, -1));
+    return true;
+  }
+
+  private change(key: string, value: any, remove = false) {
+    const next = new Map(this.full());
+    edit(next, key, value, remove);
+    const history = this.undoLimit
+      ? [...(this.data.history || []), stringify({ chain: Object.fromEntries(this.full()) })].slice(-this.undoLimit)
+      : undefined;
+    this.commit(next, history);
+  }
+
+  private commit(chain: Map<string, any>, history?: string[]) {
+    this.queue.add({ ...this.data, chain, history });
+    // Preserve references previously returned by full().
+    this.data.chain.clear();
+    chain.forEach((value, key) => this.data.chain.set(key, value));
+    this.data.history = history;
   }
 
   private requireKey(key: string) {
