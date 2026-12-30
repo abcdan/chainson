@@ -19,3 +19,19 @@ test.each(['{', '{"chain":[]}', '{"chain":{},"version":"9.0.0"}'])('rejects %s w
   expect(() => new Chainson(locationBase)).toThrow()
   expect(fs.readFileSync(locationBase + '.json', 'utf8')).toBe(raw)
 })
+
+test('restore is opt-in, skips torn backups and refuses future versions', async () => {
+  const file = locationBase + '.json'
+  const db = new Chainson(locationBase, { history: 'change' })
+  db.set('item', 1)
+  db.set('item', 2)
+  await db.flush()
+  const dir = require('../lib/modules/history').historyDirectory(file)
+  fs.writeFileSync(path.join(dir, '9999999999999-1-ab.json'), '{')
+  fs.writeFileSync(file, '{"version":"1.0.0","chain":{}}')
+  expect(() => new Chainson(locationBase, { autoRestore: true })).toThrow('version')
+  fs.writeFileSync(file, '{')
+  expect(() => new Chainson(locationBase)).toThrow()
+  expect(new Chainson(locationBase, { autoRestore: true }).get('item')).toBe(1)
+  expect(new Chainson(locationBase).get('item')).toBe(1)
+})
