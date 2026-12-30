@@ -128,3 +128,15 @@ _Refresh for a new one!_
 
 ## License
 The library is released under an Apache 2.0 License.
+
+## Publishing to npm
+
+Configure a GitHub Actions trusted publisher in the npm settings for `chainson`.
+Use owner `abcdan`, repository `chainson` and workflow filename `publish.yml`.
+Leave the environment blank. The workflow uses OIDC and requires no npm token.
+
+Update the package and lockfile version together. Publish a GitHub Release from
+the tested commit with a matching tag such as `v0.0.14-a`. The workflow runs lint,
+build and tests before publishing the verified tarball with provenance. Prerelease
+versions and releases marked as prereleases use `next`. Stable versions use
+`latest`. Merging a PR alone does not publish to npm.
