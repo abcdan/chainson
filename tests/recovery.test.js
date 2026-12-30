@@ -48,3 +48,17 @@ test('merge fills missing fields without replacing newer falsy values', async (l
   const merged = new Chainson(locationBase, { autoRestore: 'merge' });
   assert.deepEqual(merged.get('person'), { name: 'Ada', active: false });
 });
+
+test('missing file uses the latest backup even for writes in one millisecond', (locationBase) => {
+  const db = Chainson.openSync(locationBase, { history: 'change', autoRestore: true });
+  const now = Date.now;
+  try {
+    Date.now = () => 1700000000000;
+    for (let i = 0; i < 10; i++) db.setSync('count', i);
+  } finally {
+    Date.now = now;
+  }
+  fs.unlinkSync(locationBase + '.json');
+  const restored = Chainson.openSync(locationBase, { autoRestore: true });
+  assert.equal(restored.getSync('count'), 8);
+});
