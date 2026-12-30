@@ -1,4 +1,6 @@
 export interface Options {
+  /** Interpret dotted strings as paths. Existing literal keys always win. */
+  paths?: boolean;
   logger?: (entry: LogEntry) => void;
   undoLimit?: number;
   autoRestore?: boolean | 'merge';

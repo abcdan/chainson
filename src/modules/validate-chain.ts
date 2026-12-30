@@ -9,11 +9,13 @@ export function record(value: any) {
 }
 
 function checkVersion(version: string) {
-  // Support earlier Chainson alpha patch releases, never silently downgrade newer files.
-  const match = typeof version === 'string' && /^0\.0\.(0|[1-9]\d*)-a$/.exec(version);
-  if (version !== general.version && (!match || Number(match[1]) > parseInt(general.version.split('.')[2], 10))) {
-    throw new VersionError('Unsupported chainfile version: ' + version);
-  }
+  // The supported alpha range must not depend on the stable package's patch number.
+  if (
+    typeof version === 'string' &&
+    (/^0\.0\.([1-9]|1[0-8])-a$/.test(version) || version === '1.0.0' || version === general.version)
+  )
+    return;
+  throw new VersionError('Unsupported chainfile version: ' + version);
 }
 
 function timestamp(value: any) {
@@ -27,6 +29,7 @@ export function inspect(text: string) {
   if (envelope.version !== undefined) checkVersion(envelope.version);
   if (envelope.encoding !== undefined && envelope.encoding !== 'maps-v1')
     throw new VersionError('Unknown chainfile encoding');
+  if (envelope.paths !== undefined && typeof envelope.paths !== 'boolean') throw new Error('Invalid paths setting');
   const raw = parse(text, envelope);
   if (!record(raw)) throw new Error('Invalid chainfile');
   if (!record(raw.chain)) throw new Error('Invalid chain data');
@@ -40,6 +43,8 @@ export function inspect(text: string) {
   const updated = timestamp(raw.updatedAt);
   const data: Chainfile = {
     ...raw,
+    // Decide the legacy mode before repair can add an encoding marker.
+    paths: raw.paths ?? (/^0\.0\.([1-9]|1[0-3])-a$/.test(raw.version) ? raw.encoding === 'maps-v1' : undefined),
     version: raw.version || general.version,
     createdAt: created || updated || new Date(),
     updatedAt: updated || created || new Date(),

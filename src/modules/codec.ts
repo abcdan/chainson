@@ -35,7 +35,14 @@ export function parse(text: string, raw = JSON.parse(text)) {
 }
 
 export function stringify(data: object) {
-  const text = JSON.stringify({ ...data, encoding: 'maps-v1' }, encode);
+  let hasMap = false;
+  const text = JSON.stringify({ ...data, encoding: 'maps-v1' }, (key, value) => {
+    if (value instanceof Map) hasMap = true;
+    return encode(key, value);
+  });
+  // Plain JSON must remain readable by clients predating the Map codec,
+  // even when a user has stored a literal $chainson property.
+  if (!hasMap && text.includes(tag)) return JSON.stringify({ ...data, encoding: undefined });
   // Distinct keys can serialize to the same value (e.g. NaN and null).
   // Reject an unreadable snapshot before it reaches the write queue.
   if (text.includes(tag)) JSON.parse(text, decode);

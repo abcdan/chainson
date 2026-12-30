@@ -14,9 +14,9 @@ function isRecord(value: any): boolean {
 
 const owns = (object: object, key: string) => Object.prototype.hasOwnProperty.call(object, key);
 
-export function lookup(links: Links, key: string) {
+export function lookup(links: Links, key: string, paths: boolean) {
   if (links.has(key)) return { value: links.get(key) };
-  if (!key.includes('.')) return;
+  if (!paths || !key.includes('.')) return;
   const [root, ...parts] = segments(links, key);
   if (!links.has(root)) return;
   let value = links.get(root);
@@ -28,8 +28,8 @@ export function lookup(links: Links, key: string) {
 }
 
 /** Copy the edited path so inherited properties and caller-owned objects are never mutated. */
-export function edit(links: Links, key: string, value: any, remove = false) {
-  const [root, ...parts] = segments(links, key);
+export function edit(links: Links, key: string, value: any, remove: boolean, paths: boolean) {
+  const [root, ...parts] = paths ? segments(links, key) : [key];
   if (!parts.length) {
     if (remove) links.delete(root);
     else links.set(root, value);
