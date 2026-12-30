@@ -53,3 +53,19 @@ jobs:
           tag=latest
           if [[ "$PRERELEASE" == true || "$GITHUB_REF_NAME" == *-* ]]; then tag=next; fi
           npm publish ./chainson-*.tgz --ignore-scripts --access public --provenance --tag "$tag"
+      - name: Confirm published version and distribution tag
+        env:
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          tag=latest
+          if [[ "$GITHUB_REF_NAME" == *-* || "$PRERELEASE" == true ]]; then tag=next; fi
+          version="${GITHUB_REF_NAME#v}"
+          for delay in 0 5 10 20 40 80 160; do
+            sleep "$delay"
+            if [[ "$(npm view "chainson@$tag" version --prefer-online --fetch-retries=1)" == "$version" ]]; then
+              echo "Confirmed chainson@$version on $tag"
+              exit 0
+            fi
+          done
+          echo "Publication succeeded but the registry tag could not be verified."
+          exit 1
