@@ -1,17 +1,18 @@
 {
   "name": "chainson",
-  "version": "0.0.14-a",
+  "version": "0.0.15-a",
   "description": "🪐 chainson is JSON file database with zero dependencies.",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
   "scripts": {
     "test": "node --test tests/*.test.js",
     "build": "tsc",
-    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.js\" \"examples/**/*.js\"",
-    "lint": "prettier --check \"src/**/*.ts\" \"tests/**/*.js\" \"examples/**/*.js\" && tsc --noEmit --noUnusedLocals --noUnusedParameters",
+    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.js\" \"examples/**/*.js\" \"benchmarks/**/*.js\"",
+    "lint": "prettier --check \"src/**/*.ts\" \"tests/**/*.js\" \"examples/**/*.js\" \"benchmarks/**/*.js\" && tsc --noEmit --noUnusedLocals --noUnusedParameters",
     "docs": "typedoc --excludePrivate --excludeProtected src/index.ts src/modules/api.ts src/modules/sync-api.ts src/models/options.ts",
     "fix": "npm run format && npm run lint && npm run build && npm run test",
-    "prepare-for-release": "npm run fix"
+    "prepare-for-release": "npm run fix",
+    "bench": "node benchmarks/run.js"
   },
   "repository": {
     "type": "git",
@@ -36,6 +37,5 @@
     "prettier": "^3.5.0",
     "typedoc": "^0.28.0",
     "typescript": "~5.9.3"
-  },
-  "dependencies": {}
+  }
 }

@@ -12,11 +12,43 @@
 
 Chainson is in alpha. Pin the version you test and keep a backup before upgrading.
 
-## Installing
+## Installing the alpha
 
-```sh
-npm install chainson
+Use Node.js 22 or 24, or Bun 1.5. Run one of these commands in your project.
+The `next` tag selects the newest alpha. Save the exact version and commit the
+lockfile for the package manager you use. The default `latest` tag can lag behind
+and older releases lack the APIs below.
+
+| Manager | Install or update to the newest alpha | Reinstall in CI | Run the example |
+| --- | --- | --- | --- |
+| npm | `npm install --save-exact chainson@next` | `npm ci` | `node demo.mjs` |
+| pnpm | `pnpm add --save-exact chainson@next` | `pnpm install --frozen-lockfile` | `pnpm exec node demo.mjs` |
+| Bun | `bun add --exact chainson@next` | `bun install --frozen-lockfile` | `bun demo.mjs` |
+| Yarn 4 | `yarn add --exact chainson@next` | `yarn install --immutable` | `yarn node demo.mjs` |
+
+For Yarn Plug’n’Play, enable its experimental ESM loader with
+`yarn config set pnpEnableEsmLoader true` **before** installing. Projects using
+the node-modules linker can skip this. Commit the Yarn configuration with the lockfile.
+
+Save the following as `demo.mjs` in a writable directory. It creates `people.json`,
+changes a name, undoes the change, then reopens the file and prints `Ada`.
+
+```js
+import Chainson from 'chainson';
+
+const db = await Chainson.open('people', { undoLimit: 2 });
+await db.set('person.name', 'Ada');
+await db.update('person.name', 'Grace');
+await db.undo();
+
+const saved = Chainson.openSync('people');
+console.log(saved.getSync('person.name'));
 ```
+
+For CommonJS, use `const Chainson = require('chainson')` and wrap the awaited
+calls in an async function. TypeScript declarations are included.
+To reproduce an earlier release, replace `@next` with its exact version, for
+example `@0.0.14-a`. Back up your data before switching versions.
 
 ## Using Chainson
 
@@ -85,6 +117,12 @@ external changes before replacing the file. A competing writer can receive
 Reopen to reload current data before retrying. A crashed process can leave a
 lock behind. Verify the owner is gone before manually clearing a stale lock.
 Atomic replacement does not guarantee persistence through a power failure.
+
+## Benchmarks
+
+After building, run `npm run bench` for the full suite. See the
+[benchmark guide](https://github.com/abcdan/chainson/tree/master/benchmarks)
+for the workload, raw samples and comparison instructions.
 
 ## Development
 
