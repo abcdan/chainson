@@ -1,3 +1,4 @@
+import { Options } from '../models/options';
 import { Chainfile } from '../models/chainfile';
 import { serialize, storeToDisk } from './storage';
 
@@ -5,12 +6,12 @@ import { serialize, storeToDisk } from './storage';
 export class ChainQueue {
   private pending = Promise.resolve();
 
-  constructor(private readonly file: string, private revision: string) {}
+  constructor(private readonly file: string, private revision: string, private readonly options: Options) {}
 
   public add(data: Chainfile) {
     const snapshot = serialize(data);
     this.pending = this.pending.then(async () => {
-      await storeToDisk(this.file, snapshot, this.revision);
+      await storeToDisk(this.file, snapshot, this.revision, this.options);
       this.revision = snapshot;
     });
     // Legacy callers may issue writes without awaiting them.

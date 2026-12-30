@@ -9,9 +9,12 @@ import { FileValidator } from './modules/validate-file';
 class Chainson extends Operations {
   constructor(chainLocation = 'chainfile', output: string | Options = 'NORMAL') {
     const file = join(chainLocation + '.json');
-    new FileValidator(file, typeof output === 'string' ? {} : output).prepare();
+    const options = typeof output === 'string' ? {} : output;
+    if (typeof options.history === 'number' && (!Number.isSafeInteger(options.history) || options.history <= 0))
+      throw new RangeError('Invalid history interval');
+    new FileValidator(file, options).prepare();
     const text = readFileSync(file, 'utf8');
-    super(deserialize(text), new ChainQueue(file, text));
+    super(deserialize(text), new ChainQueue(file, text, options));
   }
 }
 
