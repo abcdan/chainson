@@ -35,3 +35,13 @@ test('restore is opt-in, skips torn backups and refuses future versions', async 
   expect(new Chainson(locationBase, { autoRestore: true }).get('item')).toBe(1)
   expect(new Chainson(locationBase).get('item')).toBe(1)
 })
+
+test('merge fills missing fields without replacing newer falsy values', async () => {
+  const db = new Chainson(locationBase, { history: 'change' })
+  db.set('person', { name: 'Ada', active: true })
+  db.set('last', 2)
+  await db.flush()
+  fs.writeFileSync(locationBase + '.json', JSON.stringify({ chain: { person: { active: false } } }))
+  const merged = new Chainson(locationBase, { autoRestore: 'merge' })
+  expect(merged.get('person')).toEqual({ name: 'Ada', active: false })
+})
