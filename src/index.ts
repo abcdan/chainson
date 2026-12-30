@@ -1,13 +1,14 @@
+import { Options } from './models/options';
 import { join } from 'path';
 import { Operations } from './modules/operations';
 import { ChainQueue } from './modules/queue';
 import { loadFromDisk } from './modules/storage';
-import { runValidateChecks } from './modules/validate-file';
+import { FileValidator } from './modules/validate-file';
 
 class Chainson extends Operations {
-  constructor(chainLocation = 'chainfile', output = 'NORMAL') {
+  constructor(chainLocation = 'chainfile', output: string | Options = 'NORMAL') {
     const file = join(chainLocation + '.json');
-    runValidateChecks(file);
+    new FileValidator(file, typeof output === 'string' ? {} : output).prepare();
     super(loadFromDisk(file), new ChainQueue(file));
   }
 }
