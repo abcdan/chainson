@@ -1,28 +1,45 @@
-// TODO: Implement a few methods that confirm the chainfile contains all data required for the library to fully function.
-// If it isn't fully "okay", it'll try to automatically repair it by filling in as much as the blanks as possible.
-// If that's not possible, it'll try to find an older (recent) version of the chain that might be working properly (not by default, auto-restore needs to be on cause it can prevent data loss)
-// If possible we can also implement a way to automatically merge the two chains based on the differences between them and prefering the newer version over the older one.
-// If nothing can be done to automatically try to heal the file, it should throw an error that will not be catched inside of the library so the developer can implement
-// what to do next themselves.
-
+import { general } from '../configs/general';
 import { Chainfile } from '../models/chainfile';
+import { parse } from './codec';
 
-/**
- * Validate if the chain is properly created (uses regexes to ensure everything matches the specification)
- * @param chain chainfile
- */
-function validateChain(chain: Chainfile) {
-  return true;
+export class VersionError extends Error {}
+
+export function record(value: any) {
+  return value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
 }
 
-/**
- * Ensures the version of the chainfile is following the correct format (SemVer)
- * @param version chainfile version
- */
-function parseVersion(version: string) {
-  const semVerRegex = /^([0-9]+)\.([0-9]+)\.([0-9]+)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+)?$/;
-  const results = version.match(semVerRegex) ? true : false;
+function checkVersion(version: string) {
+  // Support earlier Chainson alpha patch releases, never silently downgrade newer files.
+  const match = typeof version === 'string' && /^0\.0\.(0|[1-9]\d*)-a$/.exec(version);
+  if (version !== general.version && (!match || Number(match[1]) > parseInt(general.version.split('.')[2], 10))) {
+    throw new VersionError('Unsupported chainfile version: ' + version);
+  }
+}
 
-  // TODO: Throw version mismatch error
-  return results;
+function timestamp(value: any) {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value)) ? new Date(value) : undefined;
+}
+
+export function inspect(text: string) {
+  const raw = parse(text);
+  if (!record(raw)) throw new Error('Invalid chainfile');
+  if (raw.version !== undefined) checkVersion(raw.version);
+  if (raw.encoding !== undefined && raw.encoding !== 'maps-v1') throw new VersionError('Unknown chainfile encoding');
+  if (!record(raw.chain)) throw new Error('Invalid chain data');
+  if (
+    raw.history !== undefined &&
+    (!Array.isArray(raw.history) || !raw.history.every((item: any) => typeof item === 'string'))
+  ) {
+    throw new Error('Invalid undo history');
+  }
+  const created = timestamp(raw.createdAt);
+  const updated = timestamp(raw.updatedAt);
+  const data: Chainfile = {
+    ...raw,
+    version: raw.version || general.version,
+    createdAt: created || updated || new Date(),
+    updatedAt: updated || created || new Date(),
+    chain: new Map(Object.entries(raw.chain)),
+  };
+  return { data, repaired: !created || !updated || !raw.version };
 }

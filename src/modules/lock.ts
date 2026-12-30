@@ -1,3 +1,4 @@
+import * as sync from 'fs';
 import { randomBytes } from 'crypto';
 import { promises as fs } from 'fs';
 
@@ -18,4 +19,15 @@ export async function locked<T>(file: string, action: (owner: string) => Promise
 
 export function checkRevision(current: string, expected: string) {
   if (current !== expected) throw new Error('Chainfile changed on disk. Reopen before writing.');
+}
+
+export function lockedSync<T>(file: string, action: (owner: string) => T) {
+  const lock = file + '.lock';
+  const owner = ownerId();
+  sync.writeFileSync(lock, owner, { flag: 'wx', mode: 0o600 });
+  try {
+    return action(owner);
+  } finally {
+    if (sync.readFileSync(lock, 'utf8') === owner) sync.unlinkSync(lock);
+  }
 }

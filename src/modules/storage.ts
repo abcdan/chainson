@@ -1,14 +1,9 @@
 import { archive } from './history';
 import { Options } from '../models/options';
 import { checkRevision, locked } from './lock';
-import { parse, stringify } from './codec';
+import { stringify } from './codec';
 import * as fs from 'fs';
 import { Chainfile } from '../models/chainfile';
-
-export function deserialize(text: string): Chainfile {
-  const data = parse(text);
-  return { ...data, chain: new Map(Object.entries(data.chain)) };
-}
 
 export function serialize(data: Chainfile): string {
   return stringify({ ...data, chain: Object.fromEntries(data.chain), updatedAt: new Date() });

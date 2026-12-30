@@ -1,9 +1,8 @@
-import { readFileSync } from 'fs';
 import { Options } from './models/options';
 import { join } from 'path';
 import { Operations } from './modules/operations';
 import { ChainQueue } from './modules/queue';
-import { deserialize } from './modules/storage';
+import { openSync } from './modules/recovery';
 import { FileValidator } from './modules/validate-file';
 
 class Chainson extends Operations {
@@ -13,8 +12,8 @@ class Chainson extends Operations {
     if (typeof options.history === 'number' && (!Number.isSafeInteger(options.history) || options.history <= 0))
       throw new RangeError('Invalid history interval');
     new FileValidator(file, options).prepare();
-    const text = readFileSync(file, 'utf8');
-    super(deserialize(text), new ChainQueue(file, text, options));
+    const { data, text } = openSync(file, options);
+    super(data, new ChainQueue(file, text, options));
   }
 }
 
