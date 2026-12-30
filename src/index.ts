@@ -11,9 +11,11 @@ class Chainson extends Operations {
     const options = typeof output === 'string' ? {} : output;
     if (typeof options.history === 'number' && (!Number.isSafeInteger(options.history) || options.history <= 0))
       throw new RangeError('Invalid history interval');
+    if (options.undoLimit !== undefined && (!Number.isSafeInteger(options.undoLimit) || options.undoLimit < 0))
+      throw new RangeError('Invalid undo limit');
     new FileValidator(file, options).prepare();
     const { data, text } = openSync(file, options);
-    super(data, new ChainQueue(file, text, options));
+    super(data, new ChainQueue(file, text, options), options.undoLimit);
   }
 }
 

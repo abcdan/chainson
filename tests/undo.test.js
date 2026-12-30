@@ -1,0 +1,17 @@
+const Chainson = require('../lib')
+
+test('undo survives reopen, is bounded and does not record undo itself', async () => {
+  const db = new Chainson(locationBase, { undoLimit: 2 })
+  db.set('person.name', 'Ada')
+  db.update('person.name', 'Grace')
+  db.delete('person')
+  await db.flush()
+  const next = new Chainson(locationBase)
+  expect(next.undo()).toBe(true)
+  expect(next.get('person.name')).toBe('Grace')
+  expect(next.undo()).toBe(true)
+  expect(next.get('person.name')).toBe('Ada')
+  expect(next.undo()).toBe(false)
+  await next.flush()
+  expect(new Chainson(locationBase).get('person.name')).toBe('Ada')
+})
