@@ -17,3 +17,25 @@ warmup batches. Lower is faster. The JSON includes every timed batch.
 
 The suite checks results and removes its fixtures even on failure. CI runs
 a shortened workload without timing thresholds. Shared runners can be noisy.
+
+## 0.0.16-a compared with 0.0.15-a
+
+The [raw results](comparison.json) contain three runs per version, alternating
+0.0.16-a and 0.0.15-a on the same Linux x64 host with Node 24.22.3. Each cell
+is the median of the three run medians in microseconds per operation. The
+initial standalone baseline is excluded. Percentage change is in elapsed
+time, so negative numbers indicate faster operations.
+
+| Operation | Keys | 0.0.15-a | 0.0.16-a | Change |
+| --- | ---: | ---: | ---: | ---: |
+| flat get | 100 | 0.084 | 0.048 | -43.1% |
+| nested get | 100 | 5.039 | 1.984 | -60.6% |
+| openSync | 100 | 498.794 | 177.599 | -64.4% |
+| await update | 100 | 7627.131 | 23879.635 | +213.1% |
+| flat get | 2000 | 0.247 | 0.085 | -65.5% |
+| nested get | 2000 | 3.345 | 1.666 | -50.2% |
+| openSync | 2000 | 23325.167 | 3498.108 | -85.0% |
+| await update | 2000 | 25441.819 | 24482.131 | -3.8% |
+
+File operations include filesystem and scheduler delays. Treat these numbers
+as local observations. No timing threshold is enforced in CI.

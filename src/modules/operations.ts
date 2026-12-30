@@ -26,8 +26,9 @@ export class Operations {
   }
 
   public get(key: string) {
-    this.requireKey(key);
-    return lookup(this.full(), key)!.value;
+    const entry = lookup(this.full(), key);
+    if (!entry) throw new NoLinkFound(key);
+    return entry.value;
   }
 
   public add(key: string, value: any) {
@@ -67,20 +68,24 @@ export class Operations {
     if (!history || !history.length) return false;
     const previous = parse(history[history.length - 1]);
     if (!record(previous.chain)) throw new Error('Invalid undo snapshot');
-    this.commit(new Map(Object.entries(previous.chain)), history.slice(0, -1));
+    this.restore(new Map(Object.entries(previous.chain)), history.slice(0, -1));
     return true;
   }
 
   private change(key: string, value: any, remove = false) {
     const next = new Map(this.full());
-    edit(next, key, value, remove);
+    const root = edit(next, key, value, remove);
     const history = this.undoLimit
       ? [...(this.data.history || []), stringify({ chain: Object.fromEntries(this.full()) })].slice(-this.undoLimit)
       : undefined;
-    this.commit(next, history);
+    this.queue.add({ ...this.data, chain: next, history });
+    // Publish only the changed root after serialization succeeds.
+    if (next.has(root)) this.data.chain.set(root, next.get(root));
+    else this.data.chain.delete(root);
+    this.data.history = history;
   }
 
-  private commit(chain: Map<string, any>, history?: string[]) {
+  private restore(chain: Map<string, any>, history?: string[]) {
     this.queue.add({ ...this.data, chain, history });
     // Preserve references previously returned by full().
     this.data.chain.clear();
