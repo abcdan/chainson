@@ -19,9 +19,12 @@ function* initialize(location: string, options: Options, blocking = false) {
       throw new RangeError('Invalid history interval');
     if (options.undoLimit !== undefined && (!Number.isSafeInteger(options.undoLimit) || options.undoLimit < 0))
       throw new RangeError('Invalid undo limit');
+    if (options.paths !== undefined && typeof options.paths !== 'boolean') throw new TypeError('Invalid paths option');
     const { data, text } = yield* openFile(file, options);
+    const paths = options.paths ?? data.paths ?? true;
+    if (options.paths !== undefined) data.paths = paths;
     log(options, file, 'open');
-    return [data, new ChainQueue(file, text, options, data, blocking), options.undoLimit] as const;
+    return [data, new ChainQueue(file, text, options, data, blocking), options.undoLimit, paths] as const;
   } catch (error) {
     log(options, file, 'open', error);
     throw error;

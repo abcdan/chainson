@@ -10,21 +10,17 @@
 
 🪐 Chainson is a database-backed Map with zero dependencies for Node.js
 
-Chainson is in alpha. Pin the version you test and keep a backup before upgrading.
+## Installing
 
-## Installing the alpha
+Use Node.js 22 or 24, or Bun 1.5. The default npm tag installs the stable
+release. Commit your lockfile to reproduce the same version in CI.
 
-Use Node.js 22 or 24, or Bun 1.5. Run one of these commands in your project.
-The `next` tag selects the newest alpha. Save the exact version and commit the
-lockfile for the package manager you use. The default `latest` tag can lag behind
-and older releases lack the APIs below.
-
-| Manager | Install or update to the newest alpha | Reinstall in CI | Run the example |
+| Manager | Install the stable version | Reinstall in CI | Run the example |
 | --- | --- | --- | --- |
-| npm | `npm install --save-exact chainson@next` | `npm ci` | `node demo.mjs` |
-| pnpm | `pnpm add --save-exact chainson@next` | `pnpm install --frozen-lockfile` | `pnpm exec node demo.mjs` |
-| Bun | `bun add --exact chainson@next` | `bun install --frozen-lockfile` | `bun demo.mjs` |
-| Yarn 4 | `yarn add --exact chainson@next` | `yarn install --immutable` | `yarn node demo.mjs` |
+| npm | `npm install --save-exact chainson` | `npm ci` | `node demo.mjs` |
+| pnpm | `pnpm add --save-exact chainson` | `pnpm install --frozen-lockfile` | `pnpm exec node demo.mjs` |
+| Bun | `bun add --exact chainson` | `bun install --frozen-lockfile` | `bun demo.mjs` |
+| Yarn 4 | `yarn add --exact chainson` | `yarn install --immutable` | `yarn node demo.mjs` |
 
 For Yarn Plug’n’Play, enable its experimental ESM loader with
 `yarn config set pnpEnableEsmLoader true` **before** installing. Projects using
@@ -47,8 +43,31 @@ console.log(saved.getSync('person.name'));
 
 For CommonJS, use `const Chainson = require('chainson')` and wrap the awaited
 calls in an async function. TypeScript declarations are included.
-To reproduce an earlier release, replace `@next` with its exact version, for
-example `@0.0.14-a`. Back up your data before switching versions.
+To pin a specific release, use a package specifier such as `chainson@1.0.0`.
+The `next` tag is reserved for prereleases and can point to an older version.
+
+## Upgrading from an alpha
+
+Keep a backup before upgrading. The top-level `version` in the JSON file
+identifies the format. Opening a valid file leaves its bytes untouched.
+Saving keeps the original version and existing keys.
+
+| File | Result of setting `user.name` to `Ada` |
+| --- | --- |
+| Original files through `0.0.13-a` | `{"user.name":"Ada"}` |
+| `0.0.14-a` through `0.0.18-a` and new `1.0.0` files | `{"user":{"name":"Ada"}}` |
+
+Files upgraded by the path-aware alphas can still carry an earlier version.
+Chainson recognizes their `maps-v1` encoding and retains nested behavior.
+Existing literal keys always take priority. Chainson never automatically
+splits a stored key, even if a nested field with the same name exists.
+
+**Creating a new file from legacy code?** Use
+`new Chainson('people', { paths: false })` if dots must stay literal.
+Pass `{ paths: true }` to enable paths for new keys on a legacy file.
+All three APIs accept this option. An explicit choice persists on the next write.
+Older clients cannot read every new feature. Avoid mixing versions when using
+Map values or undo history.
 
 ## Using Chainson
 
@@ -88,7 +107,7 @@ example().catch(console.error)
 | `full()` | Return the live Map. After direct edits use `forceStore()`. Direct edits bypass undo tracking. |
 | `undo()` | Restore the previous snapshot. Return false when history is empty. |
 
-Dotted keys traverse plain objects. Existing literal dotted keys take priority.
+In path mode, dotted keys traverse plain objects. Existing literal dotted keys take priority.
 Writing through a scalar, array or Map throws. Use JSON-compatible values or
 nested Maps with JSON-compatible entries. Object identity does not survive
 reopening. JSON omits undefined object fields. Avoid circular values and BigInt.
@@ -99,6 +118,7 @@ clients cannot decode the new Map encoding.
 
 | Option | Default | Behavior |
 | --- | --- | --- |
+| `paths` | File format | Interpret dotted keys as nested paths. See the upgrade guide above. |
 | `includeSuccess` | `true` | Seed new files with `chainsuccess`. |
 | `initializeEmpty` | `true` | Initialize zero-byte files unless restoration is enabled. Set false to reject them. |
 | `repair` | `true` | Fill missing version or timestamp metadata and preserve the original in a sibling `.bak` file. Set false to reject repairs and restoration. |
@@ -141,7 +161,7 @@ Use owner `abcdan`, repository `chainson` and workflow filename `publish.yml`.
 Leave the environment blank. The workflow uses OIDC and requires no npm token.
 
 Update the package and lockfile version together. Publish a GitHub Release from
-the tested commit with a matching tag such as `v0.0.14-a`. The workflow runs lint,
+the tested commit with a matching tag such as `v1.0.0`. The workflow runs lint,
 build and tests before publishing the verified tarball with provenance. Prerelease
 versions and releases marked as prereleases use `next`. Stable versions use
 `latest`. Merging a PR alone does not publish to npm.

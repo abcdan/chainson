@@ -11,6 +11,7 @@ export class Operations {
     private readonly data: Chainfile,
     private readonly queue: ChainQueue,
     private readonly undoLimit = 0,
+    private readonly paths = true,
   ) {}
 
   public full(): Map<string, any> {
@@ -18,7 +19,7 @@ export class Operations {
   }
 
   public has(key: string) {
-    return !!lookup(this.full(), key);
+    return !!lookup(this.full(), key, this.paths);
   }
 
   public contains(key: string) {
@@ -26,7 +27,7 @@ export class Operations {
   }
 
   public get(key: string) {
-    const entry = lookup(this.full(), key);
+    const entry = lookup(this.full(), key, this.paths);
     if (!entry) throw new NoLinkFound(key);
     return entry.value;
   }
@@ -74,7 +75,7 @@ export class Operations {
 
   private change(key: string, value: any, remove = false) {
     const next = new Map(this.full());
-    const root = edit(next, key, value, remove);
+    const root = edit(next, key, value, remove, this.paths);
     const history = this.undoLimit
       ? [...(this.data.history || []), stringify({ chain: Object.fromEntries(this.full()) })].slice(-this.undoLimit)
       : undefined;

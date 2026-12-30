@@ -31,7 +31,7 @@ test('restore is opt-in, skips torn backups and refuses future versions', async 
   await db.flush();
   const dir = require('../lib/modules/history').historyDirectory(file);
   fs.writeFileSync(path.join(dir, '9999999999999-1-ab.json'), '{');
-  fs.writeFileSync(file, '{"version":"1.0.0","chain":{}}');
+  fs.writeFileSync(file, '{"version":"2.0.0","chain":{}}');
   assert.throws(() => new Chainson(locationBase, { autoRestore: true }), /version/);
   fs.writeFileSync(file, '{');
   assert.throws(() => new Chainson(locationBase));
