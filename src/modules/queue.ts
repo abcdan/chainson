@@ -1,70 +1,58 @@
-import * as EventEmitter from 'events';
+import { run, runSync } from './io';
+import { inspect } from './validate-chain';
+import { log } from './log';
+import { Options } from '../models/options';
 import { Chainfile } from '../models/chainfile';
-import { storeToDisk } from './storage';
+import { serialize, storeToDisk } from './storage';
 
-// TODO: Add a way to temporarily block the node thread to ensure everything
-//       gets written to the file itself. Or make a smart way of removing the
-//       last from the queue if it's not important to get update.
+/** One writer per instance. A failed write stops later writes and remains observable via flush. */
+export class ChainQueue {
+  private pending = Promise.resolve();
+  private failure?: Error;
 
-export class ChainQueue extends EventEmitter {
-  private chainQueue: Chainfile[];
-  private paused: boolean;
-  private chainLocation: string;
+  constructor(
+    private readonly file: string,
+    private revision: string,
+    private readonly options: Options,
+    private readonly live: Chainfile,
+    private readonly blocking = false,
+  ) {}
 
-  constructor(chainLocation: string) {
-    super();
-    this.chainQueue = [];
-    this.paused = false;
-    this.chainLocation = chainLocation;
-  }
-
-  /**
-   * Add a chainfile that needs to be saved to the queue
-   * @param chainfile chainfile to add to the queue
-   */
-  add(chainfile: Chainfile) {
-    this.chainQueue.push(chainfile);
-    this.store();
-  }
-
-  /**
-   * Write the next chainfile to the disk from the queue
-   */
-  async store() {
-    while (!this.paused && this.chainQueue.length) {
-      const chainfile = this.chainQueue.shift();
-      if (!chainfile) return;
-      storeToDisk(this.chainLocation, chainfile)
-        .then((res) => {
-          this.store();
-        })
-        .catch((err) => {
-          this.err(err);
-        });
+  public add(data: Chainfile) {
+    if (this.failure) throw this.failure;
+    let snapshot: string;
+    try {
+      snapshot = serialize(data);
+      if (this.blocking) {
+        runSync(storeToDisk(this.file, snapshot, this.revision, this.options));
+        this.revision = snapshot;
+        log(this.options, this.file, 'write');
+        return;
+      }
+    } catch (error) {
+      log(this.options, this.file, 'write', error);
+      throw error;
     }
+    this.pending = this.pending.then(async () => {
+      try {
+        await run(storeToDisk(this.file, snapshot, this.revision, this.options));
+        this.revision = snapshot;
+        log(this.options, this.file, 'write');
+      } catch (error) {
+        log(this.options, this.file, 'write', error);
+        this.failure = error instanceof Error ? error : new Error(String(error));
+        const { data: previous } = inspect(this.revision);
+        this.live.chain.clear();
+        previous.chain.forEach((value, key) => this.live.chain.set(key, value));
+        this.live.history = previous.history;
+        throw error;
+      }
+    });
+    // Legacy callers may issue writes without awaiting them.
+    this.pending.catch(() => undefined);
   }
 
-  /**
-   * Emit an error when something goes wrong
-   * @param e error
-   */
-  err(e: any) {
-    this.pause();
-    this.emit('error', e);
-  }
-
-  /**
-   * Pause writing of the chainfiles, when errors.
-   */
-  pause() {
-    this.paused = true;
-  }
-
-  /**
-   * Resume writing the chainfiles to the disk
-   */
-  resume() {
-    this.paused = false;
-    this.store();
+  public flush() {
+    return this.pending;
   }
 }

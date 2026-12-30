@@ -1,130 +1,45 @@
-import { LinkAlreadyExists } from './errors/chain/link-already-exists';
-import { NoLinkFound } from './errors/chain/no-link';
-import { NoChainLoaded } from './errors/chainfile/no-chain-loaded';
-import { Chainfile } from './models/chainfile';
+import { SyncDatabase } from './modules/sync-api';
+import { join } from 'path';
+import { Options } from './models/options';
+import { AsyncDatabase } from './modules/api';
+import { run, runSync } from './modules/io';
+import { log } from './modules/log';
+import { Operations } from './modules/operations';
 import { ChainQueue } from './modules/queue';
-import { loadFromDisk } from './modules/storage';
-import { runValidateChecks } from './modules/validate-file';
+import { openFile } from './modules/recovery';
 
-class Chainson {
-  private chainLocation: string;
-  private output: string;
-  private chainQueue: ChainQueue;
-  private chain: Chainfile | undefined;
+function* initialize(location: string, options: Options, blocking = false) {
+  const file = join(location + '.json');
+  try {
+    if (
+      options.history !== undefined &&
+      options.history !== 'change' &&
+      (!Number.isSafeInteger(options.history) || options.history <= 0)
+    )
+      throw new RangeError('Invalid history interval');
+    if (options.undoLimit !== undefined && (!Number.isSafeInteger(options.undoLimit) || options.undoLimit < 0))
+      throw new RangeError('Invalid undo limit');
+    const { data, text } = yield* openFile(file, options);
+    log(options, file, 'open');
+    return [data, new ChainQueue(file, text, options, data, blocking), options.undoLimit] as const;
+  } catch (error) {
+    log(options, file, 'open', error);
+    throw error;
+  }
+}
 
-  constructor(chainLocation = 'chainfile', output = 'NORMAL') {
-    this.chainLocation = chainLocation + '.json';
-    this.output = output;
-    this.init();
-    this.chainQueue = new ChainQueue(this.chainLocation);
+class Chainson extends Operations {
+  /** Legacy API with immediate in-memory mutations and queued persistence. */
+  constructor(chainLocation = 'chainfile', output: string | Options = 'NORMAL') {
+    super(...runSync(initialize(chainLocation, typeof output === 'string' ? {} : { ...output })));
   }
 
-  /**
-   * Initializes the database, runs checks and sets everything up.
-   */
-  private async init() {
-    runValidateChecks(this.chainLocation);
-    this.chain = loadFromDisk(this.chainLocation);
+  public static async open(location = 'chainfile', options: Options = {}) {
+    return new AsyncDatabase(new Operations(...(await run(initialize(location, { ...options })))));
   }
 
-  // TODO: Move add, get, has, contains, full, remove, update, forceStore to module
-  /**
-   * Add a link to the chain
-   * @param key key
-   * @param value data
-   */
-  public add(key: string, value: any) {
-    if (!this.chain) throw new NoChainLoaded();
-    if (this.has(key)) throw new LinkAlreadyExists(key);
-    this.chain.chain.set(key, value);
-    this.store();
-  }
-
-  /**
-   * Get the value from the chain
-   * @param key key
-   */
-  public get(key: string): any {
-    if (!this.chain) throw new NoChainLoaded();
-    if (!this.has(key)) throw new NoLinkFound(key);
-    return this.chain.chain.get(key);
-  }
-
-  /**
-   * Check if the chain contains a certain key
-   * @param key key
-   */
-  public has(key: string): boolean {
-    if (!this.chain) throw new NoChainLoaded();
-    return this.chain.chain.has(key);
-  }
-
-  /**
-   * Returns the full chain as a map
-   */
-  public full(): Map<string, any> {
-    if (!this.chain) throw new NoChainLoaded();
-    return this.chain.chain;
-  }
-
-  /**
-   * Update a value in the chain
-   * @param key key
-   * @param value value
-   */
-  public set(key: any, value: any) {
-    if (!this.chain) throw new NoChainLoaded();
-    this.chain.chain.set(key, value);
-    this.store();
-  }
-
-  /**
-   * Update item in the chain, only if it exists
-   * @param key key
-   * @param value value
-   */
-  public update(key: any, value: any) {
-    if (!this.chain) throw new NoChainLoaded();
-    if (!this.has(key)) throw new NoLinkFound(key);
-    this.chain.chain.set(key, value);
-    this.store();
-  }
-
-  /**
-   * Remove a value from the chain
-   * @param key key
-   */
-  public delete(key: any) {
-    if (!this.chain) throw new NoChainLoaded();
-    if (!this.has(key)) throw new NoLinkFound(key);
-    this.chain.chain.delete(key);
-    this.store();
-  }
-
-  /**
-   * Add the updated chain to the queue to be made persistan
-   */
-  private store() {
-    if (!this.chain) throw new NoChainLoaded();
-    this.chainQueue.add(this.chain);
-  }
-
-  /**
-   * Forcefully adds the memory chain to the disk
-   */
-  public forceStore() {
-    if (!this.chain) throw new NoChainLoaded();
-    this.chainQueue.add(this.chain);
-  }
-
-  /*
-    Aliasses
-  */
-  public contains(key: any) {
-    return this.has(key);
-  }
-  public remove(key: any) {
-    return this.delete(key);
+  public static openSync(location = 'chainfile', options: Options = {}) {
+    return new SyncDatabase(new Operations(...runSync(initialize(location, { ...options }, true))));
   }
 }
 

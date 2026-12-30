@@ -1,67 +1,42 @@
-import * as fs from 'fs';
+import { constants } from 'fs';
 import { NoReadPermissions } from '../errors/file/no-read-permissions';
 import { NoWritePermissions } from '../errors/file/no-write-permissions';
-import { createFile } from './storage';
+import { Options } from '../models/options';
+import { createChainfile } from './default-chain';
+import { access, read, stat } from './io';
+import { storeToDisk } from './storage';
 
-// TODO: Make a class out of it with private methods to shield them from the rest of the application
-/**
- * Runs checks related to the chainfile itself. Ensuring it can be created/edited/read
- * @param chainLocation chainfile location
- */
-export function runValidateChecks(chainLocation: string): void {
-  const exists = checkChainExists(chainLocation);
-  if (!exists) {
-    createFile(chainLocation);
+export class FileValidator {
+  constructor(
+    private readonly file: string,
+    private readonly options: Options,
+  ) {}
+
+  public *prepare() {
+    const file = this.file;
+    let stats;
+    try {
+      stats = yield* stat(file);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      return undefined;
+    }
+    if (!stats.isFile()) throw new Error('Expected a regular chainfile');
+    yield* this.checkAccess(constants.R_OK, NoReadPermissions);
+    yield* this.checkAccess(constants.W_OK, NoWritePermissions);
+    const text = yield* read(file);
+    if (text || this.options.autoRestore) return text;
+    if (this.options.initializeEmpty === false) throw new Error('Empty chainfile');
+    const initial = createChainfile(this.options.includeSuccess);
+    yield* storeToDisk(file, initial, text, this.options, true);
+    return initial;
   }
 
-  if (checkFileEmpty(chainLocation)) {
-    createFile(chainLocation);
+  private *checkAccess(mode: number, PermissionError: new () => Error) {
+    try {
+      yield* access(this.file, mode);
+    } catch {
+      throw new PermissionError();
+    }
   }
-
-  checkRead(chainLocation);
-  checkWrite(chainLocation);
-}
-
-/**
- * Check if the chainfile exists on the disk
- * @param chainLocation chainfile location
- */
-function checkChainExists(chainLocation: string): boolean {
-  return fs.existsSync(chainLocation);
-}
-
-/**
- * Check if the chainfile is readable
- * @param chainLocation chainfile location
- */
-function checkRead(chainLocation: string): boolean {
-  fs.access(chainLocation, fs.constants.R_OK, (err) => {
-    if (err) {
-      throw new NoReadPermissions();
-    }
-  });
-  return true;
-}
-
-/**
- * Check if the chainfile is writable
- * @param chainLocation chainfile location
- */
-function checkWrite(chainLocation: string): boolean {
-  fs.access(chainLocation, fs.constants.W_OK, (err) => {
-    if (err) {
-      throw new NoWritePermissions();
-    }
-  });
-  return true;
-}
-
-/**
- * Check if the chainfile is empty, if empty enter default
- * @param chainLocation chainfile location
- */
-function checkFileEmpty(chainLocation: string): boolean {
-  // TODO: Make an option to turn this off and throw an error
-  const stats = fs.statSync(chainLocation);
-  return stats.size === 0;
 }

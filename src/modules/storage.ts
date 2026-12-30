@@ -1,66 +1,31 @@
-import * as fs from 'fs';
 import { Chainfile } from '../models/chainfile';
-import { createChainfile } from './default-chain';
+import { Options } from '../models/options';
+import { stringify } from './codec';
+import { archive } from './history';
+import { create, read, remove, rename, stat } from './io';
+import { locked } from './lock';
 
-/**
- * Write a fresh chainfile to the disk
- * @param chainLocation location of the chainfile
- */
-export function createFile(chainLocation: string) {
-  fs.writeFileSync(chainLocation, createChainfile());
+export function serialize(data: Chainfile): string {
+  return stringify({ ...data, chain: Object.fromEntries(data.chain), updatedAt: new Date() });
 }
 
-/**
- * Load the chainfile from the disk
- * @param chainLocation location of the chainfile
- */
-export function loadFromDisk(chainLocation: string): Chainfile {
-  const data = JSON.parse(fs.readFileSync(chainLocation, 'utf8'));
-  data.chain = jsonToMap(data.chain);
-  return data as Chainfile;
-}
-
-/**
- * Convert the raw JSON chain into the map that you can work with
- * @param chain chain json data
- */
-function jsonToMap(chain: object): Map<string, object> {
-  // TODO: Optimize for speed
-  const tempChain = new Map<string, object>();
-  for (const [key, value] of Object.entries(chain)) {
-    tempChain.set(key, value);
-  }
-
-  return tempChain;
-}
-
-/**
- * Safely write the file the chain to the disk
- * Do not call this function outside of the queue without a proper reason.
- * @param chainLocation chainfile location
- * @param chainfile chainfile contents
- */
-export function storeToDisk(chainLocation: string, chainfile: Chainfile): Promise<boolean> {
-  const tempChain = Object.assign({}, chainfile) as any;
-  tempChain.chain = mapToObject(chainfile.chain);
-  tempChain.updatedAt = new Date();
-  const chainJson = JSON.stringify(tempChain);
-  return new Promise((resolve, reject) => {
-    fs.writeFile(chainLocation, chainJson, (err) => {
-      if (err) {
-        reject(err);
-      } else {
-        resolve(true);
-      }
-    });
+export function storeToDisk(file: string, snapshot: string, expected: string, options: Options, repair = false) {
+  return locked(file, function* (owner) {
+    const stats = yield* stat(file);
+    if (!stats.isFile() || (yield* read(file)) !== expected) {
+      throw new Error('Chainfile changed on disk. Reopen before writing.');
+    }
+    if (repair) {
+      if (expected) yield* create(file + '.' + owner + '.bak', expected);
+    } else {
+      yield* archive(file, expected, owner, options.history);
+    }
+    const temporary = file + '.' + owner + '.tmp';
+    try {
+      yield* create(temporary, snapshot, stats.mode);
+      yield* rename(temporary, file);
+    } finally {
+      yield* remove(temporary);
+    }
   });
-}
-
-/**
- * Converst a map into an object (to store it)
- * @see https://gist.github.com/lukehorvat/133e2293ba6ae96a35ba#gistcomment-2624332
- * @param map map that needs to be converted
- */
-export function mapToObject(map: Map<string, any>) {
-  return Array.from(map.entries()).reduce((main, [key, value]) => ({ ...main, [key]: value }), {});
 }

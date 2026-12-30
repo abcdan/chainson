@@ -1,12 +1,12 @@
 {
   "compilerOptions": {
-    "target": "ES5",
+    "target": "ES2020",
     "module": "commonjs",
     "declaration": true,
     "outDir": "./lib",
     "strict": true,
     "moduleResolution": "node"
   },
-  "include": ["src", "tests/index.test.ts", "tests/test"],
+  "include": ["src"],
   "exclude": ["node_modules", "**/__tests__/*"]
 }
