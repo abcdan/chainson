@@ -21,10 +21,14 @@ function timestamp(value: any) {
 }
 
 export function inspect(text: string) {
-  const raw = parse(text);
+  // Validate the envelope before interpreting payloads from a future release.
+  const envelope = JSON.parse(text);
+  if (!record(envelope)) throw new Error('Invalid chainfile');
+  if (envelope.version !== undefined) checkVersion(envelope.version);
+  if (envelope.encoding !== undefined && envelope.encoding !== 'maps-v1')
+    throw new VersionError('Unknown chainfile encoding');
+  const raw = parse(text, envelope);
   if (!record(raw)) throw new Error('Invalid chainfile');
-  if (raw.version !== undefined) checkVersion(raw.version);
-  if (raw.encoding !== undefined && raw.encoding !== 'maps-v1') throw new VersionError('Unknown chainfile encoding');
   if (!record(raw.chain)) throw new Error('Invalid chain data');
   if (
     raw.history !== undefined &&

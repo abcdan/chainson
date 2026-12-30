@@ -62,3 +62,34 @@ test('missing file uses the latest backup even for writes in one millisecond', (
   const restored = Chainson.openSync(locationBase, { autoRestore: true });
   assert.equal(restored.getSync('count'), 8);
 });
+
+test('refuse malformed encoded values instead of silently constructing empty maps', (locationBase) => {
+  const file = locationBase + '.json';
+  for (const entries of [
+    null,
+    undefined,
+    [['x']],
+    [
+      ['x', 1],
+      ['x', 2],
+    ],
+  ]) {
+    const raw = JSON.stringify({ encoding: 'maps-v1', chain: { data: { $chainson: 'map', entries } } });
+    fs.writeFileSync(file, raw);
+    assert.throws(() => Chainson.openSync(locationBase), /Chainson value/);
+    assert.equal(fs.readFileSync(file, 'utf8'), raw);
+  }
+});
+
+test('incompatible versions take precedence over payload decoding during restore', (locationBase) => {
+  const db = Chainson.openSync(locationBase, { history: 'change' });
+  db.setSync('before', 1);
+  const raw = JSON.stringify({
+    version: '9.0.0',
+    encoding: 'maps-v1',
+    chain: { data: { $chainson: 'map', entries: 3 } },
+  });
+  fs.writeFileSync(locationBase + '.json', raw);
+  assert.throws(() => Chainson.openSync(locationBase, { autoRestore: true }), /Unsupported chainfile version/);
+  assert.equal(fs.readFileSync(locationBase + '.json', 'utf8'), raw);
+});
