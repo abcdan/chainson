@@ -1,3 +1,4 @@
+import { edit, lookup } from './parser';
 import { LinkAlreadyExists } from '../errors/chain/link-already-exists';
 import { NoLinkFound } from '../errors/chain/no-link';
 import { Chainfile } from '../models/chainfile';
@@ -11,7 +12,7 @@ export class Operations {
   }
 
   public has(key: string) {
-    return this.full().has(key);
+    return !!lookup(this.full(), key);
   }
 
   public contains(key: string) {
@@ -20,7 +21,7 @@ export class Operations {
 
   public get(key: string) {
     this.requireKey(key);
-    return this.full().get(key);
+    return lookup(this.full(), key)!.value;
   }
 
   public add(key: string, value: any) {
@@ -29,7 +30,7 @@ export class Operations {
   }
 
   public set(key: string, value: any) {
-    this.full().set(key, value);
+    edit(this.full(), key, value);
     this.forceStore();
   }
 
@@ -40,7 +41,7 @@ export class Operations {
 
   public delete(key: string) {
     this.requireKey(key);
-    this.full().delete(key);
+    edit(this.full(), key, undefined, true);
     this.forceStore();
   }
 
