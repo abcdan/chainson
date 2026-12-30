@@ -1,3 +1,4 @@
+import { run } from './io';
 import { inspect } from './validate-chain';
 import { log } from './log';
 import { Options } from '../models/options';
@@ -27,7 +28,7 @@ export class ChainQueue {
     }
     this.pending = this.pending.then(async () => {
       try {
-        await storeToDisk(this.file, snapshot, this.revision, this.options);
+        await run(storeToDisk(this.file, snapshot, this.revision, this.options));
         this.revision = snapshot;
         log(this.options, this.file, 'write');
       } catch (error) {

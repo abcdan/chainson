@@ -3,8 +3,8 @@ import { Options } from './models/options';
 import { join } from 'path';
 import { Operations } from './modules/operations';
 import { ChainQueue } from './modules/queue';
-import { openSync } from './modules/recovery';
-import { FileValidator } from './modules/validate-file';
+import { openFile } from './modules/recovery';
+import { runSync } from './modules/io';
 
 class Chainson extends Operations {
   constructor(chainLocation = 'chainfile', output: string | Options = 'NORMAL') {
@@ -16,8 +16,7 @@ class Chainson extends Operations {
       throw new RangeError('Invalid undo limit');
     let result;
     try {
-      new FileValidator(file, options).prepare();
-      result = openSync(file, options);
+      result = runSync(openFile(file, options));
       log(options, file, 'open');
     } catch (error) {
       log(options, file, 'open', error);
