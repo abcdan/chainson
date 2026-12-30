@@ -5,11 +5,14 @@ import { serialize, storeToDisk } from './storage';
 export class ChainQueue {
   private pending = Promise.resolve();
 
-  constructor(private readonly file: string) {}
+  constructor(private readonly file: string, private revision: string) {}
 
   public add(data: Chainfile) {
     const snapshot = serialize(data);
-    this.pending = this.pending.then(() => storeToDisk(this.file, snapshot));
+    this.pending = this.pending.then(async () => {
+      await storeToDisk(this.file, snapshot, this.revision);
+      this.revision = snapshot;
+    });
     // Legacy callers may issue writes without awaiting them.
     this.pending.catch(() => undefined);
   }
