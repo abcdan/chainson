@@ -39,3 +39,12 @@ time, so negative numbers indicate faster operations.
 
 File operations include filesystem and scheduler delays. Treat these numbers
 as local observations. No timing threshold is enforced in CI.
+
+The 100-key batch result warranted a second test. To reproduce it, build
+0.0.15-a in a separate checkout and run
+`node benchmarks/paired-writes.js /path/to/old/checkout` here after building.
+Each implementation writes its own file. The order alternates per pair,
+with ten warmup pairs followed by 100 measured pairs. The median awaited
+write took 4.24 ms on 0.0.15-a and 4.08 ms on 0.0.16-a
+([samples](paired-writes.jsonl)). The slowdown did not repeat under
+interleaving. The inconsistent results do not establish a write speedup.
