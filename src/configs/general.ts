@@ -1,7 +1,4 @@
-const general = {
-  // Do not change this, we'll change it when we release a new version.
-  // TODO: Making this automatic when you run `npm prepare-for-release`
-  version: '0.0.14-a',
+// Both src/configs and lib/configs resolve to the package being built.
+export const general: { version: string } = {
+  version: require('../../package.json').version,
 };
-
-export { general };
