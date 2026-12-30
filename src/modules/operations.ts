@@ -50,6 +50,11 @@ export class Operations {
 
   public forceStore() {
     this.queue.add(this.data);
+    return this.flush();
+  }
+
+  public flush() {
+    return this.queue.flush();
   }
 
   private requireKey(key: string) {

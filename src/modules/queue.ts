@@ -1,70 +1,20 @@
-import * as EventEmitter from 'events';
 import { Chainfile } from '../models/chainfile';
-import { storeToDisk } from './storage';
+import { serialize, storeToDisk } from './storage';
 
-// TODO: Add a way to temporarily block the node thread to ensure everything
-//       gets written to the file itself. Or make a smart way of removing the
-//       last from the queue if it's not important to get update.
+/** One writer per instance. A failed write stops later writes and remains observable via flush. */
+export class ChainQueue {
+  private pending = Promise.resolve();
 
-export class ChainQueue extends EventEmitter {
-  private chainQueue: Chainfile[];
-  private paused: boolean;
-  private chainLocation: string;
+  constructor(private readonly file: string) {}
 
-  constructor(chainLocation: string) {
-    super();
-    this.chainQueue = [];
-    this.paused = false;
-    this.chainLocation = chainLocation;
+  public add(data: Chainfile) {
+    const snapshot = serialize(data);
+    this.pending = this.pending.then(() => storeToDisk(this.file, snapshot));
+    // Legacy callers may issue writes without awaiting them.
+    this.pending.catch(() => undefined);
   }
 
-  /**
-   * Add a chainfile that needs to be saved to the queue
-   * @param chainfile chainfile to add to the queue
-   */
-  add(chainfile: Chainfile) {
-    this.chainQueue.push(chainfile);
-    this.store();
-  }
-
-  /**
-   * Write the next chainfile to the disk from the queue
-   */
-  async store() {
-    while (!this.paused && this.chainQueue.length) {
-      const chainfile = this.chainQueue.shift();
-      if (!chainfile) return;
-      storeToDisk(this.chainLocation, chainfile)
-        .then((res) => {
-          this.store();
-        })
-        .catch((err) => {
-          this.err(err);
-        });
-    }
-  }
-
-  /**
-   * Emit an error when something goes wrong
-   * @param e error
-   */
-  err(e: any) {
-    this.pause();
-    this.emit('error', e);
-  }
-
-  /**
-   * Pause writing of the chainfiles, when errors.
-   */
-  pause() {
-    this.paused = true;
-  }
-
-  /**
-   * Resume writing the chainfiles to the disk
-   */
-  resume() {
-    this.paused = false;
-    this.store();
+  public flush() {
+    return this.pending;
   }
 }

@@ -10,6 +10,6 @@ export function serialize(data: Chainfile): string {
   return JSON.stringify({ ...data, chain: Object.fromEntries(data.chain), updatedAt: new Date() });
 }
 
-export async function storeToDisk(file: string, data: Chainfile) {
-  await fs.promises.writeFile(file, serialize(data));
+export async function storeToDisk(file: string, snapshot: string) {
+  await fs.promises.writeFile(file, snapshot);
 }
