@@ -1,3 +1,4 @@
+import { inspect } from './validate-chain';
 import { log } from './log';
 import { Options } from '../models/options';
 import { Chainfile } from '../models/chainfile';
@@ -6,11 +7,24 @@ import { serialize, storeToDisk } from './storage';
 /** One writer per instance. A failed write stops later writes and remains observable via flush. */
 export class ChainQueue {
   private pending = Promise.resolve();
+  private failure?: Error;
 
-  constructor(private readonly file: string, private revision: string, private readonly options: Options) {}
+  constructor(
+    private readonly file: string,
+    private revision: string,
+    private readonly options: Options,
+    private readonly live: Chainfile,
+  ) {}
 
   public add(data: Chainfile) {
-    const snapshot = serialize(data);
+    if (this.failure) throw this.failure;
+    let snapshot: string;
+    try {
+      snapshot = serialize(data);
+    } catch (error) {
+      log(this.options, this.file, 'write', error);
+      throw error;
+    }
     this.pending = this.pending.then(async () => {
       try {
         await storeToDisk(this.file, snapshot, this.revision, this.options);
@@ -18,6 +32,11 @@ export class ChainQueue {
         log(this.options, this.file, 'write');
       } catch (error) {
         log(this.options, this.file, 'write', error);
+        this.failure = error instanceof Error ? error : new Error(String(error));
+        const { data: previous } = inspect(this.revision);
+        this.live.chain.clear();
+        previous.chain.forEach((value, key) => this.live.chain.set(key, value));
+        this.live.history = previous.history;
         throw error;
       }
     });

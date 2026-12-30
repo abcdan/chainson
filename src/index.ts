@@ -24,7 +24,7 @@ class Chainson extends Operations {
       throw error;
     }
     const { data, text } = result;
-    super(data, new ChainQueue(file, text, options), options.undoLimit);
+    super(data, new ChainQueue(file, text, options, data), options.undoLimit);
   }
 }
 
