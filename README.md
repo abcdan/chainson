@@ -153,3 +153,11 @@ account. History uses real directories beneath that parent. Chainson refuses
 linked history directories and skips non-regular recovery candidates.
 The filesystem checks assume other users cannot replace directory entries
 during an operation. Use separate private directories for separate tenants.
+
+## Data validation
+
+Use distinct, JSON-compatible keys for nested Maps. For example, `null` and
+`NaN` both serialize as `null`. Chainson rejects a write that would collapse
+multiple entries into the same key. Malformed tagged data is rejected on
+open unless you explicitly enable restoration. Unknown versions and unknown
+encodings always stop the open operation, even with restoration enabled.

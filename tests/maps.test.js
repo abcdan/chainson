@@ -21,3 +21,15 @@ test('decode escaped Map tags only for opted-in chainfiles', () => {
   assert.equal(parse(tagged).chain.x.get('ok'), true);
   assert.equal(parse(tagged.replace('maps-v1', 'legacy')).chain.x.$chainson, 'map');
 });
+
+test('reject Map keys that collapse to the same JSON value before writing', (locationBase) => {
+  const db = Chainson.openSync(locationBase);
+  db.setSync('data', 'original');
+  const invalid = new Map([
+    [null, 1],
+    [NaN, 2],
+  ]);
+  assert.throws(() => db.setSync('data', invalid), /Duplicate key/);
+  assert.equal(db.getSync('data'), 'original');
+  assert.equal(Chainson.openSync(locationBase).getSync('data'), 'original');
+});
