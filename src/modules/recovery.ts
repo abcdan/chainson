@@ -1,3 +1,4 @@
+import { merge } from './merge';
 import * as fs from 'fs';
 import { Options } from '../models/options';
 import { checkRevision, lockedSync } from './lock';
@@ -23,7 +24,9 @@ function restoreSync(file: string) {
 
 function resolveSync(file: string, text: string, options: Options) {
   try {
-    return inspect(text);
+    const result = inspect(text);
+    if (result.repaired && options.autoRestore === 'merge') result.data = merge(restoreSync(file), result.data);
+    return result;
   } catch (error) {
     if (!options.autoRestore || error instanceof VersionError) throw error;
     return { data: restoreSync(file), repaired: true };
