@@ -1,17 +1,11 @@
 const fs = require('fs')
 const path = require('path')
 
-// TODO: Make it so the test folder contains the testchain.json file
-beforeAll(() => {
-});
+beforeEach(() => {
+  const dir = fs.mkdtempSync(path.join(__dirname, '.chain-'))
+  global.locationBase = path.join(dir, 'testchain')
+})
 
-// Has to become afterEach but causes issues with permissions atm.
-afterAll(async () => {
-  deleteFile('../testchain.json')
-});
-
-function deleteFile(fileName) {
-  fs.unlink(path.join(__dirname, fileName), (err) => {
-    if (err) throw err;
-  });
-}
+afterEach(() => {
+  fs.rmSync(path.dirname(global.locationBase), { recursive: true, force: true })
+})
