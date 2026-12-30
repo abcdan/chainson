@@ -8,8 +8,8 @@ import { ChainQueue } from './queue';
 
 export class Operations {
   constructor(
-    protected readonly data: Chainfile,
-    protected readonly queue: ChainQueue,
+    private readonly data: Chainfile,
+    private readonly queue: ChainQueue,
     private readonly undoLimit = 0,
   ) {}
 

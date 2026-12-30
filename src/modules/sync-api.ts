@@ -1,6 +1,7 @@
 import { Operations } from './operations';
 /** Blocking API for scripts that need all disk operations completed before returning. */
 export class SyncDatabase {
+  /** @hidden */
   constructor(private readonly db: Operations) {}
 
   public getSync(key: string) {

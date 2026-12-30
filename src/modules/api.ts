@@ -2,6 +2,7 @@ import { Operations } from './operations';
 
 /** Promise API. Every mutation waits for its own file transaction. */
 export class AsyncDatabase {
+  /** @hidden */
   constructor(private readonly db: Operations) {}
 
   public async get(key: string) {

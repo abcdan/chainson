@@ -10,121 +10,88 @@
 
 🪐 Chainson is a database-backed Map with zero dependencies for Node.js
 
-**Please read the following before using:**
-This library is still in alpha. A lot of things might change internally and to the outside of the library. I aim to keep the API the same but I'm confident some things are gonna change. It's recommended to install it and lock it on one version to avoid having it automatically grab a newer version (that could theoretically break your application).
+Chainson is in alpha. Pin the version you test and keep a backup before upgrading.
 
-Now we got that out of the way, let's start!
+## Installing
 
-## Example
-Let me show you how easy to use it is! More examples will be in the `examples` folders in the (near) future!
+```sh
+npm install chainson
+```
+
+## Using Chainson
+
+Chainson stores one in-memory Map per instance. Use a file path without the
+`.json` suffix. Its parent directory must already exist. Chainson needs a
+regular file and permission to create sibling files for locks and atomic writes.
+
 ```js
 const Chainson = require('chainson')
 
-const chain = new Chainson()
-chain.add('hello', 'world')
+async function example() {
+  const db = await Chainson.open('people', {
+    history: 'change',
+    undoLimit: 5,
+    includeSuccess: false,
+  })
+  await db.set('personOne.name', 'Ada')
+  await db.update('personOne.name', 'Grace')
+  console.log(await db.get('personOne')) // { name: 'Grace' }
+  await db.undo()
+  console.log(await db.get('personOne.name')) // Ada
+}
 
-const world = chain.get('hello')
-console.log(`Hello, ${world}!`) // Helo, world!
+example().catch(console.error)
 ```
 
-## Installing
-It's pretty easy cause we're on NPM! Simply run the following command to install the library as a dependency. We **do not** recommend installing it globally to ensure you use the right version in your projects.
-### [NPM](https://www.npmjs.com/package/chainson) - Node Package Manager
-```cli
-npm i chainson
-```
+- `await Chainson.open(path, options)` uses asynchronous file I/O. Await writes before relying on them. Reads reflect the in-memory state, which may include queued changes.
+- `Chainson.openSync(path, options)` exposes blocking methods such as `setSync`, `getSync` and `undoSync`. These complete before returning.
+- `new Chainson(path, options)` keeps the original API. It opens synchronously and queues writes. Use `await db.flush()` to wait for pending writes and handle errors. The legacy output string is still accepted.
 
-### [Yarn](https://yarnpkg.com/package/chainson)  - Package Manager
-```
-yarn add chainson
-```
+| Method | Behavior |
+| --- | --- |
+| `add(key, value)` | Insert a missing key. Duplicate keys throw. |
+| `set(key, value)` | Insert or replace. |
+| `get(key)`, `update(key, value)`, `delete(key)` | Require an existing key. `remove` aliases `delete`. |
+| `has(key)`, `contains(key)` | Check existence, including falsy values. |
+| `full()` | Return the live Map. After direct edits use `forceStore()`. Direct edits bypass undo tracking. |
+| `undo()` | Restore the previous snapshot. Return false when history is empty. |
 
-## Why create a library like this?
-We all have worked on an application that, for example, needed a simple settings menu or has to store something based on what an user enters and just want to simply store it. Usually, this requires you to setup some sort of database (such as SQLite or even heavier databases). This _can_ take some effort and introduces security issues if not properly implemented (such as SQL-Injection).
+Dotted keys traverse plain objects. Existing literal dotted keys take priority.
+Writing through a scalar, array or Map throws. Use JSON-compatible values or
+nested Maps with JSON-compatible entries. Object identity does not survive
+reopening. JSON omits undefined object fields. Avoid circular values and BigInt.
+Older alpha files are readable. Back up files before upgrading because older
+clients cannot decode the new Map encoding.
 
-That's why I'm working on a library to simply `store` and `retrieve` data without having to set up anything or having to think about security.
+## Persistence and recovery
 
-## Isn't this basically storing a map to JSON and vice verca?
-Kinda, yes! But it'll be able to do much more than just storing and retrieving data. Besides that, it's a lot of fun for me learning new things while working on a project that I'm actually planning on using myself in the future.
+| Option | Default | Behavior |
+| --- | --- | --- |
+| `includeSuccess` | `true` | Seed new files with `chainsuccess`. |
+| `initializeEmpty` | `true` | Initialize zero-byte files unless restoration is enabled. Set false to reject them. |
+| `repair` | `true` | Fill missing version or timestamp metadata and preserve the original in a sibling `.bak` file. Set false to reject repairs and restoration. |
+| `history` | Off | Archive the preceding revision under `Chainhistory/<filename>/` on every change with `'change'`, or at most once per interval in milliseconds, such as `300000`. No timer runs while idle. |
+| `autoRestore` | Off | Set true to recover an unreadable JSON structure from the latest usable snapshot. Use `'merge'` to also fill missing fields during metadata repair. Current values take precedence. |
+| `undoLimit` | `0` | Keep this many prior Map snapshots inside the chainfile. Set on every open to keep recording. |
+| `logger` | Off | Receive events with timestamp, level, file, event and optional error code. Values are omitted. |
 
-## Why use it?
-- It's **easy to use**. Everything you need is already included by default with Node.js.
-- It's completely dependency free.
-- It's small!
-- You can rapidly store and retrieve data without having to worry about SQL.
-- It's literally as easy as using a Map, it uses a Map for storing in memory and it's gonna be fully compliant with the Map methods on the future.
-- It got typings, duh, it's built with Typescript!
+Recovery can lose recent changes. Merging may revive deleted keys. Incompatible
+versions are rejected. Keep separate backups and rotate the history folder as
+needed. History and undo snapshots may retain deleted data.
 
-## Logic
-When the database is "started", it loads the chainfile into memory. Every change to the chainfile will be saved to a json file. 
+Each write uses an exclusive `.json.lock` with an owner ID and checks for
+external changes before replacing the file. A competing writer can receive
+`EEXIST`. On queued write failure, Chainson restores its last committed state.
+Reopen to reload current data before retrying. A crashed process can leave a
+lock behind. Verify the owner is gone before manually clearing a stale lock.
+Atomic replacement does not guarantee persistence through a power failure.
 
-## What does Chainson mean?
-It's simple! The data is stored in a Map which is kinda like a Chain and when the data is made persistent on the drive of the system it's running on it stores it as `JSON` so that's where the "son" part comes from.
+## Development
 
-## What is supported?
-- [x] Strings
-- [x] Numbers
-- [x] Booleans
-- [x] Arrays
-- [x] Objects
-- [x] Floats
-- [x] null
-- [x] undefined, _theoretically supported. It just removes it from the chain._
-- [ ] Maps, _which is funny because it uses maps to properly function. I might add a function later to put a Map inside of a chain_
-
-## Roadmap
-**Moved**! I'm gonna keep updating this README until all of the tasks here are done. But if you want to see new tasks or an overview of what is being worked on head over to our Github Projects board with the Tasks over [here](https://github.com/abcdan/chainson/projects/1)
-
-Here follows a list of things that still need to be implemented:
-- [x] Check if chainfile already exists
-- [x] Create chainfile if none is available
-- [x] Queue for adding, removing, etc. to avoid getting the file corrupt
-- [x] Add to chain
-- [x] Getting from chain
-- [x] Check if chainfile is writable
-- [x] Check if chainfile is readable
-- [x] Loading chainfile into memory
-- [x] A store function to save memory to a file
-- [x] Check if exists in chain
-- [x] Remove from chain
-- [x] Update in chain
-- [x] Convert the data from the saved chain file back to original data structure
-- [ ] Automatic repairing of a chainfile
-- [ ] Automatic restoring of an older chainfile
-- [ ] Automatic merging of older and newer chainfile (if new one not fully functional)
-- [ ] Write a complex parser to add/change/remove specific key/value pairs [example of what I mean](https://stackoverflow.com/questions/62369838/javascript-parse-object-key-value-from-string-keys)
-- [ ] In between editing and saving lock the chain (chainfile.json.lock) with an ID that has to match the process trying to edit it in order to unlock it
-- [ ] Optional `Chainhistory` folder with older versions of the chain, can be "every 5 minutes" or "every change" etc.
-- [ ] Robust logging system
-- [ ] Robust error handling
-- [ ] Undo function for recent changes (bottom of chainfile holds last x amount of change)
-- [ ] Have the entire thing be fully asynchronous (except methods appended with Sync for flexibility)
-
-_If something is [x], it doesn't mean that it's working properly. It's just means that it has been implemented. In the future I'm gonna add unit tests and make everything a lot more secure. I first want to build a base to work from._
-
-## Documentation
-There are a few places to find documentation for the application:
-1. In the codebase itself there _should_ be comments on almost every method.
-2. An online version based on these comments can be found on [chainson.js.org](https://chainson.js.org).
-
-## How to release a new version or contribute.
-This part of the documention is mainly for myself at the moment (or people who might have release permissions in the future).
-
-To ensure everything is formatted and linted, simply run `npm run prepare-for-release` and all the things that need to be ran will be run. If there are **any** errors or warnings: ⚠️ DO NOT RELEASE ⚠️ and fix the issues or wait for a fix to be implemented.
-
-This ensures everything is consistent across all releases.
-
-If you are contributing to the project ensure you run this command before you open a pull request. There have to be no errors before we're gonna merge your pull request so everything stays consistent.
-
-During development you probably don't want to constantly generate documentation. That's why I've added `npm run fix` to make your life easier during development.
-
-When you are ready to make a pull request make a pull request to the latest `x.x.x-y` branch (ensure your branch is based on the latest version of dev to avoid any merge conflicts). Once that gets accepted it will be merged into the `x.x.x-y` branch. Once a new set of features is implemented and the version is ready for release we'll merge it with `master`. 
-
-In the meanwhile, I personally work on the `dev` branch with my own features. There is a chance that your code get changed on the `dev` branch after it has been merged for optimizations. So don't be scared if you see me changing your code :)
-
-## Done reading? Check out this joke!
-![Jokes Card](https://readme-jokes.vercel.app/api)
-_Refresh for a new one!_
+Run `npm ci`, then `npm run prepare-for-release` to format, lint, compile and
+test. Run `npm run docs` to generate the [API documentation](https://chainson.js.org).
+Target the latest version branch with feature PRs, then merge that branch into
+`master` for release. The runtime reads its version from `package.json`.
 
 ## License
 The library is released under an Apache 2.0 License.
