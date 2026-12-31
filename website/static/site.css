@@ -1682,3 +1682,22 @@ td:first-child {
     margin-left: 3px;
   }
 }
+
+.share-project {
+  margin-top: 42px;
+}
+.share-project h2 {
+  font-size: clamp(26px, 3vw, 34px);
+}
+.share-project p {
+  margin: 12px 0;
+}
+.share-project .primary {
+  display: inline-flex;
+  color: var(--accent);
+  line-height: 1.45;
+}
+.share-project .primary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

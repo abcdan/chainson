@@ -12,6 +12,8 @@ A local database in one JSON file for Node.js and Bun. Store values through a Ma
 - [Remember a CLI preference between runs](https://chainson.js.org/showcases/cli-config/)
 - [Resume an import with JSON Lines](https://chainson.js.org/showcases/resumable-scripts/)
 
+Using Chainson in your own project? [Share it in a public GitHub issue](https://github.com/abcdan/chainson/issues/new?template=showcase.yml) and choose whether it may appear on the website.
+
 ## Installing
 
 Use Node.js 22 or 24, or Bun 1.5. The default npm tag installs the stable
