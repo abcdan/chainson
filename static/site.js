@@ -195,10 +195,12 @@ if (workloads) {
   const operation = $('#workload', workloads);
   const sizes = all('input[name=players]', workloads);
   const stats = all('input[name=stat]', workloads);
+  const modes = all('input[name=indexes]', workloads);
   const url = new URL(location.href);
   for (const [name, options] of [
     ['players', sizes],
     ['stat', stats],
+    ['indexes', modes],
   ]) {
     const active = options.find((item) => item.value === url.searchParams.get(name));
     if (active) active.checked = true;
@@ -211,11 +213,36 @@ if (workloads) {
     const index = sizes.findIndex((input) => input.checked);
     const single = samples[index].length === 1;
     const column = stats[0].checked ? 1 : 2;
-    const rows = single
+    const build = option.dataset.build;
+    const enabled = modes[0].checked;
+    $('.index-toggle', workloads).hidden = !build;
+    let rows = single
       ? samples.map(([point], i) => [sizes[i].nextElementSibling.textContent + ' players', ...point.slice(1)])
       : samples[index];
+    let detail = option.dataset.note;
+    if (build) {
+      const [plain, indexed, ...others] = rows;
+      const costs = JSON.parse(operation.querySelector('option[value="' + build + '"]').dataset.samples);
+      const setup = costs[index][0][column];
+      const saved = plain[column] - indexed[column];
+      rows = [['Chainson', ...(enabled ? indexed : plain).slice(1)], ...others];
+      $('[data-cost]', workloads).textContent = enabled ? 'Setup ' + (setup / 1000).toFixed(2) + ' ms' : 'No setup';
+      if (build === 'buildAll') {
+        detail += enabled ? ' Includes maintenance of all five Chainson indexes.' : ' Chainson writes with no indexes.';
+      } else if (enabled) {
+        detail += ' Query times exclude index setup.';
+        if (saved > 0)
+          detail +=
+            ' At this rate, building the index pays off after about ' +
+            Math.ceil(setup / saved).toLocaleString('en-US') +
+            ' queries without intervening writes.';
+        else detail += ' In this run the index took at least as long per query as a direct read.';
+      } else if (option.value === 'nested' || option.value === 'many')
+        detail += ' Chainson reads the live records by key.';
+      else detail += ' Chainson scans the saved records.';
+    }
     const max = Math.max(...rows.map((row) => row[column]));
-    const divisor = max >= 1000 ? 1000 : 1;
+    const divisor = max >= 1000 && rows.every((row) => row[column] >= 1) ? 1000 : 1;
     const unit = divisor === 1000 ? ' ms' : ' µs';
     $('[data-sizes]', workloads).hidden = single;
     $('[data-one]', workloads).hidden = !single;
@@ -225,16 +252,18 @@ if (workloads) {
       if (el.hidden) return;
       const time = rows[i][column];
       $('span', el).textContent = rows[i][0];
-      $('b', el).textContent = (time / divisor).toFixed(time / divisor < 1 ? 3 : 2) + unit;
+      const scaled = time / divisor;
+      $('b', el).textContent = scaled.toFixed(scaled < 1 ? 3 : scaled >= 1000 ? 0 : 2) + unit;
       $('i', el).style.setProperty('--small', (100 * time) / max + '%');
     });
-    $('figcaption', workloads).textContent = option.dataset.note;
+    $('figcaption', workloads).textContent = detail;
   }
   workloads.addEventListener('change', () => {
     showWorkload();
     url.searchParams.set('task', operation.value);
     url.searchParams.set('players', sizes.find((input) => input.checked).value);
     url.searchParams.set('stat', stats.find((input) => input.checked).value);
+    url.searchParams.set('indexes', modes.find((input) => input.checked).value);
     url.hash = '';
     history.replaceState(null, '', url);
   });
