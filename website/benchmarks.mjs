@@ -4,8 +4,8 @@ import { escape } from './ui.mjs';
 
 const report = JSON.parse(readFileSync('benchmarks/storage/results.json'));
 const { settings, results } = report;
-function median(samples) {
-  assert.equal(samples.length, settings.batches);
+function median(samples, batches = settings.batches) {
+  assert.equal(samples.length, batches);
   assert.ok(samples.every((value) => Number.isFinite(value) && value > 0));
   const sorted = [...samples].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
@@ -36,6 +36,18 @@ export function chart() {
    .join('')}
  <p>Median time per update, one writer on Node.js. Each option offers different safeguards. <a href="/benchmarks/">See results and method</a></p></figure>`;
 }
+function logComparison() {
+  const trial = JSON.parse(readFileSync('benchmarks/storage/jsonl-results.json'));
+  const ms = (samples) => median(samples, trial.settings.batches).toFixed(2);
+  return [
+    '| Keys | Format | Save | Open | Bytes |',
+    '| ---: | --- | ---: | ---: | ---: |',
+    ...trial.results.map(
+      ({ size, name, writeMs, openMs, bytes }) =>
+        `| ${size.toLocaleString('en-US')} | ${name} | ${ms(writeMs)} | ${ms(openMs)} | ${bytes.toLocaleString('en-US')} |`,
+    ),
+  ].join('\n');
+}
 export function benchmarkPage(text) {
   const table = sizes
     .map((size, i) =>
@@ -49,5 +61,8 @@ export function benchmarkPage(text) {
     )
     .join('\n\n');
   const environment = `Chainson ${report.chainson}, lowdb ${report.lowdb} and SQLite ${report.sqlite} on Node.js ${report.node}, ${report.platform}, ${report.cpu}. Recorded ${report.date.slice(0, 10)}.`;
-  return text.replace('{{results}}', table).replace('{{environment}}', environment);
+  return text
+    .replace('{{jsonl}}', logComparison())
+    .replace('{{results}}', table)
+    .replace('{{environment}}', environment);
 }
