@@ -81,6 +81,7 @@ console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class
 <h2 id="verify">verify</h2>
 <p><code>await db.verify() → 'verified' | 'stale'</code></p>
 <p>Read and validate the file without modifying it. The blocking equivalent is <code>db.verifySync()</code>. A matching file with a valid SHA-256 checksum returns <code>verified</code>. A different, valid revision returns <code>stale</code>. Editing whitespace in the log can invalidate its checksums. This compares the disk with the instance’s committed revision. Direct edits through <code>full()</code> are outside that comparison.</p>
+<p>Every verification reads the whole file. After a successful open, reload or verification, an exact byte match reuses that validation. New writes and different bytes require full replay on the next check.</p>
 <p>A checksum mismatch throws with code <code>CHAINSON_INTEGRITY</code>. Other failures, such as malformed JSON, missing files and queued write errors, also throw. See <a href="/docs/recovery/#check-file-integrity">integrity and recovery</a>.</p>
 <h2 id="reload">reload</h2>
 <p><code>await db.reload() → void</code></p>
