@@ -12,8 +12,8 @@
 <a class="github" href="https://github.com/abcdan/chainson" aria-label="GitHub repository"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7A11.55 11.55 0 0 0 8.35 23.2c.58.1.79-.25.79-.56v-2.15c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.26.45-2.3 1.19-3.11-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.79.12 3.08.74.81 1.18 1.85 1.18 3.11 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.15v3.19c0 .31.21.67.8.56A11.55 11.55 0 0 0 12 .7Z"/></svg></a>
 <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="mobile"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 17h18"/></svg></button></div></div>
 <nav id="mobile" hidden><a href="/docs/">Docs</a><a href="/api/">API reference</a><a href="/showcases/">Showcases</a><a href="/examples/" aria-current="page">Examples</a><a href="/benchmarks/">Benchmarks</a></nav></header>
-<main id="main"><div class="wrap guide"><aside class="sidebar"><strong>Start here</strong><a href="/docs/">Getting started</a><a href="/docs/keys/">Keys and values</a><a href="/docs/modes/">Choosing an API</a><strong>Guides</strong><a href="/docs/storage/">Storage and locking</a><a href="/docs/recovery/">Backups and recovery</a><a href="/docs/migration/">Upgrading to 1.2</a><strong>Reference</strong><a href="/api/">API reference</a><a href="/api/options/">Options</a><strong>Resources</strong><a href="/examples/" aria-current="page">Examples</a><a href="/benchmarks/">Benchmarks</a><a href="/compare/lowdb/">Chainson vs lowdb</a><a href="/changelog/">Changelog</a></aside>
- <article><details class="contents"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg> Browse documentation</summary><strong>Start here</strong><a href="/docs/">Getting started</a><a href="/docs/keys/">Keys and values</a><a href="/docs/modes/">Choosing an API</a><strong>Guides</strong><a href="/docs/storage/">Storage and locking</a><a href="/docs/recovery/">Backups and recovery</a><a href="/docs/migration/">Upgrading to 1.2</a><strong>Reference</strong><a href="/api/">API reference</a><a href="/api/options/">Options</a><strong>Resources</strong><a href="/examples/" aria-current="page">Examples</a><a href="/benchmarks/">Benchmarks</a><a href="/compare/lowdb/">Chainson vs lowdb</a><a href="/changelog/">Changelog</a></details>
+<main id="main"><div class="wrap guide"><aside class="sidebar"><strong>Start here</strong><a href="/docs/">Getting started</a><a href="/docs/keys/">Keys and values</a><a href="/docs/modes/">Choosing an API</a><strong>Guides</strong><a href="/docs/storage/">Storage and locking</a><a href="/docs/recovery/">Backups and recovery</a><a href="/docs/migration/">Upgrading to 2.0</a><strong>Reference</strong><a href="/api/">API reference</a><a href="/api/options/">Options</a><strong>Resources</strong><a href="/examples/" aria-current="page">Examples</a><a href="/benchmarks/">Benchmarks</a><a href="/compare/lowdb/">Chainson vs lowdb</a><a href="/changelog/">Changelog</a></aside>
+ <article><details class="contents"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg> Browse documentation</summary><strong>Start here</strong><a href="/docs/">Getting started</a><a href="/docs/keys/">Keys and values</a><a href="/docs/modes/">Choosing an API</a><strong>Guides</strong><a href="/docs/storage/">Storage and locking</a><a href="/docs/recovery/">Backups and recovery</a><a href="/docs/migration/">Upgrading to 2.0</a><strong>Reference</strong><a href="/api/">API reference</a><a href="/api/options/">Options</a><strong>Resources</strong><a href="/examples/" aria-current="page">Examples</a><a href="/benchmarks/">Benchmarks</a><a href="/compare/lowdb/">Chainson vs lowdb</a><a href="/changelog/">Changelog</a></details>
  <h1>Examples</h1>
  <p>Small, complete programs for common storage tasks. Run each ES module in its own writable project directory.</p>
 <p><a href="/showcases/">Download a complete showcase</a> to try game saves, CLI configuration or a resumable import across multiple runs.</p>
@@ -27,7 +27,8 @@
   : <span class="num">false</span>;
 
 <span class="kw">await</span> db.<span class="fn">set</span>(<span class="str">'theme.dark'</span>, !dark);
-console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class="fn">get</span>(<span class="str">'theme.dark'</span>));</code></pre></div><h2 id="save-a-game-checkpoint">Save a game checkpoint</h2>
+console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class="fn">get</span>(<span class="str">'theme.dark'</span>));
+<span class="kw">await</span> db.<span class="fn">close</span>();</code></pre></div><h2 id="save-a-game-checkpoint">Save a game checkpoint</h2>
 <p>In a Node.js or Bun game, collect changes in memory while the player moves. At a checkpoint, save the level, score and inventory together in one write. Use a separate key for each save slot. This example needs a writable filesystem.</p>
 <div class="snippet"><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button><pre><code><span class="kw">import</span> <span class="type">Chainson</span> <span class="kw">from</span> <span class="str">'chainson'</span>;
 
@@ -40,7 +41,8 @@ console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class
 player.level += <span class="num">1</span>;
 player.score += <span class="num">100</span>;
 <span class="kw">await</span> saves.<span class="fn">set</span>(slot, player);
-console.<span class="fn">log</span>(player.level);</code></pre></div><p>Run it twice to resume from the previous level. See <a href="/benchmarks/">save timings</a> for small and larger files.</p>
+console.<span class="fn">log</span>(player.level);
+<span class="kw">await</span> saves.<span class="fn">close</span>();</code></pre></div><p>Run it twice to resume from the previous level. See <a href="/benchmarks/">save timings</a> for small and larger files.</p>
 <h2 id="count-visits">Count visits</h2>
 <p>A single writer can read, increment and save a counter. The separate read and write are not a cross-process transaction.</p>
 <div class="snippet"><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button><pre><code><span class="kw">import</span> <span class="type">Chainson</span> <span class="kw">from</span> <span class="str">'chainson'</span>;
@@ -48,7 +50,8 @@ console.<span class="fn">log</span>(player.level);</code></pre></div><p>Run it t
 <span class="kw">const</span> db = <span class="type">Chainson</span>.<span class="fn">openSync</span>(<span class="str">'visits'</span>);
 <span class="kw">const</span> count = db.<span class="fn">hasSync</span>(<span class="str">'total'</span>) ? db.<span class="fn">getSync</span>(<span class="str">'total'</span>) : <span class="num">0</span>;
 db.<span class="fn">setSync</span>(<span class="str">'total'</span>, count + <span class="num">1</span>);
-console.<span class="fn">log</span>(db.<span class="fn">getSync</span>(<span class="str">'total'</span>));</code></pre></div><h2 id="save-an-array">Save an array</h2>
+console.<span class="fn">log</span>(db.<span class="fn">getSync</span>(<span class="str">'total'</span>));
+db.<span class="fn">closeSync</span>();</code></pre></div><h2 id="save-an-array">Save an array</h2>
 <p>Replace arrays as a whole. Spreading the old array keeps the previous value available for undo.</p>
 <div class="snippet"><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button><pre><code><span class="kw">import</span> <span class="type">Chainson</span> <span class="kw">from</span> <span class="str">'chainson'</span>;
 
@@ -58,7 +61,8 @@ console.<span class="fn">log</span>(db.<span class="fn">getSync</span>(<span cla
 <span class="kw">await</span> db.<span class="fn">update</span>(<span class="str">'gear'</span>, [...gear, <span class="str">'torch'</span>]);
 <span class="kw">await</span> db.<span class="fn">undo</span>();
 
-console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class="fn">get</span>(<span class="str">'gear'</span>)); <span class="comment">// ['boots', 'map']</span></code></pre></div><h2 id="commonjs">CommonJS</h2>
+console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class="fn">get</span>(<span class="str">'gear'</span>)); <span class="comment">// ['boots', 'map']</span>
+<span class="kw">await</span> db.<span class="fn">close</span>();</code></pre></div><h2 id="commonjs">CommonJS</h2>
 <p>Save this as <code>demo.cjs</code> and run <code>node demo.cjs</code>. The original constructor opens synchronously and queues writes. The catch handler also receives errors from <code>flush</code>.</p>
 <div class="snippet"><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button><pre><code><span class="kw">const</span> <span class="type">Chainson</span> = <span class="fn">require</span>(<span class="str">'chainson'</span>);
 
@@ -67,6 +71,7 @@ console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class
   db.<span class="fn">set</span>(<span class="str">'units'</span>, <span class="str">'metric'</span>);
   <span class="kw">await</span> db.<span class="fn">flush</span>();
   console.<span class="fn">log</span>(db.<span class="fn">get</span>(<span class="str">'units'</span>));
+  <span class="kw">await</span> db.<span class="fn">close</span>();
 }
 
 <span class="fn">main</span>().<span class="kw">catch</span>(error =&gt; {
@@ -78,15 +83,19 @@ console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class
 
 <span class="kw">async</span> <span class="kw">function</span> <span class="fn">getName</span>(): Promise&lt;string&gt; {
   <span class="kw">const</span> db = <span class="kw">await</span> <span class="type">Chainson</span>.<span class="fn">open</span>(<span class="str">'profile'</span>);
-  <span class="kw">const</span> name: unknown = <span class="kw">await</span> db.<span class="fn">get</span>(<span class="str">'name'</span>);
-  <span class="kw">if</span> (typeof name !== <span class="str">'string'</span>) <span class="kw">throw</span> <span class="kw">new</span> <span class="type">Error</span>(<span class="str">'Invalid name'</span>);
-  <span class="kw">return</span> name;
+  <span class="kw">try</span> {
+    <span class="kw">const</span> name: unknown = <span class="kw">await</span> db.<span class="fn">get</span>(<span class="str">'name'</span>);
+    <span class="kw">if</span> (typeof name !== <span class="str">'string'</span>) <span class="kw">throw</span> <span class="kw">new</span> <span class="type">Error</span>(<span class="str">'Invalid name'</span>);
+    <span class="kw">return</span> name;
+  } finally {
+    <span class="kw">await</span> db.<span class="fn">close</span>();
+  }
 }</code></pre></div><p>This example expects a stored <code>name</code>. If the key is absent, <code>get</code> throws before the type check.</p>
 
  <a class="next" href="/benchmarks/">Benchmarks <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></article>
  <aside class="outline"><strong>On this page</strong><a href="#remember-a-preference">Remember a preference</a><a href="#save-a-game-checkpoint">Save a game checkpoint</a><a href="#count-visits">Count visits</a><a href="#save-an-array">Save an array</a><a href="#commonjs">CommonJS</a><a href="#typescript">TypeScript</a>
  <a class="edit" href="https://github.com/abcdan/chainson/edit/master/website/pages/examples.md">Edit on GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></aside></div></main>
-<footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span><a href="/changelog/">v1.2.0</a> · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span><a href="/changelog/">v2.0.0</a> · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
 <dialog aria-label="Search docs"><div class="query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div class="results"></div></dialog>
 <div id="status" role="status"></div>
 </body></html>

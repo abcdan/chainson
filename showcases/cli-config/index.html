@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Store CLI configuration in a local JSON file with Node.js · Chainson</title><meta name="description" content="Choose dark mode once. The next time your command runs, it reads the saved preference from a local JSON file.">
+<title>Store CLI configuration in a local JSON Lines file with Node.js · Chainson</title><meta name="description" content="Choose dark mode once. The next time your command runs, it reads the saved preference from a local JSON Lines file.">
 <link rel="canonical" href="https://chainson.js.org/showcases/cli-config/"><link rel="icon" href="/static/mark.svg">
-<meta property="og:url" content="https://chainson.js.org/showcases/cli-config/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://chainson.js.org/static/social.png"><meta property="og:title" content="Store CLI configuration in a local JSON file with Node.js · Chainson"><meta property="og:description" content="Choose dark mode once. The next time your command runs, it reads the saved preference from a local JSON file.">
+<meta property="og:url" content="https://chainson.js.org/showcases/cli-config/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://chainson.js.org/static/social.png"><meta property="og:title" content="Store CLI configuration in a local JSON Lines file with Node.js · Chainson"><meta property="og:description" content="Choose dark mode once. The next time your command runs, it reads the saved preference from a local JSON Lines file.">
 <meta name="theme-color" content="#faf9f4">
 <link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/site.css"><script defer src="/static/site.js"></script></head>
@@ -17,7 +17,7 @@
       <div class="case-intro">
         <a class="overline" href="/showcases/">Showcases / 02 &nbsp; CLI settings</a>
         <h1>Teach a CLI to remember.</h1>
-        <p>Choose dark mode once. The next time your command runs, it reads the saved preference from a local JSON file.</p>
+        <p>Choose dark mode once. The next time your command runs, it reads the saved preference from a local JSON Lines file.</p>
         <div class="actions"><a class="install" download="prefs.mjs" href="/showcases/cli-config/prefs.mjs">Download prefs.mjs <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="#run" class="primary">Run locally <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
       </div>
       <section class="experiment" data-step="0" aria-label="Example runs">
@@ -46,11 +46,11 @@
         <div class="scrub" role="group" aria-label="View a run"><button type="button" aria-pressed="true" data-run="0">Set dark</button><button type="button" aria-pressed="false" data-run="1">Reopen</button><button type="button" aria-pressed="false" data-run="2">Set light</button></div>
         <div aria-live="polite" aria-atomic="true"><div class="trace" data-trace="0" >
           <div class="console"><code><span>$</span> node prefs.mjs dark</code><pre>{&quot;theme&quot;:&quot;dark&quot;}</pre></div>
-          <p>The command writes display.theme to settings.json.</p></div><div class="trace" data-trace="1" hidden>
+          <p>The command writes display.theme to settings.jsonl.</p></div><div class="trace" data-trace="1" hidden>
           <div class="console"><code><span>$</span> node prefs.mjs</code><pre>{&quot;theme&quot;:&quot;dark&quot;}</pre></div>
           <p>A fresh process finds the saved theme without another flag.</p></div><div class="trace" data-trace="2" hidden>
           <div class="console"><code><span>$</span> node prefs.mjs light</code><pre>{&quot;theme&quot;:&quot;light&quot;}</pre></div>
-          <p>The next write replaces just the setting in your object. The JSON file is rewritten.</p></div></div>
+          <p>One JSONL entry records the changed display settings.</p></div></div>
         <noscript><p>Run the commands below to see every step.</p></noscript>
       </section>
     </section>
@@ -62,7 +62,7 @@
 node prefs.mjs dark
 node prefs.mjs
 node prefs.mjs light</code></pre></div>
-        <p>Each command starts a new process. The results above come from running this file during the site build. Your data stays in <code>settings.json</code> beside the script when you run it from that directory.</p>
+        <p>Each command starts a new process. The results above come from running this file during the site build. Your data stays in <code>settings.jsonl</code> beside the script when you run it from that directory.</p>
         <p><a href="/docs/#install">Install with pnpm or Yarn</a></p>
       </div>
       <div class="editor"><h2><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></svg> prefs.mjs<button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button></h2><pre><code><span class="kw">import</span> <span class="type">Chainson</span> <span class="kw">from</span> <span class="str">'chainson'</span>;
@@ -70,18 +70,22 @@ node prefs.mjs light</code></pre></div>
 <span class="kw">const</span> prefs = <span class="type">Chainson</span>.<span class="fn">openSync</span>(<span class="str">'settings'</span>, {
   includeSuccess: <span class="num">false</span>,
 });
-<span class="kw">const</span> theme = process.argv[<span class="num">2</span>];
+<span class="kw">try</span> {
+  <span class="kw">const</span> theme = process.argv[<span class="num">2</span>];
 
-<span class="kw">if</span> (theme) {
-  <span class="kw">if</span> (![<span class="str">'light'</span>, <span class="str">'dark'</span>].<span class="fn">includes</span>(theme)) {
-    <span class="kw">throw</span> <span class="kw">new</span> <span class="type">Error</span>(<span class="str">'Choose dark or light'</span>);
+  <span class="kw">if</span> (theme) {
+    <span class="kw">if</span> (![<span class="str">'light'</span>, <span class="str">'dark'</span>].<span class="fn">includes</span>(theme)) {
+      <span class="kw">throw</span> <span class="kw">new</span> <span class="type">Error</span>(<span class="str">'Choose dark or light'</span>);
+    }
+    prefs.<span class="fn">setSync</span>(<span class="str">'display.theme'</span>, theme);
   }
-  prefs.<span class="fn">setSync</span>(<span class="str">'display.theme'</span>, theme);
-}
 
-<span class="kw">const</span> saved = prefs.<span class="fn">hasSync</span>(<span class="str">'display.theme'</span>) ? prefs.<span class="fn">getSync</span>(<span class="str">'display.theme'</span>) : <span class="str">'light'</span>;
+  <span class="kw">const</span> saved = prefs.<span class="fn">hasSync</span>(<span class="str">'display.theme'</span>) ? prefs.<span class="fn">getSync</span>(<span class="str">'display.theme'</span>) : <span class="str">'light'</span>;
 
-console.<span class="fn">log</span>(<span class="type">JSON</span>.<span class="fn">stringify</span>({ theme: saved }));</code></pre></div>
+  console.<span class="fn">log</span>(<span class="type">JSON</span>.<span class="fn">stringify</span>({ theme: saved }));
+} finally {
+  prefs.<span class="fn">closeSync</span>();
+}</code></pre></div>
     </section>
     <section class="case-notes">
       <div><h2>Where settings live</h2><p>The example uses a file in the current directory. For a per-user CLI, create an application directory in the user’s config folder and pass the same absolute base path on every run. Use <a href="/api/#has">hasSync</a> before reading optional settings.</p></div>
@@ -101,7 +105,7 @@ console.<span class="fn">log</span>(<span class="type">JSON</span>.<span class="
   <a class="primary" href="https://github.com/abcdan/chainson/issues/new?template=showcase.yml">Share a project in a public GitHub issue <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 </section>
   </div></main>
-<footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span><a href="/changelog/">v1.2.0</a> · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span><a href="/changelog/">v2.0.0</a> · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
 <dialog aria-label="Search docs"><div class="query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div class="results"></div></dialog>
 <div id="status" role="status"></div>
 </body></html>

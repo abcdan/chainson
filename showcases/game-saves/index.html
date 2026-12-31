@@ -80,7 +80,7 @@ node checkpoint.mjs Harbor 6
 node checkpoint.mjs Summit 14
 node checkpoint.mjs
 node checkpoint.mjs undo</code></pre></div>
-        <p>Each command starts a new process. The results above come from running this file during the site build. Your data stays in <code>save.json</code> beside the script when you run it from that directory.</p>
+        <p>Each command starts a new process. The results above come from running this file during the site build. Your data stays in <code>save.jsonl</code> beside the script when you run it from that directory.</p>
         <p><a href="/docs/#install">Install with pnpm or Yarn</a></p>
       </div>
       <div class="editor"><h2><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></svg> checkpoint.mjs<button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button></h2><pre><code><span class="kw">import</span> <span class="type">Chainson</span> <span class="kw">from</span> <span class="str">'chainson'</span>;
@@ -91,21 +91,25 @@ node checkpoint.mjs undo</code></pre></div>
   undoLimit: <span class="num">3</span>,
 });
 
-<span class="kw">if</span> (place === <span class="str">'undo'</span>) {
-  <span class="kw">await</span> save.<span class="fn">undo</span>();
-} else <span class="kw">if</span> (place) {
-  <span class="kw">const</span> coins = <span class="fn">Number</span>(amount);
-  <span class="kw">if</span> (!Number.<span class="fn">isSafeInteger</span>(coins) || coins &lt; <span class="num">0</span>) {
-    <span class="kw">throw</span> <span class="kw">new</span> <span class="type">Error</span>(<span class="str">'Enter a nonnegative coin count'</span>);
+<span class="kw">try</span> {
+  <span class="kw">if</span> (place === <span class="str">'undo'</span>) {
+    <span class="kw">await</span> save.<span class="fn">undo</span>();
+  } else <span class="kw">if</span> (place) {
+    <span class="kw">const</span> coins = <span class="fn">Number</span>(amount);
+    <span class="kw">if</span> (!Number.<span class="fn">isSafeInteger</span>(coins) || coins &lt; <span class="num">0</span>) {
+      <span class="kw">throw</span> <span class="kw">new</span> <span class="type">Error</span>(<span class="str">'Enter a nonnegative coin count'</span>);
+    }
+    <span class="kw">await</span> save.<span class="fn">setMany</span>({
+      <span class="str">'slot.place'</span>: place,
+      <span class="str">'slot.coins'</span>: coins,
+    });
   }
-  <span class="kw">await</span> save.<span class="fn">setMany</span>({
-    <span class="str">'slot.place'</span>: place,
-    <span class="str">'slot.coins'</span>: coins,
-  });
-}
 
-<span class="kw">const</span> slot = (<span class="kw">await</span> save.<span class="fn">has</span>(<span class="str">'slot'</span>)) ? <span class="kw">await</span> save.<span class="fn">get</span>(<span class="str">'slot'</span>) : <span class="num">null</span>;
-console.<span class="fn">log</span>(<span class="type">JSON</span>.<span class="fn">stringify</span>(slot));</code></pre></div>
+  <span class="kw">const</span> slot = (<span class="kw">await</span> save.<span class="fn">has</span>(<span class="str">'slot'</span>)) ? <span class="kw">await</span> save.<span class="fn">get</span>(<span class="str">'slot'</span>) : <span class="num">null</span>;
+  console.<span class="fn">log</span>(<span class="type">JSON</span>.<span class="fn">stringify</span>(slot));
+} finally {
+  <span class="kw">await</span> save.<span class="fn">close</span>();
+}</code></pre></div>
     </section>
     <section class="case-notes">
       <div><h2>One save per checkpoint</h2><p>Keep movement in memory. At a checkpoint, pass the fields that belong together to <a href="/api/#setmany">setMany</a>. A single undo reverses them together. Use a different root key for each player slot.</p></div>
@@ -125,7 +129,7 @@ console.<span class="fn">log</span>(<span class="type">JSON</span>.<span class="
   <a class="primary" href="https://github.com/abcdan/chainson/issues/new?template=showcase.yml">Share a project in a public GitHub issue <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
 </section>
   </div></main>
-<footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span><a href="/changelog/">v1.2.0</a> · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span><a href="/changelog/">v2.0.0</a> · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
 <dialog aria-label="Search docs"><div class="query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div class="results"></div></dialog>
 <div id="status" role="status"></div>
 </body></html>
