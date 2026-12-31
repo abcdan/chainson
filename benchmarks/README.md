@@ -72,3 +72,19 @@ especially SQLite's per-update transaction and plain JSON's direct overwrite.
 The site reads [the measured batches](storage/results.json) at build time.
 When refreshing them, review the environment and workload described in
 `website/pages/benchmarks.md` before committing a replacement.
+
+## JSON Lines experiment
+
+Run `node benchmarks/storage/jsonl.js` after building the library. It creates
+temporary fixtures only. The first line holds a snapshot and subsequent
+lines hold one update each. Each line carries a sequence number and SHA-256
+checksum. The prototype uses Chainson's owner lock, checks the entire previous
+revision under that lock and updates a live Map. It checks final state after
+every batch. It also checks stale writes, an incomplete record, damaged data,
+a missing middle record and a cleanly truncated tail.
+
+[Recorded batches](storage/jsonl-results.json) cover only single-writer
+updates of existing flat integer keys. The log has no compaction, history,
+undo, migration or crash recovery. Full-file revision checks take progressively
+more work as the log grows. See the [design notes](https://chainson.js.org/benchmarks/#json-lines-experiment)
+before interpreting the results. This script is excluded from npm.

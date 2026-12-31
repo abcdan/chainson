@@ -39,3 +39,19 @@ node benchmarks/storage/run.js
 ```
 
 [Download all measured batches](/benchmarks/results.json) or [inspect the source and lockfile](https://github.com/abcdan/chainson/tree/master/benchmarks/storage).
+
+## JSON Lines experiment
+
+Could Chainson append one change per line instead of rewriting everything? We tried this in a **benchmark-only prototype**. Chainson 1.1 uses JSON. There’s no JSONL switch in the package.
+
+{{jsonl}}
+
+This separate run compares a single JSON file with a JSONL snapshot followed by 288 updates. Times are milliseconds per operation. File sizes are bytes after all updates. Each pair alternated order on the same host. We measured ten batches after two warm-ups, with 24 updates per batch. We then timed five reopens per batch on the completed files. Compare rows within this run, since filesystem timings vary.
+
+Appending made these small writes faster. Opening took longer because the reader had to validate and replay every line. For a config that you read on every launch and rarely edit, a compact JSON file is a good fit.
+
+Both writers locked the file and checked the previous revision. The prototype verified a checksum and sequence number per line. It rejected a partial write and a missing middle record. Removing the entire last line, though, left a valid older state.
+
+A production log would need a way to detect missing commits, recover interrupted appends and periodically replace the log with a fresh snapshot. Old values can linger until then. We’d also need to preserve undo history across that replacement and test nested values and migration. This experiment only updated flat integer keys.
+
+[Read the experiment](https://github.com/abcdan/chainson/blob/master/benchmarks/storage/jsonl.js) · [Raw JSONL comparison data](https://github.com/abcdan/chainson/blob/master/benchmarks/storage/jsonl-results.json)
