@@ -1742,6 +1742,10 @@ td:first-child {
 .workloads .measurement {
   grid-template-columns: 125px minmax(0, 1fr) 91px;
 }
+.timings .measurement i {
+  /* Mark a positive time even when its proportional width is below one pixel. */
+  min-width: 1px;
+}
 .timings .measurement:first-child i,
 .workloads.single i {
   background: #ff5725;
@@ -1800,4 +1804,15 @@ td:first-child {
   .workloads .scale label span {
     padding: 6px 8px;
   }
+}
+.workloads .index-toggle {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  margin-top: 12px;
+}
+.index-toggle [role='group'] > span {
+  margin-right: 10px;
+}
+.index-toggle [data-cost] {
+  font-variant-numeric: tabular-nums;
 }

@@ -1,5 +1,13 @@
 Release highlights and migration notes. Install the stable version with npm install chainson.
 
+## 2.1.0
+
+Build optional [in-memory indexes](/api/#index) for repeated searches, array membership, text fragments, numeric filters, rankings and totals. Saved writes maintain the indexes. Closing the database releases them. Existing JSONL files and new files use the same format as 2.0.0.
+
+Nested lookups share parsed field paths. Repeated verification compares every byte against the last validated revision. A different file or a new write requires full validation.
+
+[Compare scans and indexed queries](/benchmarks/) · [GitHub release](https://github.com/abcdan/chainson/releases/tag/v2.1.0)
+
 ## 2.0.1
 
 Queued writes can share one append. Each change keeps its checksum link and undo step. Chainson reuses committed bytes for file checks and compacts a log without rebuilding the in-memory Map. New files keep the 2.0.0 format. No data migration is needed from 2.0.0.

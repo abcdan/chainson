@@ -1,30 +1,48 @@
-Search game saves, rank players or update a balance. Choose an operation and a player count to compare Chainson, lowdb and SQLite. Shorter bars mean less time.
+Search game saves, rank players or update a balance. Switch Chainson indexes on and off to see when setup is worth it. Shorter bars mean less time.
 
 {{explorer}}
 
 ## Searching player records
 
-At 2,000 players, counting names containing two letters took **48 µs with Chainson** and **52 µs with a lowdb array**. Using a keyed object in lowdb took 430 µs because this example builds an array of values for every search.
+With indexes ready, Chainson had the lowest median time in all 18 search and sort comparisons in this run. That covers six operations at three sizes. Setup time matters if you only ask a question once.
 
-At 20,000 players, the lowdb array finished that search first. For a top-ten leaderboard, Chainson took 5.91 ms to sort a copy. SQLite took 1.48 ms without the ranking index and 0.028 ms with it. If rankings or filtered searches dominate your app, start with an indexed database.
+At 20,000 players, counting who carried an item took **0.464 µs with a Chainson index**. Scanning the Map took 579 µs. A lowdb array took 633 µs, and an indexed SQLite item table took 319 µs.
 
-[Try the search examples](/docs/search/) or [download the measurements](/benchmarks/workloads.json).
+**Building the inventory index took 90.64 ms.** A single scan wins for a one-off check. At these timings, about 157 checks on the same collection cover the initial cost compared with scanning the Map. Reuse an index while the database stays open.
+
+```js
+const items = await db.index('inventory', { kind: 'multi' });
+items.count('compass');
+items.keys('torch');
+```
+
+The inventory index added about **6.48 MiB** of JavaScript heap. All five indexes together added 20.37 MiB. These estimates are medians of seven differences after garbage collection, relative to an open 20,000-player database. Peak memory can be higher. [Download the heap measurements](/benchmarks/index-memory.json).
+
+A ranking index returned the ten richest players in 3.19 µs. Sorting a copy of the Map took 6.45 ms. Summing sixteen balances from that index took 1.58 µs. Reading the players individually took 4.42 µs.
+
+### Where other databases won
+
+With indexes enabled where available, Chainson had the lowest median in 35 of 42 player comparisons. A lowdb object handled missing keys faster at all three sizes and summed sixteen balances faster at 2,000 players. For opening, reading one balance and closing, lowdb won at 100 players and SQLite at both larger sizes. At 20,000 players Chainson loaded and verified the whole file in 86.96 ms, while SQLite needed 0.48 ms to open, read one row and close.
+
+[Try the search examples](/docs/search/) · [Read about indexes](/api/#index) · [Download all player measurements](/benchmarks/workloads.json)
 
 ### What the player tests include
 
-The files contain identical players with a name, region, active flag, nested stats and an inventory. Key lookups and scans start with the database open. Chainson iterates over a Map. The lowdb object case calls Object.values for each scan. The array case iterates directly over a separate lowdb array. The object supports direct key lookup. The array is used only for scans and sorting.
+The files contain identical players with a name, region, active flag, nested stats and an inventory. Queries begin with the database open. Each result is checked against the same reference data. The lowdb object case calls Object.values for each scan. The array case iterates directly over a separate lowdb array.
 
-SQLite uses prepared statements, ordinary columns for stats and JSON for inventories. The filter and ranking rows compare a forced scan with a matching index. Both indexes are present during writes and count toward file size. SQLite uses DELETE journaling and FULL synchronization. Data structures, query plans and durability guarantees differ.
+For repeated queries, **On** measures a ready Chainson index. **Off** reads from the live Map. The nested read and sixteen-key sum use numeric indexes when enabled. Each setup measurement starts without an active index. The estimate divides setup time by the time saved per query and assumes no intervening writes. Indexed writes maintain all five indexes. The open test loads a database without creating indexes. Repeated verification reads and compares every byte with the revision validated during warmup.
 
-The script rotates engine order, checks every result and compares all saved data after reopening. It measures 16 rounds after two warmups. For writes, each of 30 measured rounds updates a balance, inserts a player and removes that player. Including warmups, this leaves 96 changes before the open and reload tests. No automatic compaction occurs in that sequence. The maintenance test measures the 128th edit separately.
+SQLite uses prepared statements, ordinary columns for stats and JSON for inventories. The filter and ranking rows compare a forced scan with a matching index. Both indexes remain in place during writes and count toward file size. Indexed name and inventory lookups use separate temporary tables populated before the read tests. Their setup is outside the timer and writes target the original table. SQLite uses DELETE journaling and FULL synchronization.
 
-The tables report medians of batch averages. Individual saves, open and maintenance operations have one sample per round. File sizes cover the primary files only. The operating system's file cache stays warm. A smaller time in one run doesn’t predict every workload.
+The script rotates engine order, checks every result and compares saved data after reopening. It measures 16 rounds after two warmups. For writes, each of 30 measured rounds updates a balance, inserts a player and removes that player. Including warmups, this leaves 96 changes before the open and reload tests. The maintenance test measures the 128th edit separately.
+
+Tables report medians of batch averages. Individual saves, open and maintenance operations have one sample per round. File sizes cover primary files only. The operating system's file cache stays warm. A smaller time in one run doesn’t predict every workload.
 
 ## How fast is a save?
 
 The next tables use flat integer keys for a smaller task, like changing a CLI setting.
 
-With 2,000 keys, the median blocking save took **0.055 ms with Chainson** and **0.695 ms with lowdb**. Awaiting a save took 0.210 ms and 1.054 ms respectively. The mean includes occasional full rewrites. File size, hardware and the guarantees a database provides all affect these numbers.
+With 2,000 keys, the median blocking save took **0.047 ms with Chainson** and **0.635 ms with lowdb**. Awaiting a save took 0.282 ms and 1.254 ms respectively. The mean includes occasional full rewrites. File size, hardware and the guarantees a database provides all affect these numbers.
 
 All save times are milliseconds. **Save** changes one integer. **16 keys** changes 16 integers in one save. The tables show the median of 30 batch averages followed by their mean. **Read** shows the median lookup in microseconds (µs). Lower is faster.
 
@@ -49,7 +67,7 @@ This separate run used two warmups and 32 measured rounds. Each round of individ
 - **SQLite** uses Node’s DatabaseSync with prepared statements, a text primary key, DELETE journaling and FULL synchronization. It commits each individual update or group as one transaction. Reads include a SQL query.
 - **Plain JSON** reads from an object and overwrites the file with compact JSON using writeFileSync. It has no lock, checksum or atomic replacement.
 
-The file-based JSON options do not request a disk flush on every save. SQLite provides different transaction and durability guarantees. For concurrent access or indexed queries, start with SQLite and measure your workload.
+The file-based JSON options do not request a disk flush on every save. SQLite provides different transaction and durability guarantees. For concurrent access or persistent indexes, start with SQLite and measure your workload.
 
 ## Would a faster hash help?
 
@@ -74,6 +92,7 @@ npm ci
 npm run build
 npm ci --prefix benchmarks/storage
 node benchmarks/storage/workloads.js
+node --expose-gc benchmarks/storage/index-memory.js
 node benchmarks/storage/run.js
 node benchmarks/storage/bursts.js
 ```

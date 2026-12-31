@@ -31,7 +31,7 @@ This opens `save.jsonl`. Only one instance can open a log at a time, including r
 
 **Compaction.** On the 128th change, or sooner if the log grows quickly, Chainson replaces the log with a new snapshot. Undo and `forceStore()` also write snapshots. Old values can remain until compaction. File history and undo can retain them longer and add work to saves.
 
-**Recovery.** A SHA-256 digest links each record to the previous one. On open, reload and verification, Chainson checks the snapshot, every link and the final marker. Don't reformat the file. A torn write or missing final record can make a log unreadable. There is no power-loss guarantee. Keep backups. To restore the preceding verified snapshot automatically, enable [history and recovery](/docs/recovery/) before making changes. A restore can lose recent changes.
+**Recovery.** A SHA-256 digest links each record to the previous one. Chainson checks the snapshot, every link and the final marker when opening, reloading or first verifying after a write. Repeated verification compares every byte with the validated revision. Any difference triggers full validation. Don't reformat the file. A torn write or missing final record can make a log unreadable. There is no power-loss guarantee. Keep backups. To restore the preceding verified snapshot automatically, enable [history and recovery](/docs/recovery/) before making changes. A restore can lose recent changes.
 
 ## Concurrent writers
 

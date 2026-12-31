@@ -60,7 +60,7 @@ saved.closeSync();
 
 For CommonJS, use `const Chainson = require('chainson')` and wrap the awaited
 calls in an async function. TypeScript declarations are included.
-To pin a specific release, use a package specifier such as `chainson@2.0.1`.
+To pin a specific release, use a package specifier such as `chainson@2.1.0`.
 The `next` tag is reserved for prereleases and can point to an older version.
 
 - `await Chainson.open(path, options)` uses asynchronous file I/O. Await writes before relying on them. Reads reflect the in-memory state, which may include queued changes.

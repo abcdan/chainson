@@ -5,20 +5,20 @@ import { escape } from './ui.mjs';
 const { results, settings, files } = JSON.parse(readFileSync('benchmarks/storage/workloads.json'));
 const { sizes } = settings;
 const count = (n) => n.toLocaleString('en-US');
-const engines = ['Chainson', 'lowdb', 'lowdb array', 'SQLite', 'SQLite indexed'];
-const labels = ['Chainson', 'lowdb object', 'lowdb array', 'SQLite', 'SQLite indexed'];
+const engines = ['Chainson', 'Chainson indexed', 'lowdb', 'lowdb array', 'SQLite', 'SQLite indexed'];
+const labels = ['Chainson', 'Chainson indexed', 'lowdb object', 'lowdb array', 'SQLite', 'SQLite indexed'];
 const tasks = {
   'Search and sort': [
     ['substring', 'Search names', 'Count names containing a two-letter fragment. The search is case-sensitive.'],
     [
       'find',
       'Find one player by name',
-      'Look up a unique name near the end of the file, with no name index. Stop on the first match.',
+      'Find a unique name near the end of the file. A scan stops at the first match.',
     ],
     [
       'inventory',
       'Search inventories',
-      'Count players carrying a particular item. Each inventory is a three-item array.',
+      'Count players carrying a particular item. Each player has three items. Indexed SQLite uses a separate item table.',
     ],
     [
       'filter',
@@ -28,7 +28,7 @@ const tasks = {
     [
       'top',
       'Rank the top ten',
-      'Return the ten richest players. JavaScript sorts a copy. SQLite orders by coins and ID, with and without a matching index.',
+      'Return the ten richest players. A JavaScript scan sorts a copy. SQLite orders by coins and ID, with and without a matching index.',
     ],
     ['totals', 'Total coins by region', 'Sum each region’s coins and return all five totals in region order.'],
   ],
@@ -38,9 +38,13 @@ const tasks = {
     [
       'nested',
       'Read a nested level',
-      'Read a dotted path in Chainson, an object property in lowdb and a column in SQLite.',
+      'Read a player’s level. Chainson uses a numeric index or a dotted path. Lowdb reads an object property and SQLite reads a column.',
     ],
-    ['many', 'Read sixteen players', 'Add up coins for sixteen distinct keys. SQLite uses one prepared IN query.'],
+    [
+      'many',
+      'Read sixteen players',
+      'Sum balances for sixteen keys. Chainson can sum indexed numbers directly. SQLite uses one prepared IN query.',
+    ],
   ],
   'Saving and opening': [
     [
@@ -56,16 +60,28 @@ const tasks = {
       'Open the file after 96 edits, read one balance and close it. The operating system can cache file contents.',
     ],
   ],
+  'Index setup': [
+    ['buildInventory', 'Build an inventory index', 'Index distinct items per player, starting with no indexes.'],
+    ['buildNames', 'Build a text index', 'Index exact names and character pairs for substring searches.'],
+    ['buildLevels', 'Build a level index', 'Order active players by level within each region.'],
+    ['buildAllLevels', 'Index all player levels', 'Index the nested level of every player for reads by key.'],
+    ['buildCoins', 'Build a leaderboard index', 'Order players by balance and keep totals by region.'],
+    [
+      'buildAll',
+      'Build all five indexes',
+      'Build five indexes in one session, sharing a detached copy of the saved records.',
+    ],
+  ],
   'Chainson maintenance': [
     [
       'verifyClean',
       'Verify a snapshot',
-      'Read and validate a freshly compacted log and compare it with the committed revision.',
+      'Reread a previously verified snapshot and compare every byte with the validated revision.',
     ],
     [
       'verify',
       'Verify after 96 changes',
-      'Validate the snapshot, every change and the final marker, then compare the revision.',
+      'Reread the entire log after 96 edits. Unchanged bytes reuse validation from the warmup.',
     ],
     ['reload', 'Reload after 96 changes', 'Reload the live Map from disk and check one balance.'],
     [
@@ -88,13 +104,29 @@ const tasks = {
   ],
 };
 const comparisons = Object.values(tasks).flat();
-const single = new Set(tasks['Chainson maintenance'].map(([id]) => id));
-const indexed = new Set(['filter', 'top']);
+const single = new Set([...tasks['Chainson maintenance'], ...tasks['Index setup']].map(([id]) => id));
+const setup = new Map([
+  ['nested', 'buildAllLevels'],
+  ['many', 'buildCoins'],
+  ['inventory', 'buildInventory'],
+  ['find', 'buildNames'],
+  ['substring', 'buildNames'],
+  ['filter', 'buildLevels'],
+  ['top', 'buildCoins'],
+  ['totals', 'buildCoins'],
+  ['insert', 'buildAll'],
+  ['update', 'buildAll'],
+  ['remove', 'buildAll'],
+]);
+const indexed = new Set(['filter', 'top', 'inventory', 'find']);
 const arrays = new Set(tasks['Search and sort'].map(([id]) => id));
 function available(id) {
   if (single.has(id)) return ['Chainson'];
   return engines.filter(
-    (name) => (name !== 'lowdb array' || arrays.has(id)) && (name !== 'SQLite indexed' || indexed.has(id)),
+    (name) =>
+      (name !== 'Chainson indexed' || setup.has(id)) &&
+      (name !== 'lowdb array' || arrays.has(id)) &&
+      (name !== 'SQLite indexed' || indexed.has(id)),
   );
 }
 
@@ -129,7 +161,9 @@ assert.deepEqual(
 
 function option([id, title, description]) {
   const points = JSON.stringify(data[id], (_, v) => (typeof v === 'number' ? Number(v.toPrecision(8)) : v));
-  return `<option value="${id}" data-note="${escape(description)}" data-samples="${escape(points)}">${escape(title)}</option>`;
+  const build = setup.get(id);
+  const cost = build ? ' data-build="' + build + '"' : '';
+  return `<option${cost} value="${id}" data-note="${escape(description)}" data-samples="${escape(points)}">${escape(title)}</option>`;
 }
 
 function explorer() {
@@ -143,6 +177,13 @@ function explorer() {
    <div data-sizes role="group" aria-label="Players">${sizes.map((n) => `<label><input type="radio" name="players" value="${n}" ${n === 2000 ? 'checked' : ''}><span>${count(n)}</span></label>`).join('')}<span>players</span></div>
    <span data-one hidden>Chainson by player count</span>
    <div role="group" aria-label="Statistic"><label><input type="radio" name="stat" value="median" checked><span>Median</span></label><label><input type="radio" name="stat" value="mean"><span>Mean</span></label></div>
+  </div>
+  <div class="scale index-toggle" hidden>
+    <div role="group" aria-label="Chainson indexes"><span>Chainson indexes</span>
+      <label><input type="radio" name="indexes" value="on" checked><span>On</span></label>
+      <label><input type="radio" name="indexes" value="off"><span>Off</span></label>
+    </div>
+    <span data-cost></span>
   </div>
   <div class="timings" aria-live="polite" aria-atomic="true">${engines.map(() => '<div class="measurement"><span></span><div aria-hidden="true"><i></i></div><b></b></div>').join('')}</div>
   <figcaption></figcaption>
@@ -172,7 +213,7 @@ export function workloadFigures(html) {
     )
     .join('');
   const maintenance = table(
-    'Chainson maintenance · median in ms',
+    'Index setup and maintenance · median in ms',
     ['Operation', ...sizes.map(count)],
     comparisons
       .filter(([id]) => single.has(id))

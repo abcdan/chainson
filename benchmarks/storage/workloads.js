@@ -6,6 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { LowSync } from 'lowdb';
 import { JSONFileSync } from 'lowdb/node';
 import Chainson from '../../lib/index.js';
+import { definitions, key, player, regions } from './players.js';
 
 const quick = process.argv.includes('--quick');
 const settings = {
@@ -28,21 +29,6 @@ const report = {
   results: [],
   files: [],
 };
-
-// A repeatable set of game saves. Keep keys, values and result ordering identical.
-const key = (n) => 'player' + n;
-const names = ['mia', 'sam', 'kira', 'lima', 'mira', 'kim', 'kai', 'ida', 'fin', 'river', 'jo'];
-const regions = ['east', 'west', 'south', 'north', 'islands'];
-function player(id) {
-  return {
-    id,
-    name: names[id % names.length] + '-' + id,
-    region: regions[(id * 3) % regions.length],
-    active: id % 3 !== 0,
-    stats: { level: (id * 37) % 100, coins: (id * 7919) % 100003 },
-    inventory: ['map', id % 7 ? 'rod' : 'compass', 'torch'],
-  };
-}
 
 function sqlite(file, seed) {
   const db = new DatabaseSync(file);
@@ -78,6 +64,14 @@ function sqlite(file, seed) {
     'SELECT COUNT(*) AS n FROM saves WHERE EXISTS (SELECT 1 FROM json_each(inventory) WHERE value=?)',
   );
   const totals = db.prepare('SELECT region, SUM(coins) AS total FROM saves GROUP BY region ORDER BY region');
+  // Also compare indexed exact matches instead of only scanning JSON.
+  // Temporary projections are for the read phase and never used after edits.
+  db.exec(`CREATE TEMP TABLE names (name TEXT PRIMARY KEY,id INTEGER) WITHOUT ROWID;
+    INSERT INTO names SELECT name,id FROM saves;
+    CREATE TEMP TABLE items (item TEXT,player INTEGER,PRIMARY KEY(item,player)) WITHOUT ROWID;
+    INSERT OR IGNORE INTO items SELECT j.value,s.id FROM saves AS s,json_each(s.inventory) AS j;`);
+  const byName = db.prepare('SELECT id FROM names WHERE name=?');
+  const byItem = db.prepare('SELECT COUNT(*) AS n FROM items WHERE item=?');
   const update = db.prepare('UPDATE saves SET coins=? WHERE key=?');
   const remove = db.prepare('DELETE FROM saves WHERE key=?');
   function filtered(index) {
@@ -100,7 +94,13 @@ function sqlite(file, seed) {
     filter: filtered('NOT INDEXED'),
     top: ranked('NOT INDEXED'),
     totals: () => totals.all().map(({ region, total }) => [region, total]),
-    indexed: { engine: 'SQLite indexed', filter: filtered('INDEXED BY by_region'), top: ranked('INDEXED BY by_coins') },
+    indexed: {
+      engine: 'SQLite indexed',
+      find: (q) => byName.get(q.name).id,
+      inventory: (q) => byItem.get(q.item).n,
+      filter: filtered('INDEXED BY by_region'),
+      top: ranked('INDEXED BY by_coins'),
+    },
     update: ({ key, coins }) => update.run(coins, key),
     insert: ({ row }) => add(row),
     remove: ({ row }) => remove.run(key(row.id)),
@@ -148,10 +148,15 @@ function chainson(base, initial) {
   db.forceStoreSync();
   return {
     engine: 'Chainson',
+    db,
     get: (input) => db.getSync(input.key).stats.coins,
     missing: (input) => db.hasSync(input.missing),
     nested: (input) => db.getSync(input.path),
-    many: (input) => input.keys.reduce((n, k) => n + db.getSync(k).stats.coins, 0),
+    many: ({ keys }) => {
+      let total = 0;
+      for (let i = 0; i < keys.length; i++) total += db.getSync(keys[i]).stats.coins;
+      return total;
+    },
     ...scan(() => db.fullSync().values()),
     update: ({ key, coins }) => db.updateSync(key + '.stats.coins', coins),
     insert: ({ row }) => db.addSync(key(row.id), row),
@@ -165,6 +170,41 @@ function chainson(base, initial) {
   };
 }
 
+// Every build starts with no active index, including the cost of obtaining
+// the detached source. The combined run shares that source.
+function indexedStore(size, base, initial) {
+  const store = chainson(base, initial);
+  const db = store.db;
+  const builders = [...Object.keys(definitions), 'buildAll'];
+  const build = (id) =>
+    id === 'buildAll' ? Object.values(definitions).map((create) => create(db)) : [definitions[id](db)];
+  const rows = builders.map((operation) => ({ size, operation, engine: 'Chainson', repeats: 1, samples: [] }));
+  for (let round = 0; round < settings.warmups + settings.rounds; round++) {
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[(round + i) % rows.length];
+      const start = performance.now();
+      const indexes = build(row.operation);
+      const elapsed = performance.now() - start;
+      if (round >= settings.warmups) row.samples.push(elapsed * 1000);
+      for (const index of indexes) index.dispose();
+    }
+  }
+  report.results.push(...rows);
+  const [inventory, names, levels, coins, allLevels] = build('buildAll');
+  return {
+    ...store,
+    engine: 'Chainson indexed',
+    nested: (q) => allLevels.get(q.key),
+    many: (q) => coins.sum(q.keys),
+    find: (q) => db.getSync(names.keys(q.name)[0]).id,
+    substring: (q) => names.countContaining(q.text),
+    inventory: (q) => inventory.count(q.item),
+    filter: (q) => levels.countAtLeast(q.level, q.region),
+    top: () => coins.top(10).map((k) => db.getSync(k).id),
+    totals: () => coins.totals().sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+  };
+}
+
 function lowdb(file, initial) {
   const db = new LowSync(new JSONFileSync(file), structuredClone(initial));
   db.write();
@@ -173,7 +213,11 @@ function lowdb(file, initial) {
     get: (input) => db.data[input.key].stats.coins,
     missing: (input) => Object.hasOwn(db.data, input.missing),
     nested: (input) => db.data[input.key].stats.level,
-    many: (input) => input.keys.reduce((n, k) => n + db.data[k].stats.coins, 0),
+    many: ({ keys }) => {
+      let total = 0;
+      for (let i = 0; i < keys.length; i++) total += db.data[keys[i]].stats.coins;
+      return total;
+    },
     ...scan(() => Object.values(db.data)),
     update: ({ key, coins }) => {
       db.data[key].stats.coins = coins;
@@ -381,6 +425,7 @@ function benchmark(size) {
   const initial = Object.fromEntries(players.map((p) => [key(p.id), p]));
   const expected = structuredClone(initial);
   const chain = chainson(base, initial);
+  const indexed = indexedStore(size, base + '-indexed', initial);
   const low = lowdb(base + '.json', initial);
   const sql = sqlite(base + '.sqlite', players);
   const stores = [chain, low, sql];
@@ -389,7 +434,7 @@ function benchmark(size) {
   array.write();
   array.read();
   assert.deepEqual(array.data, players);
-  const scansOf = [chain, low, { engine: 'lowdb array', ...scan(() => array.data.values()) }, sql];
+  const scansOf = [chain, indexed, low, { engine: 'lowdb array', ...scan(() => array.data.values()) }, sql];
   const sizes = () =>
     Object.fromEntries(
       stores.map(({ engine }, i) => [engine, statSync(base + ['.jsonl', '.json', '.sqlite'][i]).size]),
@@ -397,14 +442,21 @@ function benchmark(size) {
   const before = sizes();
   try {
     const lookups = quick ? 20 : 2000;
-    const scans = quick ? 1 : Math.max(2, Math.floor(20000 / size));
+    const scans = quick ? 1 : Math.max(32, Math.floor(20000 / size));
     sample(size, 'get', stores, lookups, (q) => players[q.id].stats.coins);
     sample(size, 'missing', stores, lookups, () => false);
-    sample(size, 'nested', stores, lookups, (q) => players[q.id].stats.level);
-    sample(size, 'many', stores, lookups / 10, (q) => q.keys.reduce((n, k) => n + initial[k].stats.coins, 0));
-    sample(size, 'find', scansOf, scans, (q) => players.find((p) => p.name === q.name).id);
+    const projected = [chain, indexed, low, sql];
+    sample(size, 'nested', projected, lookups, (q) => players[q.id].stats.level);
+    sample(size, 'many', projected, lookups / 10, (q) => q.keys.reduce((n, k) => n + initial[k].stats.coins, 0));
+    sample(size, 'find', [...scansOf, sql.indexed], scans, (q) => players.find((p) => p.name === q.name).id);
     sample(size, 'substring', scansOf, scans, (q) => players.filter((p) => p.name.includes(q.text)).length);
-    sample(size, 'inventory', scansOf, scans, (q) => players.filter((p) => p.inventory.includes(q.item)).length);
+    sample(
+      size,
+      'inventory',
+      [...scansOf, sql.indexed],
+      scans,
+      (q) => players.filter((p) => p.inventory.includes(q.item)).length,
+    );
     sample(
       size,
       'filter',
@@ -416,21 +468,35 @@ function benchmark(size) {
       .sort((a, b) => b.stats.coins - a.stats.coins || a.id - b.id)
       .slice(0, 10)
       .map((p) => p.id);
-    sample(size, 'top', [...scansOf, sql.indexed], Math.max(1, Math.floor(scans / 5)), () => winners);
+    sample(size, 'top', [...scansOf, sql.indexed], Math.max(quick ? 1 : 16, Math.floor(scans / 5)), () => winners);
     const totals = [...regions]
       .sort()
       .map((region) => [region, players.filter((p) => p.region === region).reduce((n, p) => n + p.stats.coins, 0)]);
     sample(size, 'totals', scansOf, scans, () => totals);
     sample(size, 'verifyClean', [chain], 1, () => 'verified', 'verify');
-    writes(size, stores, expected);
+    writes(size, [chain, indexed, low, sql], expected);
+    // Compare maintained indexes to ordinary scans after all 96 changes.
+    for (const operation of ['nested', 'many', 'find', 'inventory', 'substring', 'filter', 'top', 'totals']) {
+      const q = input(8, size);
+      assert.deepEqual(indexed[operation](q), chain[operation](q), operation);
+    }
+    assert.equal(indexed.verify(), 'verified');
+    assert.deepEqual(Object.fromEntries(indexed.db.fullSync()), expected);
     sample(size, 'verify', [chain], 1, () => 'verified');
     sample(size, 'reload', [chain], 1, (q) => expected[q.key].stats.coins);
   } finally {
+    indexed.close();
     for (const db of stores) db.close();
   }
   report.files.push({ size, before, after: sizes() });
   sample(size, 'open', openers(base), 1, (q) => expected[q.key].stats.coins);
   checkReopen(base, expected);
+  const indexedFile = Chainson.openSync(base + '-indexed');
+  try {
+    assert.deepEqual(Object.fromEntries(indexedFile.fullSync()), expected);
+  } finally {
+    indexedFile.closeSync();
+  }
   features(base, size, initial);
 }
 
