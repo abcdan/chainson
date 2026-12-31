@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmarks · Chainson</title><meta name="description" content="Chainson prioritizes ease of use over write speed. A setting or a game checkpoint fits in one JSON file. Each save rewrites that whole file.">
+<link rel="canonical" href="https://chainson.js.org/benchmarks/"><link rel="icon" href="/static/mark.svg">
+<meta property="og:image" content="https://chainson.js.org/static/social.png"><meta property="og:title" content="Benchmarks · Chainson"><meta property="og:description" content="Chainson prioritizes ease of use over write speed. A setting or a game checkpoint fits in one JSON file. Each save rewrites that whole file.">
+<meta name="theme-color" content="#faf9f4">
+<link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/site.css"><script defer src="/static/site.js"></script></head>
+<body class="reader"><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><nav aria-label="Main"><a href="/docs/">Docs</a><a href="/api/">API reference</a><a href="/examples/">Examples</a><a href="/benchmarks/" aria-current="page">Benchmarks</a><a href="/changelog/">Changelog</a></nav>
+<div class="tools"><button class="search" aria-label="Search documentation"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><span>Search docs</span><kbd>⌘ K</kbd></button>
+<a class="github" href="https://github.com/abcdan/chainson" aria-label="GitHub repository"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7A11.55 11.55 0 0 0 8.35 23.2c.58.1.79-.25.79-.56v-2.15c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.26.45-2.3 1.19-3.11-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.79.12 3.08.74.81 1.18 1.85 1.18 3.11 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.15v3.19c0 .31.21.67.8.56A11.55 11.55 0 0 0 12 .7Z"/></svg></a>
+<button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="mobile"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 17h18"/></svg></button></div></div>
+<nav id="mobile" hidden><a href="/docs/">Docs</a><a href="/api/">API reference</a><a href="/examples/">Examples</a><a href="/benchmarks/" aria-current="page">Benchmarks</a><a href="/changelog/">Changelog</a></nav></header>
+<main id="main"><div class="wrap guide"><aside class="sidebar"><strong>Start here</strong><a href="/docs/">Getting started</a><a href="/docs/keys/">Keys and values</a><a href="/docs/modes/">Choosing an API</a><strong>Guides</strong><a href="/docs/storage/">Storage and locking</a><a href="/docs/recovery/">Backups and recovery</a><a href="/docs/migration/">Upgrading to 1.1</a><strong>Reference</strong><a href="/api/">API reference</a><a href="/api/options/">Options</a><strong>Resources</strong><a href="/examples/">Examples</a><a href="/benchmarks/" aria-current="page">Benchmarks</a><a href="/changelog/">Changelog</a></aside>
+ <article><details class="contents"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg> Browse documentation</summary><strong>Start here</strong><a href="/docs/">Getting started</a><a href="/docs/keys/">Keys and values</a><a href="/docs/modes/">Choosing an API</a><strong>Guides</strong><a href="/docs/storage/">Storage and locking</a><a href="/docs/recovery/">Backups and recovery</a><a href="/docs/migration/">Upgrading to 1.1</a><strong>Reference</strong><a href="/api/">API reference</a><a href="/api/options/">Options</a><strong>Resources</strong><a href="/examples/">Examples</a><a href="/benchmarks/" aria-current="page">Benchmarks</a><a href="/changelog/">Changelog</a></details>
+ <h1>Benchmarks</h1>
+ <p>Chainson prioritizes ease of use over write speed. A setting or a game checkpoint fits in one JSON file. Each save rewrites that whole file.</p>
+<h2 id="100-keys">100 keys</h2>
+<table>
+<thead>
+<tr>
+<th>Storage</th>
+<th style="text-align:right">Read (µs)</th>
+<th style="text-align:right">Save (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chainson</td>
+<td style="text-align:right">0.035</td>
+<td style="text-align:right">0.538</td>
+</tr>
+<tr>
+<td>lowdb</td>
+<td style="text-align:right">0.044</td>
+<td style="text-align:right">0.238</td>
+</tr>
+<tr>
+<td>SQLite</td>
+<td style="text-align:right">4.877</td>
+<td style="text-align:right">1.651</td>
+</tr>
+<tr>
+<td>Plain JSON</td>
+<td style="text-align:right">0.033</td>
+<td style="text-align:right">0.225</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2000-keys">2,000 keys</h2>
+<table>
+<thead>
+<tr>
+<th>Storage</th>
+<th style="text-align:right">Read (µs)</th>
+<th style="text-align:right">Save (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chainson</td>
+<td style="text-align:right">0.057</td>
+<td style="text-align:right">2.226</td>
+</tr>
+<tr>
+<td>lowdb</td>
+<td style="text-align:right">0.032</td>
+<td style="text-align:right">0.624</td>
+</tr>
+<tr>
+<td>SQLite</td>
+<td style="text-align:right">5.238</td>
+<td style="text-align:right">1.506</td>
+</tr>
+<tr>
+<td>Plain JSON</td>
+<td style="text-align:right">0.031</td>
+<td style="text-align:right">0.610</td>
+</tr>
+</tbody>
+</table>
+<p>Each number is the median of 12 batch averages. Lower is faster. Reads are in microseconds (µs) and saves in milliseconds (ms). One millisecond is 1,000 microseconds.</p>
+<h2 id="what-changes-as-the-file-grows">What changes as the file grows?</h2>
+<p>For Chainson, changing a single integer means serializing the database, computing its checksum, locking the file, checking for a conflicting write and replacing the file. Going from 100 to 2,000 keys made that save take about four times as long in this run.</p>
+<p>If you’re building a game, keep player movement in memory. <a href="/examples/#save-a-game-checkpoint">Save a checkpoint</a> when the player reaches a new area. For frequent updates or indexed queries, try SQLite and measure with your own data. A busy multiplayer server may need a server database.</p>
+<h2 id="what-each-operation-includes">What each operation includes</h2>
+<ul>
+<li><strong>Chainson</strong> reads from its in-memory Map and saves with <code>updateSync</code>. Undo and file history are off. Checksums and stale-write checks are on.</li>
+<li><strong>lowdb</strong> reads from a JavaScript object. Its <code>JSONFileSync</code> adapter writes formatted JSON to a temporary file and renames it.</li>
+<li><strong>SQLite</strong> uses Node’s <code>DatabaseSync</code> with prepared statements and a text primary key. Each update commits separately with a DELETE journal and FULL synchronization. Reads include a SQL query against the open database.</li>
+<li><strong>Plain JSON</strong> reads from a JavaScript object and overwrites the file directly with compact JSON using <code>writeFileSync</code>. It has no lock, checksum or atomic replacement.</li>
+</ul>
+<p>These options provide different durability guarantees. SQLite pays for a transaction on every update here. Grouping updates into one transaction can change the results considerably. The three JSON methods serve reads from memory and don’t request a disk flush on every save.</p>
+<h2 id="how-we-measured">How we measured</h2>
+<p>Chainson 1.1.0, lowdb 7.0.1 and SQLite 3.54.1 on Node.js v24.22.3, linux x64, INTEL(R) XEON(R) PLATINUM 8573C. Recorded 2026-12-31.</p>
+<p>One process, one writer and a separate temporary file for each option on a Linux overlay filesystem. All use the same string keys and integer values. We exclude setup, opening and seeding. Each round runs 20,000 lookups and 16 individual synchronous saves per option, rotating the order. Three warm-up rounds precede the 12 measured rounds.</p>
+<p>The script checks every batch’s read sum and reopens every file to compare all final values. This run measures latency on one machine. It doesn’t test concurrency, power loss or sustained throughput.</p>
+<h2 id="run-it-yourself">Run it yourself</h2>
+<p>From the repository root on Node 24, install the comparison dependencies separately and run the <a href="https://github.com/abcdan/chainson/blob/master/benchmarks/storage/run.js">benchmark script</a>.</p>
+<div class="snippet"><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button><pre><code>npm ci
+npm run build
+npm ci --prefix benchmarks/storage
+node benchmarks/storage/run.js</code></pre></div><p><a href="/benchmarks/results.json">Download all measured batches</a> or <a href="https://github.com/abcdan/chainson/tree/master/benchmarks/storage">inspect the source and lockfile</a>.</p>
+
+ <a class="next" href="/changelog/">Changelog <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></article>
+ <aside class="outline"><strong>On this page</strong><a href="#100-keys">100 keys</a><a href="#2000-keys">2,000 keys</a><a href="#what-changes-as-the-file-grows">What changes as the file grows?</a><a href="#what-each-operation-includes">What each operation includes</a><a href="#how-we-measured">How we measured</a><a href="#run-it-yourself">Run it yourself</a>
+ <a class="edit" href="https://github.com/abcdan/chainson/edit/master/website/pages/benchmarks.md">Edit on GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></aside></div></main>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span>v1.1.0 · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
+<dialog aria-label="Search docs"><div class="query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div class="results"></div></dialog>
+<div id="status" role="status"></div>
+</body></html>
