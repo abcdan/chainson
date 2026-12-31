@@ -1,8 +1,14 @@
 Release highlights and migration notes. Install the stable version with npm install chainson.
 
+## 2.0.0
+
+JSON Lines is now the only storage format. [First-open migration](/docs/migration/) imports recognized legacy JSON, checks the new log and keeps the original. Existing 1.2 JSONL logs open directly. Close the instance before opening the same file again. Remove JSON format selection, empty-file initialization and merge recovery. New history archives use JSONL.
+
+[Storage and locking](/docs/storage/) · [GitHub release](https://github.com/abcdan/chainson/releases/tag/v2.0.0)
+
 ## 1.2.0
 
-Save related changes together with [setMany](/api/#setmany). For small, frequent updates from one process, try [JSON Lines](/docs/storage/#json-lines) and close the database after use. JSON remains the default. Dotted lookups now reuse parsed keys, and small records use Node’s one-shot SHA-256 where available.
+Save related changes together with [setMany](/api/#setmany). For small, frequent updates from one process, try [JSON Lines](/docs/storage/#json-lines) and close the database after use. JSON was the default in 1.2. Dotted lookups now reuse parsed keys, and small records use Node’s one-shot SHA-256 where available.
 
 [Benchmarks](/benchmarks/) · [Upgrade guide](/docs/migration/) · [GitHub release](https://github.com/abcdan/chainson/releases/tag/v1.2.0)
 

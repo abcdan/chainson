@@ -11,7 +11,7 @@ function median(samples, batches = settings.batches) {
   const mid = Math.floor(sorted.length / 2);
   return (sorted[mid] + sorted[sorted.length - 1 - mid]) / 2;
 }
-const names = ['Chainson JSONL', 'Chainson JSON', 'lowdb', 'SQLite', 'Plain JSON'];
+const names = ['2.0 JSONL', '1.2 JSON', 'lowdb', 'SQLite', 'Plain JSON'];
 const sizes = [100, 2000];
 const rows = names.map((name) => ({
   name,
@@ -34,7 +34,7 @@ export function chart() {
  ${times.map(({ write }) => `<b>${write.toFixed(2)} ms</b>`).join('')}</div>`,
    )
    .join('')}
- <p>Median blocking save, one writer on Node.js. JSONL holds a lock until close. Safeguards differ. <a href="/benchmarks/">See results and method</a></p></figure>`;
+ <p>Chainson 2.0 uses JSONL. The JSON row is the older 1.2 release. Median blocking save on Node.js, one writer. <a href="/benchmarks/">See results and method</a></p></figure>`;
 }
 function table(data, size, sync) {
   const selected = data.filter((row) => row.size === size);
@@ -71,7 +71,7 @@ export function benchmarkPage(text) {
       ].join('\n\n'),
     )
     .join('\n\n');
-  const environment = `Chainson ${report.chainson}, lowdb ${report.lowdb} and SQLite ${report.sqlite} on Node.js ${report.node}, ${report.platform}, ${report.cpu}. Recorded ${report.date.slice(0, 10)}.`;
+  const environment = `Chainson ${report.chainson} and ${report.previous}, lowdb ${report.lowdb} and SQLite ${report.sqlite} on Node.js ${report.node}, ${report.platform}, ${report.cpu}. Recorded ${report.date.slice(0, 10)}.`;
   return text.replace('{{results}}', tables).replace('{{environment}}', environment);
 }
 

@@ -1178,8 +1178,7 @@ td:first-child {
   background: #464740;
   width: var(--small);
 }
-.scale + .measurement i,
-.scale + .measurement + .measurement i {
+.scale + .measurement i {
   background: #ff5725;
 }
 .measurement b {

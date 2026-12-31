@@ -13,6 +13,7 @@ await db.update('host.online', false);
 
 console.log(await db.get('host.name')); // Ada
 console.log(await db.has('host.online')); // true
+await db.close();
 ```
 
 `has` checks existence, so `false`, `0` and `null` still count. A missing `get` throws. Check with `has` first when a missing value is expected.
@@ -27,6 +28,7 @@ import Chainson from 'chainson';
 const files = await Chainson.open('files', { paths: false });
 await files.set('app.config.json', 42);
 console.log(await files.get('app.config.json')); // 42
+await files.close();
 ```
 
 An explicit setting persists on the next write. It does not rename keys. [Older files](/docs/migration/) can default to literal keys.
@@ -49,8 +51,10 @@ import Chainson from 'chainson';
 
 const db = await Chainson.open('trails');
 await db.set('lengths', new Map([['Ridge', 12]]));
+await db.close();
 const next = await Chainson.open('trails');
 console.log((await next.get('lengths')).get('Ridge')); // 12
+await next.close();
 ```
 
 Map support requires a compatible reader. Keep a backup before using newer data types with an existing dataset.

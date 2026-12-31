@@ -15,6 +15,7 @@ test('nested edits preserve siblings and never follow inherited properties', asy
   assert.equal({}.safe, undefined);
   db.full().set('old.key', 1);
   await db.forceStore();
+  await db.close();
   const reopened = new Chainson(locationBase);
   assert.equal(reopened.has('one.active'), false);
   assert.equal(reopened.get('one.name'), 'Grace');
@@ -33,5 +34,5 @@ test('edits keep the live Map and stored undefined distinct from missing keys', 
   assert.deepEqual(links.get('person'), {});
   db.remove('person');
   assert.equal(links.has('person'), false);
-  await db.flush();
+  await db.close();
 });

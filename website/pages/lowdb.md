@@ -1,19 +1,19 @@
-Compare two local JSON databases for Node.js. See how each saves data, measure a small update and try a verified copy of a lowdb file.
+Compare Chainson’s JSON Lines log with lowdb’s plain JSON files. See how each saves data, measure a small update and try a verified copy of a lowdb file.
 
 ## Which fits your project?
 
 If you want a plain JSON document that other tools can read and write, [lowdb](https://github.com/typicode/lowdb/tree/v7.0.1) is a good fit. It exposes the document as `db.data`. Use normal object and array methods and call `write()`, or use `update()` to write after a callback.
 
-Choose Chainson if you want to get and set keys, group changes into an undoable save, or verify a file before reading it. Chainson stores your keys under `chain` alongside a version, timestamps and a checksum. The file format is different. Pointing Chainson directly at a lowdb document won't convert it.
+Choose Chainson if you want to get and set keys, group changes into an undoable save, or verify a file before reading it. Chainson stores a snapshot and a log of changes linked by SHA-256 checksums. The file format is different. Pointing Chainson directly at a lowdb document won't convert it.
 
-| Task | lowdb 7 | Chainson 1.2 |
+| Task | lowdb 7 | Chainson 2.0 |
 | --- | --- | --- |
 | Read an optional key | `db.data.theme` | `has('theme')` then `get('theme')` |
 | Change several keys | Edit the object, then `write()` | `setMany(changes)` |
 | Access an array | `db.data.posts` | `get('posts')` |
 | Save an array edit | `write()` | `set('posts', posts)` |
 | Undo a saved change | Keep a prior copy in your application | Set `undoLimit`, then call `undo()` |
-| Store a file | JSONFile or a custom adapter | JSON or an opt-in JSON Lines log |
+| Store a file | JSONFile or a custom adapter | JSON Lines with one open instance |
 
 Both libraries keep data in memory. For several writers, transactions across records or indexed queries, consider SQLite.
 
@@ -23,7 +23,7 @@ Both libraries keep data in memory. For several writers, transactions across rec
 
 Times are milliseconds per single-key save, measured on the same host with one writer. Each cell shows the median of 30 batch averages. The blocking and promise APIs ran separately. Setup, open and close are excluded.
 
-The default Chainson JSON writer took longer than lowdb in all four cases. It checks for stale data and hashes the snapshot before replacing it. The optional JSONL writer holds a lock for the entire session, writes changed keys and periodically compacts. This helped at 2,000 keys. An interrupted append can require restoring a backup.
+The 1.2 JSON row measures the previous release’s default writer. Chainson 2 uses JSONL exclusively. It holds a lock for the entire session, writes changed keys and periodically compacts. An interrupted append can require restoring a backup.
 
 Read the [full benchmark and averages](/benchmarks/) for grouped changes, differing guarantees, raw measurements and reproduction steps.
 
@@ -46,6 +46,6 @@ The script creates a new directory each time. It preserves keys containing liter
 
 ## After copying
 
-Use the printed path without the final `.json` when you call `Chainson.open()`. Replace reads of `db.data` and explicit writes with [Chainson methods](/api/). Verify the behavior of missing keys and array updates in your own tests. Keep the lowdb file until you are satisfied with the new application.
+Use the printed path without the final `.jsonl` when you call `Chainson.open()`. Replace reads of `db.data` and explicit writes with [Chainson methods](/api/). Verify the behavior of missing keys and array updates in your own tests. Keep the lowdb file until you are satisfied with the new application.
 
 For a new project, try [the CLI settings example](/showcases/cli-config/) or [a resumable JSONL import](/showcases/resumable-scripts/).

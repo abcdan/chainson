@@ -3,8 +3,12 @@ const Chainson = require('../lib');
 
 async function main() {
   const db = await Chainson.open();
-  await db.set('hello', 'world');
-  console.log(`Hello, ${await db.get('hello')}!`);
+  try {
+    await db.set('hello', 'world');
+    console.log(`Hello, ${await db.get('hello')}!`);
+  } finally {
+    await db.close();
+  }
 }
 
 main().catch((error) => {

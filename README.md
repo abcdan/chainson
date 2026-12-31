@@ -2,9 +2,15 @@
 
 # Chainson
 
-A local database in one JSON file for Node.js and Bun. Store values through a Map-style API, save changes automatically and undo recent writes. TypeScript declarations are included. There are no runtime dependencies.
+A local database in one JSON Lines file for Node.js and Bun. Store values through a Map-style API, save changes automatically and undo recent writes. TypeScript declarations are included. There are no runtime dependencies.
 
 [Getting started](https://chainson.js.org/docs/) · [API reference](https://chainson.js.org/api/) · [Examples](https://chainson.js.org/examples/) · [Changelog](https://chainson.js.org/changelog/)
+
+## Upgrading to 2.0
+
+**JSON Lines is the only storage format.** Stop old writers and back up your files before upgrading. Keep using the same base path. If `save.jsonl` exists it takes priority. Otherwise Chainson imports a recognized `save.json` on first open, verifies the new log and leaves the original intact. The `save.json.migrated` marker prevents a stale second import. Invalid or unrelated JSON stops the open.
+
+Remove `format: 'json'`, `initializeEmpty` and merge recovery. Only one instance can open a file at a time. Use `await db.close()` or `db.closeSync()` before reopening. See the [migration guide](https://chainson.js.org/docs/migration/) for rollback and recovery.
 
 ## Runnable showcases
 
@@ -32,24 +38,29 @@ the node-modules linker can skip this. Commit the Yarn configuration with the lo
 
 ## Using Chainson
 
-Save the following as `demo.mjs` in a writable directory. It creates `people.json`,
+Save the following as `demo.mjs` in a writable directory. It creates `people.jsonl`,
 changes a name, undoes the change, then reopens the file and prints `Ada`.
 
 ```js
 import Chainson from 'chainson';
 
 const db = await Chainson.open('people', { undoLimit: 2 });
-await db.set('person.name', 'Ada');
-await db.update('person.name', 'Grace');
-await db.undo();
+try {
+  await db.set('person.name', 'Ada');
+  await db.update('person.name', 'Grace');
+  await db.undo();
+} finally {
+  await db.close();
+}
 
 const saved = Chainson.openSync('people');
 console.log(saved.getSync('person.name'));
+saved.closeSync();
 ```
 
 For CommonJS, use `const Chainson = require('chainson')` and wrap the awaited
 calls in an async function. TypeScript declarations are included.
-To pin a specific release, use a package specifier such as `chainson@1.0.0`.
+To pin a specific release, use a package specifier such as `chainson@2.0.0`.
 The `next` tag is reserved for prereleases and can point to an older version.
 
 - `await Chainson.open(path, options)` uses asynchronous file I/O. Await writes before relying on them. Reads reflect the in-memory state, which may include queued changes.
@@ -60,21 +71,21 @@ See [choosing an API](https://chainson.js.org/docs/modes/) for complete examples
 
 ## Persistence and recovery
 
-Each instance keeps its data in memory. The default JSON format rewrites the file on each save. Chainson works best for small local datasets with one writer. Use a private, writable directory and pass a path without the `.json` suffix.
+Each instance keeps its data in memory. Changes are appended between periodic snapshots. Chainson works best for small local datasets with one writer. Use a private, writable directory and pass a path without the `.jsonl` suffix.
 
 - [Keys and values](https://chainson.js.org/docs/keys/) explains nested paths, literal dots and Map serialization.
 - [Storage and locking](https://chainson.js.org/docs/storage/) covers file permissions, concurrent writes and stale locks.
 - [Backups and recovery](https://chainson.js.org/docs/recovery/) explains how to restore a snapshot. History and undo can retain deleted data. Keep independent backups.
 - [Options](https://chainson.js.org/api/options/) lists the defaults for repairs, logging, history and undo.
 
-## Batch saves and JSON Lines in 1.2
+## Batch saves
 
-Use `setMany()` to group related changes into a single save and undo step in either format. For a long-running process with frequent small edits, try JSON Lines.
+Use `setMany()` to group related changes into a single save and undo step.
 
 ```js
 import Chainson from 'chainson';
 
-const db = await Chainson.open('save', { format: 'jsonl' });
+const db = await Chainson.open('save');
 try {
   await db.setMany({ 'player.level': 4, 'player.coins': 120 });
 } finally {
@@ -82,29 +93,31 @@ try {
 }
 ```
 
-This uses a separate `save.jsonl` file. No data moves automatically. Only one instance can open it at a time. Always close it to release the lock. JSONL checks the whole previous file, writes changed keys and periodically compacts the log. An interrupted write can require restoring a backup. Read the [storage guide](https://chainson.js.org/docs/storage/#json-lines) for trade-offs.
+This opens `save.jsonl`. Only one instance can open it at a time. Always close it to release the lock. JSONL checks the whole previous file, writes changed keys and periodically compacts the log. An interrupted write can require restoring a backup. Read the [storage guide](https://chainson.js.org/docs/storage/#json-lines) for trade-offs.
 
 ## Integrity and recovery
 
-Chainson writes a SHA-256 checksum on every save. Existing files without a checksum stay readable. Upgrade all writers together. Older releases may reject newly created files and can leave stale checksums on older files.
+Chainson writes a SHA-256 checksum on every save. The log links changes and includes a final commit marker. Upgrade all clients together.
 
 ```js
 const db = await Chainson.open('settings', { history: 'change', autoRestore: true });
-if ((await db.verify()) === 'stale') await db.reload();
+try {
+  if ((await db.verify()) === 'stale') await db.reload();
+} finally {
+  await db.close();
+}
 ```
 
 Verification is read-only and throws on corruption. On open or reload, automatic recovery can restore a verified snapshot after a checksum failure. This can lose recent changes. Keep separate backups. Read the [recovery guide](https://chainson.js.org/docs/recovery/) before enabling it.
 
-## Upgrading from an alpha
+## Legacy key handling
 
-Keep a backup before upgrading. The top-level `version` in the JSON file
-identifies the format. Opening a valid file leaves its bytes untouched.
-Saving keeps the original version and existing keys.
+The migration resolves path behavior before updating the snapshot version.
 
 | File | Result of setting `user.name` to `Ada` |
 | --- | --- |
 | Original files through `0.0.13-a` | `{"user.name":"Ada"}` |
-| `0.0.14-a` through `0.0.18-a` and new 1.x files | `{"user":{"name":"Ada"}}` |
+| `0.0.14-a` through `0.0.18-a` and new 2.x files | `{"user":{"name":"Ada"}}` |
 
 Files upgraded by the path-aware alphas can still carry an earlier version.
 Chainson recognizes their `maps-v1` encoding and retains nested behavior.

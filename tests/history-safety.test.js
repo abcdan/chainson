@@ -12,16 +12,22 @@ test('refuse to write history through a linked directory', async (locationBase) 
   fs.mkdirSync(other);
   fs.symlinkSync(other, join(dir, 'Chainhistory'), 'junction');
   await assert.rejects(db.set('key', 'data'), /history directory/);
+  await assert.rejects(db.close(), /history directory/);
   assert.deepEqual(fs.readdirSync(other), []);
   assert.equal(Chainson.openSync(locationBase).hasSync('key'), false);
 });
 
 test('ignore non-regular recovery candidates', (locationBase) => {
-  const file = locationBase + '.json';
+  const file = locationBase + '.jsonl';
   const dir = historyDirectory(file);
   fs.mkdirSync(dir, { recursive: true });
   fs.mkdirSync(join(dir, '200-1-ab.json'));
-  fs.writeFileSync(join(dir, '100-1-ab.json'), JSON.stringify({ chain: { name: 'Ada' } }));
+  fs.writeFileSync(
+    join(dir, '100-1-ab.json'),
+    require('../lib/modules/integrity').seal(
+      JSON.stringify({ version: '1.2.0', createdAt: new Date(), updatedAt: new Date(), chain: { name: 'Ada' } }),
+    ),
+  );
   fs.writeFileSync(file, '{');
   const db = Chainson.openSync(locationBase, { autoRestore: true });
   assert.equal(db.getSync('name'), 'Ada');

@@ -1,5 +1,5 @@
 import { SyncDatabase } from './modules/sync-api';
-import { join } from 'path';
+import { resolve } from 'path';
 import { Options } from './models/options';
 import { AsyncDatabase } from './modules/api';
 import { run, runSync } from './modules/io';
@@ -7,11 +7,9 @@ import { log } from './modules/log';
 import { Operations } from './modules/operations';
 import { Journal } from './modules/journal';
 import { ChainQueue } from './modules/queue';
-import { openFile } from './modules/recovery';
 
 function* initialize(location: string, options: Options, blocking = false) {
-  const journalMode = options.format === 'jsonl';
-  const file = join(location + (journalMode ? '.jsonl' : '.json'));
+  const file = resolve(location + '.jsonl');
   try {
     if (
       options.history !== undefined &&
@@ -22,12 +20,11 @@ function* initialize(location: string, options: Options, blocking = false) {
     if (options.undoLimit !== undefined && (!Number.isSafeInteger(options.undoLimit) || options.undoLimit < 0))
       throw new RangeError('Invalid undo limit');
     if (options.paths !== undefined && typeof options.paths !== 'boolean') throw new TypeError('Invalid paths option');
-    if (options.format !== undefined && options.format !== 'json' && !journalMode)
-      throw new TypeError('Invalid storage format');
-    if (journalMode && options.autoRestore === 'merge') throw new Error('JSONL requires full snapshot restoration');
-    const { data, text, journal } = journalMode
-      ? yield* Journal.open(file, options)
-      : { ...(yield* openFile(file, options)), journal: undefined };
+    if (options.format !== undefined && options.format !== 'jsonl')
+      throw new TypeError('Invalid storage format. Chainson 2 uses JSONL only. Remove the format option to migrate.');
+    if (options.autoRestore !== undefined && typeof options.autoRestore !== 'boolean')
+      throw new TypeError('JSONL requires full snapshot restoration. Use a boolean for autoRestore.');
+    const { data, text, journal } = yield* Journal.open(file, options);
     if (options.paths !== undefined) data.paths = options.paths;
     log(options, file, 'open');
     return [new ChainQueue(file, text, options, data, blocking, journal), options.undoLimit] as const;

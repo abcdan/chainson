@@ -26,13 +26,14 @@ test('serialization errors leave memory unchanged and a failed queue rolls back'
   await db.flush();
   assert.throws(() => db.set('item', 1n));
   assert.equal(db.get('item'), 1);
-  require('fs').writeFileSync(locationBase + '.json.lock', 'other');
+  require('fs').writeFileSync(locationBase + '.jsonl.lock', 'other');
   db.set('item', 2);
   db.set('item', 3);
-  await assert.rejects(db.flush(), { code: 'EEXIST' });
+  await assert.rejects(db.flush(), /lock lost/);
   assert.equal(db.get('item'), 1);
-  assert.throws(() => db.set('item', 4), /EEXIST/);
+  assert.throws(() => db.set('item', 4), /lock lost/);
   const failure = events.pop();
   assert.equal(failure.level, 'error');
-  assert.equal(failure.code, 'EEXIST');
+  assert.equal(failure.code, 'Error');
+  await assert.rejects(db.close(), /lock lost/);
 });

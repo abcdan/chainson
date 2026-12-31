@@ -16,6 +16,7 @@ const dark = await db.has('theme.dark')
 
 await db.set('theme.dark', !dark);
 console.log(await db.get('theme.dark'));
+await db.close();
 ```
 
 ## Save a game checkpoint
@@ -35,6 +36,7 @@ player.level += 1;
 player.score += 100;
 await saves.set(slot, player);
 console.log(player.level);
+await saves.close();
 ```
 
 Run it twice to resume from the previous level. See [save timings](/benchmarks/) for small and larger files.
@@ -50,6 +52,7 @@ const db = Chainson.openSync('visits');
 const count = db.hasSync('total') ? db.getSync('total') : 0;
 db.setSync('total', count + 1);
 console.log(db.getSync('total'));
+db.closeSync();
 ```
 
 ## Save an array
@@ -66,6 +69,7 @@ await db.update('gear', [...gear, 'torch']);
 await db.undo();
 
 console.log(await db.get('gear')); // ['boots', 'map']
+await db.close();
 ```
 
 ## CommonJS
@@ -80,6 +84,7 @@ async function main() {
   db.set('units', 'metric');
   await db.flush();
   console.log(db.get('units'));
+  await db.close();
 }
 
 main().catch(error => {
@@ -97,9 +102,13 @@ import Chainson = require('chainson');
 
 async function getName(): Promise<string> {
   const db = await Chainson.open('profile');
-  const name: unknown = await db.get('name');
-  if (typeof name !== 'string') throw new Error('Invalid name');
-  return name;
+  try {
+    const name: unknown = await db.get('name');
+    if (typeof name !== 'string') throw new Error('Invalid name');
+    return name;
+  } finally {
+    await db.close();
+  }
 }
 ```
 

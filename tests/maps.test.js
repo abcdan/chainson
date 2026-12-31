@@ -8,7 +8,7 @@ test('round trips nested Map values and ordinary objects resembling codec tags',
   const plain = { $chainson: 'map', entries: [] };
   db.set('ordinary', plain);
   db.set('$chainson', 'key');
-  await db.flush();
+  await db.close();
   const next = new Chainson(locationBase);
   assert.equal(next.get('person.data').get(1).get('active'), true);
   assert.deepEqual(next.get('ordinary'), plain);
@@ -31,5 +31,6 @@ test('reject Map keys that collapse to the same JSON value before writing', (loc
   ]);
   assert.throws(() => db.setSync('data', invalid), /Duplicate key/);
   assert.equal(db.getSync('data'), 'original');
+  db.closeSync();
   assert.equal(Chainson.openSync(locationBase).getSync('data'), 'original');
 });

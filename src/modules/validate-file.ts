@@ -1,42 +1,21 @@
 import { constants } from 'fs';
 import { NoReadPermissions } from '../errors/file/no-read-permissions';
 import { NoWritePermissions } from '../errors/file/no-write-permissions';
-import { Options } from '../models/options';
-import { createChainfile } from './default-chain';
-import { access, read, stat } from './io';
-import { storeToDisk } from './storage';
+import { access, read, optionalStat } from './io';
 
-export class FileValidator {
-  constructor(
-    private readonly file: string,
-    private readonly options: Options,
-  ) {}
-
-  public *prepare() {
-    const file = this.file;
-    let stats;
-    try {
-      stats = yield* stat(file);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-      return undefined;
-    }
-    if (!stats.isFile()) throw new Error('Expected a regular chainfile');
-    yield* this.checkAccess(constants.R_OK, NoReadPermissions);
-    yield* this.checkAccess(constants.W_OK, NoWritePermissions);
-    const text = yield* read(file);
-    if (text || this.options.autoRestore || this.options.format === 'jsonl') return text;
-    if (this.options.initializeEmpty === false) throw new Error('Empty chainfile');
-    const initial = createChainfile(this.options.includeSuccess);
-    yield* storeToDisk(file, initial, text, this.options, true);
-    return initial;
+function* checkAccess(file: string, mode: number, PermissionError: new () => Error) {
+  try {
+    yield* access(file, mode);
+  } catch {
+    throw new PermissionError();
   }
+}
 
-  private *checkAccess(mode: number, PermissionError: new () => Error) {
-    try {
-      yield* access(this.file, mode);
-    } catch {
-      throw new PermissionError();
-    }
-  }
+export function* readDatabase(file: string) {
+  const stats = yield* optionalStat(file);
+  if (!stats) return undefined;
+  if (!stats.isFile()) throw new Error('Expected a regular chainfile');
+  yield* checkAccess(file, constants.R_OK, NoReadPermissions);
+  yield* checkAccess(file, constants.W_OK, NoWritePermissions);
+  return yield* read(file);
 }

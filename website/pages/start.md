@@ -1,4 +1,4 @@
-Save a value, close the script, and read it back from a local JSON file. All you need is Node.js or Bun and a writable directory.
+Save a value, close the script, and read it back from a local JSON Lines file. All you need is Node.js or Bun and a writable directory.
 
 ## Install
 
@@ -22,9 +22,11 @@ yarn add chainson
 
 With Yarn 4 Plug’n’Play, run `yarn config set pnpEnableEsmLoader true` before installing to enable Yarn’s experimental ES module loader. Skip this step if Yarn uses the node-modules linker.
 
+Upgrading an existing app? Stop all writers and back up the old files first. Chainson 2 automatically [migrates recognized JSON files](/docs/migration/) on the first open.
+
 ## Save a record
 
-Save this as `demo.mjs`. The path `'cabin'` is relative to the working directory. Chainson adds the `.json` extension, so the file will be named `cabin.json`.
+Save this as `demo.mjs`. The path `'cabin'` is relative to the working directory. Chainson adds the `.jsonl` extension, so the file will be named `cabin.jsonl`.
 
 ```js demo
 import Chainson from 'chainson';
@@ -33,11 +35,13 @@ const db = await Chainson.open('cabin', {
   includeSuccess: false
 });
 
-await db.set('booking.guest', 'Ada');
-await db.set('booking.nights', 3);
-
-console.log(await db.get('booking'));
-// { guest: 'Ada', nights: 3 }
+try {
+  await db.setMany({ 'booking.guest': 'Ada', 'booking.nights': 3 });
+  console.log(await db.get('booking'));
+  // { guest: 'Ada', nights: 3 }
+} finally {
+  await db.close();
+}
 ```
 
 ## Run the script
@@ -53,19 +57,8 @@ Commit your lockfile to reproduce the installed version. For CommonJS, use `cons
 
 ## Check the file
 
-Open `cabin.json`. Alongside version and timestamp metadata, you’ll find a `chain` field with this content.
-
-```json
-{
-  "booking": {
-    "guest": "Ada",
-    "nights": 3
-  }
-}
-```
-
-To verify persistence, remove both `db.set` lines and rerun the script in the same directory. It will still print the booking. There’s no connection to close. Each awaited write finishes its file operation before returning.
+Open `cabin.jsonl` in a text viewer. You’ll see a snapshot, a record containing both changes and a final checksum marker. Leave those lines intact. To check persistence, remove the `setMany` line and rerun the script in the same directory. It will still print the booking.
 
 ## When to use Chainson
 
-Chainson works well for CLI preferences, small local datasets and prototypes. Each instance holds the entire database in memory and the default JSON format replaces the file on each write. For repeated small saves by one process, consider [JSON Lines](/docs/storage/#json-lines). For concurrent writers or large, frequently updated data, consider a server database or SQLite. Read [storage and locking](/docs/storage/) before deploying.
+Chainson works well for CLI preferences, small local datasets and prototypes. [JSON Lines](/docs/storage/#json-lines) keeps the entire database in memory and allows one open instance per file. For concurrent writers or large, frequently updated data, consider a server database or SQLite.

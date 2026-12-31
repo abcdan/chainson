@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "chainson": "1.2.0",
     "lowdb": "7.0.1"
   }
 }

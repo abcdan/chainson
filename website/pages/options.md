@@ -11,13 +11,12 @@ const db = await Chainson.open('cabin', {
 });
 
 await db.set('cabin.name', 'Pine Ridge');
+await db.close();
 ```
 
 ## format
 
-`'json' | 'jsonl'` · Default `'json'`.
-
-Available from Chainson 1.2. Select a separate `.jsonl` file for small, frequent updates to a database with one open instance. Always [close](/api/#close) the instance. Switching formats never moves data. Read the [JSON Lines guide](/docs/storage/#json-lines) before choosing.
+Only `'jsonl'` is supported. You can omit this option. Existing 1.2 calls with `format: 'jsonl'` continue to work. Remove `format: 'json'` before [upgrading](/docs/migration/). Always [close](/api/#close) the instance.
 
 ## paths
 
@@ -31,17 +30,11 @@ Use true for nested paths or false for literal dots. An explicit value persists 
 
 Seed a newly initialized file with `chainsuccess: true`. Set false to begin with an empty Map. It does not remove existing keys.
 
-## initializeEmpty
-
-`boolean` · Default `true`.
-
-Initialize a zero-byte JSON file. JSONL always treats an empty file as damaged. Set false to reject it. When automatic restoration is enabled, recovery takes priority for empty files.
-
 ## repair
 
 `boolean` · Default `true`.
 
-Fill missing version or timestamp metadata. Set false to reject repairs and automatic restoration of damaged data. Control initialization of empty files separately.
+Allow timestamp repair during migration of a recognized legacy file. Set false to reject repairs and automatic restoration of damaged data.
 
 ## history
 
@@ -51,9 +44,9 @@ Archive the preceding revision on each write or at most once per positive intege
 
 ## autoRestore
 
-`boolean | 'merge'` · Off by default.
+`boolean` · Off by default.
 
-Look for a usable archive when the current file is missing or malformed. JSONL accepts only a boolean and requires verified backups. For JSON, the merge setting also fills missing fields while repairing metadata. Review the [recovery guide](/docs/recovery/) before enabling it.
+Look for a usable archive when the current file is missing or malformed. Only verified backups are accepted. Merge mode was removed in 2.0. Review the [recovery guide](/docs/recovery/) before enabling it.
 
 ## undoLimit
 
@@ -73,7 +66,7 @@ Observe lifecycle events. Logger failures do not interrupt writes. For exception
 | --- | --- |
 | `timestamp` | ISO timestamp |
 | `level` | `info` or `error` |
-| `event` | `open`, `write`, `repair` or `restore` |
+| `event` | `open`, `write`, `migrate` or `restore` |
 | `file` | Chainfile path |
 | `code` | Optional error code or error name |
 

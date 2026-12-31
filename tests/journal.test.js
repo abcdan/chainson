@@ -162,17 +162,21 @@ test('recovery requires verified snapshots, preserves corrupt bytes and leaves f
   next.closeSync();
 });
 
-test('new storage is explicit, separate from JSON and rejects unsupported options', (base) => {
-  assert.throws(() => Chainson.openSync(base, { format: 'bad' }), /Invalid storage/);
-  assert.throws(() => Chainson.openSync(base, { ...options, autoRestore: 'merge' }), /full snapshot/);
-  const json = Chainson.openSync(base, { format: 'json' });
-  json.setSync('n', 42);
-  const db = Chainson.openSync(base, options);
-  assert.equal(db.hasSync('n'), false);
+test('all APIs use JSONL and explicit JSON or merge mode fails before creating files', async (base) => {
+  for (const format of ['bad', 'json']) {
+    assert.throws(() => Chainson.openSync(base, { format }), /Invalid storage format/);
+    await assert.rejects(Chainson.open(base, { format }), /JSONL only/);
+    assert.throws(() => new Chainson(base, { format }), /JSONL only/);
+  }
+  assert.throws(() => Chainson.openSync(base, { autoRestore: 'merge' }), /full snapshot/);
+  assert.deepEqual(fs.readdirSync(dirname(base)), []);
+  const db = Chainson.openSync(base);
   db.setSync('n', 99);
   db.closeSync();
-  assert.equal(Chainson.openSync(base).getSync('n'), 42);
-  assert.equal(json.verifySync(), 'verified');
+  const next = await Chainson.open(base, options);
+  assert.equal(await next.get('n'), 99);
+  await next.close();
+  assert.equal(fs.existsSync(base + '.json'), false);
 });
 
 test('replacing a log with identical bytes invalidates cached handles until reload', async (base) => {

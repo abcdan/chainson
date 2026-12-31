@@ -1,10 +1,10 @@
-For a config you save twice a day, start with JSON. For frequent small updates from one process, try [JSON Lines](/docs/storage/#json-lines). Chainson is built for ease of use. Keep game frames in memory and save at checkpoints.
+Chainson 2 uses JSON Lines for everything from a CLI setting to a game checkpoint. Save related changes together and keep frame-by-frame updates in memory.
 
 ## How fast is a save?
 
-At 2,000 keys, a single blocking change took **0.109 ms with Chainson JSONL** and **0.665 ms with lowdb** in this run. That’s about 6.1× faster. Awaiting a save took 0.289 ms versus 1.006 ms, about 3.5× faster. Chainson’s default JSON mode was slower than lowdb in both tests.
+At 2,000 keys, a single blocking change took **0.130 ms with Chainson 2** and **0.846 ms with lowdb** in this run. That’s about 6.5× faster. Awaiting a save took 0.804 ms versus 1.973 ms, about 2.5× faster. The previous default in Chainson 1.2 took 1.783 ms blocking and 5.459 ms awaited.
 
-These are medians of 30 batch averages on one machine. Occasional full rewrites make the **mean** especially useful. The mean blocking save for JSONL was 0.149 ms versus 0.691 ms for lowdb at 2,000 keys. A small file can give a different result. At 100 keys, lowdb had the lower mean for a blocking group of 16 edits.
+These are medians of 30 batch averages on one machine. Occasional full rewrites make the **mean** especially useful. The mean blocking save for Chainson 2 was 0.235 ms versus 0.939 ms for lowdb at 2,000 keys. At 100 keys, lowdb had the lower mean for a blocking group of 16 edits.
 
 All save times are milliseconds. **Save** changes one integer. **16 keys** changes 16 integers in one save. Both columns show the median, followed by their mean. **Read** shows the median lookup in microseconds (µs). Lower is faster.
 
@@ -14,8 +14,8 @@ All save times are milliseconds. **Save** changes one integer. **16 keys** chang
 
 ## What each operation includes
 
-- **Chainson JSONL** keeps an exclusive lock for the open session. Each save checks the owner and previous file, then writes changed top-level keys and a linked checksum. Automatic compactions are included. Reopening requires replay. An interrupted append can require a backup.
-- **Chainson JSON** locks on each save and checks the previous file. It serializes, checksums and replaces the whole file. Both modes use in-memory Maps, update existing keys and use [setMany](/api/#setmany) for groups. File history and undo are off.
+- **2.0 JSONL** is the current Chainson release. It keeps an exclusive lock for the open session. Each save checks the owner and previous file, then writes changed top-level keys and a linked checksum. Automatic compactions are included. Reopening requires replay. An interrupted append can require a backup.
+- **1.2 JSON** uses the separately installed 1.2.0 package for comparison. That writer locks on each save and checks the previous file. It serializes, checksums and replaces the whole file. Both releases use in-memory Maps, update existing keys and use [setMany](/api/#setmany) for groups. File history and undo are off.
 - **lowdb** reads from a JavaScript object. Its JSONFile and JSONFileSync adapters write formatted JSON to a temporary file and rename it. A group uses Object.assign followed by one write.
 - **SQLite** uses Node’s DatabaseSync with prepared statements, a text primary key, DELETE journaling and FULL synchronization. It commits each individual update or group as one transaction. Reads include a SQL query.
 - **Plain JSON** reads from an object and overwrites the file with compact JSON using writeFileSync. It has no lock, checksum or atomic replacement.
@@ -32,9 +32,9 @@ Chainson keeps SHA-256 compatible with existing files. On a 109-byte test string
 
 {{environment}}
 
-One process, one writer and a separate temporary file per option on a Linux overlay filesystem. All use the same string keys and integer values. We exclude setup, opening and seeding. Each round includes 20,000 lookups for blocking APIs, 16 individual saves and four grouped saves. Adapter order rotates. The promise run awaits each save in sequence. Three warm-up rounds precede 30 measured rounds. Each JSONL run includes five automatic compactions during measurement.
+One process, one writer and a separate temporary file per option on a Linux overlay filesystem. All use the same string keys and integer values. We exclude setup, first-open migration, opening, closing and seeding. Each round includes 20,000 lookups for blocking APIs, 16 individual saves and four grouped saves. Adapter order rotates. The promise run awaits each save in sequence. Three warm-up rounds precede 30 measured rounds. Each JSONL run includes five automatic compactions during measurement.
 
-The script checks every read sum and reopens every file to compare all final values. This run measures latency on one host. It doesn’t test concurrent writers, power loss or sustained throughput. The [earlier JSONL prototype](https://github.com/abcdan/chainson/blob/master/benchmarks/storage/jsonl.js) used a different format and lacked compaction. These tables use the released code.
+The script checks every read sum and reopens every file to compare all final values. This run measures latency on one host. It doesn’t test concurrent writers, power loss or sustained throughput. The [earlier JSONL prototype](https://github.com/abcdan/chainson/blob/v1.2.0/benchmarks/storage/jsonl.js) used a different format and lacked compaction. These tables use the released code.
 
 ## Run it yourself
 

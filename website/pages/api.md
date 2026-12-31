@@ -4,13 +4,14 @@ Use the promise API for asynchronous I/O. The same operations are available on t
 
 `Chainson.open(location?, options?) → Promise<AsyncDatabase>`
 
-Read an existing file or create one. The default location is `chainfile`. Pass a base path without the extension and an optional [options object](/api/options/).
+Open the JSONL file or [migrate a recognized JSON file](/docs/migration/) on first open. If neither exists, create a JSONL file. The default location is `chainfile`. Pass a base path without the extension and an optional [options object](/api/options/).
 
 ```js demo
 import Chainson from 'chainson';
 
 const db = await Chainson.open('cabin', { undoLimit: 5 });
 await db.set('capacity', 4);
+await db.close();
 ```
 
 ## openSync
@@ -27,11 +28,9 @@ Open synchronously, read and mutate in memory, and queue disk writes. The second
 
 ## close
 
-Available from Chainson 1.2.
-
 `await db.close() → void`
 
-Wait for queued writes and release the JSONL lock, even if a pending write fails. A failed queue makes the promise reject. Call `closeSync()` on blocking instances. Closing twice is safe. After closing, in-memory reads still work but writes, verification and reload require a new instance. Closing a default JSON database is optional.
+Wait for queued writes and release the JSONL lock, even if a pending write fails. A failed queue makes the promise reject. Call `closeSync()` on blocking instances. Closing twice is safe. After closing, in-memory reads still work but writes, verification and reload require a new instance. Close before opening another instance at the same path.
 
 ## set
 
@@ -40,8 +39,6 @@ Wait for queued writes and release the JSONL lock, even if a pending write fails
 Insert or replace a value. In path mode Chainson creates missing object parents. Writing through a scalar, array or Map throws.
 
 ## setMany
-
-Available from Chainson 1.2.
 
 `await db.setMany(values) → void`
 
@@ -57,6 +54,7 @@ await db.setMany({
   'slot.items': ['map', 'torch']
 });
 console.log(await db.get('slot.level')); // 4
+await db.close();
 ```
 
 ## add
@@ -113,7 +111,7 @@ Write the current in-memory state, including direct edits to the live Map. The o
 
 `await db.flush() → void`
 
-Wait for writes queued up to the call. A failed queue rejects. Reopen the file after failure. The promise API already awaits writes made through its mutation methods.
+Wait for writes queued up to the call without releasing the lock. A failed queue rejects. Use reload after a failure or close before reopening. The promise API already awaits writes made through its mutation methods.
 
 ## undo
 
@@ -123,9 +121,9 @@ Restore and persist the last undo snapshot. Return false when no snapshot is ava
 
 ## verify
 
-`await db.verify() → 'verified' | 'legacy' | 'stale'`
+`await db.verify() → 'verified' | 'stale'`
 
-Read and validate the file without modifying it. The blocking equivalent is `db.verifySync()`. A matching file with a valid SHA-256 checksum returns `verified`. An unchanged older file without a checksum returns `legacy`. A different, readable revision returns `stale`, even if only whitespace changed. This compares the disk with the instance’s committed revision. Direct edits through `full()` are outside that comparison.
+Read and validate the file without modifying it. The blocking equivalent is `db.verifySync()`. A matching file with a valid SHA-256 checksum returns `verified`. A different, valid revision returns `stale`. Editing whitespace in the log can invalidate its checksums. This compares the disk with the instance’s committed revision. Direct edits through `full()` are outside that comparison.
 
 A checksum mismatch throws with code `CHAINSON_INTEGRITY`. Other failures, such as malformed JSON, missing files and queued write errors, also throw. See [integrity and recovery](/docs/recovery/#check-file-integrity).
 

@@ -61,7 +61,7 @@ npm ci --prefix benchmarks/storage
 node benchmarks/storage/run.js > /tmp/chainson-results.json
 ```
 
-The lowdb dependency stays in the benchmark subdirectory. Thirty timed rounds
+lowdb and Chainson 1.2.0 are installed only in the benchmark subdirectory. The main build runs the JSONL writer. The 1.2 JSON row measures the old default. Thirty timed rounds
 follow three warmups. Each round measures 20,000 synchronous reads, 16 single saves
 and four groups of 16 keys saved together. A separate promise run awaits each
 save. Adapter order rotates. The script checks read totals and verifies all final
@@ -74,7 +74,7 @@ nine implementations with strings and buffers.
 
 ## JSON Lines experiment
 
-Historical prototype. The 1.2 comparison above uses the shipping JSONL implementation.
+Historical prototype. The current comparison above uses the shipping JSONL implementation. This prototype compares against the pinned 1.2 JSON writer.
 
 Run `node benchmarks/storage/jsonl.js` after building the library. It creates
 temporary fixtures only. The first line holds a snapshot and subsequent

@@ -17,7 +17,7 @@ const demos = [
     heading: 'Save the game. Undo the climb.',
     intro:
       'Save a location and coin count together. Reopen the game at the summit, then undo one save to get both values back.',
-    file: 'save.json',
+    file: 'save.jsonl',
     focus: 'setMany + undo',
     steps: [
       [
@@ -51,21 +51,16 @@ const demos = [
     id: 'prefs',
     slug: 'cli-config',
     label: 'CLI settings',
-    title: 'Store CLI configuration in a local JSON file with Node.js',
+    title: 'Store CLI configuration in a local JSON Lines file with Node.js',
     heading: 'Teach a CLI to remember.',
     intro:
-      'Choose dark mode once. The next time your command runs, it reads the saved preference from a local JSON file.',
-    file: 'settings.json',
+      'Choose dark mode once. The next time your command runs, it reads the saved preference from a local JSON Lines file.',
+    file: 'settings.jsonl',
     focus: 'openSync + getSync',
     steps: [
-      ['Set dark', 'dark', { theme: 'dark' }, 'The command writes display.theme to settings.json.'],
+      ['Set dark', 'dark', { theme: 'dark' }, 'The command writes display.theme to settings.jsonl.'],
       ['Reopen', '', { theme: 'dark' }, 'A fresh process finds the saved theme without another flag.'],
-      [
-        'Set light',
-        'light',
-        { theme: 'light' },
-        'The next write replaces just the setting in your object. The JSON file is rewritten.',
-      ],
+      ['Set light', 'light', { theme: 'light' }, 'One JSONL entry records the changed display settings.'],
     ],
     context: 'Where settings live',
     detail:
@@ -207,7 +202,7 @@ export function buildShowcases(write, search, version) {
   render(
     hub,
     'Showcases for Node.js and Bun',
-    'Explore local JSON storage in three runnable projects. Try a CLI preference, a game checkpoint and a resumable batch import.',
+    'Explore local JSON Lines storage in three runnable projects. Try a CLI preference, a game checkpoint and a resumable batch import.',
     directory(),
     'examples scripts demos',
   );

@@ -12,7 +12,8 @@ for (const [history, count] of [
     const db = new Chainson(locationBase, { history });
     db.set('item', 1);
     db.set('item', 2);
-    await db.flush();
-    const dir = historyDirectory(locationBase + '.json');
+    await db.close();
+    const dir = historyDirectory(locationBase + '.jsonl');
     assert.equal(fs.readdirSync(dir).length, count);
+    assert.ok(fs.readdirSync(dir).every((n) => n.endsWith('.jsonl')));
   });

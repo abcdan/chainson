@@ -24,8 +24,11 @@ async function main() {
         if (i >= 10) item.samples.push((performance.now() - start) * 1000);
       }
     }
-    for (const { Chainson, file, version, samples } of cases) {
-      assert.equal(Chainson.openSync(file).getSync('key0.value'), 109);
+    for (const { Chainson, db, file, version, samples } of cases) {
+      await db.close?.();
+      const saved = Chainson.openSync(file);
+      assert.equal(saved.getSync('key0.value'), 109);
+      saved.closeSync?.();
       const sorted = [...samples].sort((a, b) => a - b);
       console.log(JSON.stringify({ version, median_us: (sorted[49] + sorted[50]) / 2, samples }));
     }
