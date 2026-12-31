@@ -1,0 +1,9 @@
+{
+  "name": "chainson-hash-comparison",
+  "private": true,
+  "dependencies": {
+    "@napi-rs/blake-hash": "1.4.0",
+    "@node-rs/xxhash": "1.7.8",
+    "xxhash-wasm": "1.1.0"
+  }
+}

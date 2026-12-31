@@ -31,6 +31,26 @@ Open synchronously, read and mutate in memory, and queue disk writes. The second
 
 Insert or replace a value. In path mode Chainson creates missing object parents. Writing through a scalar, array or Map throws.
 
+## setMany
+
+Available from Chainson 1.2.
+
+`await db.setMany(values) → void`
+
+Save several keys in one file write. Pass an object or a Map with string keys. Entries use the same path rules as `set`, in iteration order. A bad path or serialization error rejects the batch. An empty batch does nothing. With undo enabled, one `undo()` rolls back the whole group. The blocking API uses `setManySync`. With the original constructor, call `await db.flush()` to wait for the save.
+
+```js demo
+import Chainson from 'chainson';
+
+const db = await Chainson.open('save', { undoLimit: 2 });
+await db.setMany({
+  'slot.level': 4,
+  'slot.coins': 120,
+  'slot.items': ['map', 'torch']
+});
+console.log(await db.get('slot.level')); // 4
+```
+
 ## add
 
 `await db.add(key, value) → void`

@@ -32,6 +32,9 @@ export class SyncDatabase {
   public setSync(key: string, value: any) {
     this.db.set(key, value);
   }
+  public setManySync(values: Map<string, unknown> | Record<string, unknown>) {
+    this.db.setMany(values);
+  }
   public updateSync(key: string, value: any) {
     this.db.update(key, value);
   }

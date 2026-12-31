@@ -1,11 +1,14 @@
-import { createHash } from 'node:crypto';
+import { createHash, hash } from 'node:crypto';
 
 export class IntegrityError extends Error {
   readonly code = 'CHAINSON_INTEGRITY';
 }
 
 function checksum(text: string) {
-  return 'sha256:' + createHash('sha256').update(text).digest('hex');
+  // Use the one-shot API for complete records, retaining the same digest on older runtimes.
+  const digest =
+    typeof hash === 'function' ? hash('sha256', text, 'hex') : createHash('sha256').update(text).digest('hex');
+  return 'sha256:' + digest;
 }
 
 // The codec emits compact JSON. Hash the encoded values, including Map tags and undo history.

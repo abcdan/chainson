@@ -1,47 +1,64 @@
 type Links = Map<string, any>;
+export const missing = Symbol('missing');
+export const removed = Symbol('removed');
 
-function segments(links: Links, key: string) {
-  // Existing literal dotted keys from older databases retain their meaning.
-  if (links.has(key) || !key.includes('.')) return [key];
+function segments(key: string) {
   const parts = key.split('.');
   if (parts.some((part) => !part)) throw new Error('Empty path segment');
   return parts;
 }
 
 function isRecord(value: any): boolean {
-  return value !== null && typeof value === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(value));
+  if (value === null || typeof value !== 'object') return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
 }
 
 const owns = (object: object, key: string) => Object.prototype.hasOwnProperty.call(object, key);
 
-export function lookup(links: Links, key: string, paths: boolean) {
-  if (links.has(key)) return { value: links.get(key) };
-  if (!paths || !key.includes('.')) return;
-  const [root, ...parts] = segments(links, key);
-  if (!links.has(root)) return;
-  let value = links.get(root);
-  for (const part of parts) {
-    if (!isRecord(value) || !owns(value, part)) return;
-    value = value[part];
+/** Cache only path syntax, never a lookup result or a reference to user data. */
+export class Reader {
+  private readonly paths = new Map<string, string[]>();
+
+  lookup(links: Links, key: string, paths: boolean) {
+    const direct = links.get(key);
+    if (direct !== undefined || links.has(key)) return direct;
+    if (!paths || !key.includes('.')) return missing;
+    let parts = this.paths.get(key);
+    if (!parts) {
+      parts = segments(key);
+      if (key.length <= 256 && parts.length <= 16) {
+        if (this.paths.size >= 4096) this.paths.clear();
+        this.paths.set(key, parts);
+      }
+    }
+    let value = links.get(parts[0]);
+    for (let i = 1; i < parts.length; i++) {
+      if (!isRecord(value) || !owns(value, parts[i])) return missing;
+      value = value[parts[i]];
+    }
+    return value;
   }
-  return { value };
 }
 
-/** Copy the edited path so inherited properties and caller-owned objects are never mutated. */
-export function edit(links: Links, key: string, value: any, remove: boolean, paths: boolean) {
-  const [root, ...parts] = paths ? segments(links, key) : [key];
-  if (!parts.length) {
-    if (remove) links.delete(root);
-    else links.set(root, value);
-    return root;
+/** Stage just the changed roots. A later edit in a batch sees the earlier staged value. */
+export function edit(links: Links, patch: Links, key: string, value: any, remove: boolean, paths: boolean) {
+  if (typeof key !== 'string') throw new TypeError('Expected a string key');
+  if (!paths || !key.includes('.') || links.has(key)) {
+    patch.set(key, remove ? removed : value);
+    return;
   }
+  const parts = segments(key);
+  const root = parts[0];
   const copy = (item: any) => {
     if (!isRecord(item)) throw new TypeError('Expected an object along path ' + key);
     return { ...item };
   };
-  const branch = links.has(root) ? copy(links.get(root)) : {};
+  const source = patch.has(root) ? patch : links;
+  const branch = source.has(root) ? copy(source.get(root)) : {};
   let parent = branch;
-  for (const part of parts.slice(0, -1)) {
+  for (let i = 1; i < parts.length - 1; i++) {
+    const part = parts[i];
     const child = owns(parent, part) ? copy(parent[part]) : {};
     define(parent, part, child);
     parent = child;
@@ -49,8 +66,23 @@ export function edit(links: Links, key: string, value: any, remove: boolean, pat
   const leaf = parts[parts.length - 1];
   if (remove) delete parent[leaf];
   else define(parent, leaf, value);
-  links.set(root, branch);
-  return root;
+  patch.set(root, branch);
+}
+
+export function prepareMany(links: Links, values: Map<string, unknown> | Record<string, unknown>, paths: boolean) {
+  if (!(values instanceof Map || isRecord(values))) throw new TypeError('Expected an object or Map');
+  const patch: Links = new Map();
+  for (const [key, value] of values instanceof Map ? values : Object.entries(values)) {
+    edit(links, patch, key, value, false, paths);
+  }
+  return patch;
+}
+
+export function apply(links: Links, patch: Links) {
+  for (const [key, value] of patch) {
+    if (value === removed) links.delete(key);
+    else links.set(key, value);
+  }
 }
 
 function define(parent: object, key: string, value: any) {

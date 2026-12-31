@@ -1,11 +1,12 @@
 import { parse, stringify } from './codec';
 import { record } from './validate-chain';
-import { edit, lookup } from './parser';
+import { apply, edit, missing, prepareMany, Reader } from './parser';
 import { LinkAlreadyExists } from '../errors/chain/link-already-exists';
 import { NoLinkFound } from '../errors/chain/no-link';
 import { ChainQueue } from './queue';
 
 export class Operations {
+  private readonly reader = new Reader();
   constructor(
     private readonly queue: ChainQueue,
     private readonly undoLimit = 0,
@@ -29,7 +30,7 @@ export class Operations {
   }
 
   public has(key: string) {
-    return !!lookup(this.full(), key, this.paths);
+    return this.reader.lookup(this.full(), key, this.paths) !== missing;
   }
 
   public contains(key: string) {
@@ -37,9 +38,9 @@ export class Operations {
   }
 
   public get(key: string) {
-    const entry = lookup(this.full(), key, this.paths);
-    if (!entry) throw new NoLinkFound(key);
-    return entry.value;
+    const value = this.reader.lookup(this.full(), key, this.paths);
+    if (value === missing) throw new NoLinkFound(key);
+    return value;
   }
 
   public add(key: string, value: any) {
@@ -49,6 +50,10 @@ export class Operations {
 
   public set(key: string, value: any) {
     this.change(key, value);
+  }
+
+  public setMany(values: Map<string, unknown> | Record<string, unknown>) {
+    this.commit(prepareMany(this.full(), values, this.paths));
   }
 
   public update(key: string, value: any) {
@@ -84,15 +89,18 @@ export class Operations {
   }
 
   private change(key: string, value: any, remove = false) {
-    const next = new Map(this.full());
-    const root = edit(next, key, value, remove, this.paths);
+    const patch = new Map();
+    edit(this.full(), patch, key, value, remove, this.paths);
+    this.commit(patch);
+  }
+
+  private commit(patch: Map<string, any>) {
+    if (!patch.size) return;
     const history = this.undoLimit
       ? [...(this.data.history || []), stringify({ chain: Object.fromEntries(this.full()) })].slice(-this.undoLimit)
       : undefined;
-    this.queue.add({ ...this.data, chain: next, history });
-    // Publish only the changed root after serialization succeeds.
-    if (next.has(root)) this.data.chain.set(root, next.get(root));
-    else this.data.chain.delete(root);
+    this.queue.add({ ...this.data, history }, patch);
+    apply(this.full(), patch);
     this.data.history = history;
   }
 
