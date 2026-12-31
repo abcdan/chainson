@@ -1,6 +1,6 @@
 import { checkIntegrity } from './integrity';
 import { general } from '../configs/general';
-import { Chainfile } from '../models/chainfile';
+import { ChainDocument } from '../models/chainfile';
 import { parse } from './codec';
 
 export class VersionError extends Error {}
@@ -28,6 +28,11 @@ function timestamp(value: any) {
 }
 
 export function inspect(text: string, legacy = false) {
+  const { data, ...checks } = inspectDocument(text, legacy);
+  return { ...checks, data: { ...data, chain: new Map(Object.entries(data.chain)) } };
+}
+
+export function inspectDocument(text: string, legacy = false) {
   // Validate the envelope before interpreting payloads from a future release.
   const envelope = JSON.parse(text);
   if (!record(envelope)) throw new Error('Invalid chainfile');
@@ -51,14 +56,14 @@ export function inspect(text: string, legacy = false) {
   const updated = timestamp(raw.updatedAt);
   if (legacy && !verified && !created && !updated && !raw.encoding && raw.chain.chainsuccess !== true)
     throw new Error('Missing Chainson metadata. Check the original JSON before upgrading.');
-  const data: Chainfile = {
+  const data: ChainDocument = {
     ...raw,
     // Decide the legacy mode before repair can add an encoding marker.
     paths: raw.paths ?? (/^0\.0\.([1-9]|1[0-3])-a$/.test(raw.version) ? raw.encoding === 'maps-v1' : undefined),
     version: raw.version || general.version,
     createdAt: created || updated || new Date(),
     updatedAt: updated || created || new Date(),
-    chain: new Map(Object.entries(raw.chain)),
+    chain: raw.chain,
   };
   return { data, verified, repaired: !created || !updated || !raw.version };
 }

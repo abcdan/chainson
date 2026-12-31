@@ -1,9 +1,13 @@
+import { ChainQueue } from './queue';
 import { Operations } from './operations';
 
-/** Promise API. Every mutation waits for its own file transaction. */
+/** Promise API. Each mutation waits for the write that includes its change. */
 export class AsyncDatabase {
   /** @hidden */
-  constructor(private readonly db: Operations) {}
+  constructor(
+    private readonly db: Operations,
+    private readonly queue: ChainQueue,
+  ) {}
 
   public close() {
     return this.db.close();
@@ -30,27 +34,27 @@ export class AsyncDatabase {
 
   public async add(key: string, value: any) {
     this.db.add(key, value);
-    await this.flush();
+    await this.queue.committed();
   }
 
   public async set(key: string, value: any) {
     this.db.set(key, value);
-    await this.flush();
+    await this.queue.committed();
   }
 
   public async setMany(values: Map<string, unknown> | Record<string, unknown>) {
     this.db.setMany(values);
-    await this.flush();
+    await this.queue.committed();
   }
 
   public async update(key: string, value: any) {
     this.db.update(key, value);
-    await this.flush();
+    await this.queue.committed();
   }
 
   public async delete(key: string) {
     this.db.delete(key);
-    await this.flush();
+    await this.queue.committed();
   }
 
   public remove(key: string) {
@@ -65,7 +69,7 @@ export class AsyncDatabase {
 
   public async undo() {
     const changed = this.db.undo();
-    await this.flush();
+    await this.queue.committed();
     return changed;
   }
 }

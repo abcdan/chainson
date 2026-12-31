@@ -13,10 +13,11 @@ export class ChainQueue {
   private reloading = false;
   private closed = false;
   private closing?: Promise<void>;
+  private group?: { changes: string[]; chars: number };
 
   constructor(
     private readonly file: string,
-    private revision: string,
+    private revision: Buffer,
     private readonly options: Options,
     public live: Chainfile,
     private readonly blocking: boolean,
@@ -47,7 +48,7 @@ export class ChainQueue {
     if (!(yield* stat(this.file)).isFile()) throw new Error('Expected a regular chainfile');
     const text = yield* read(this.file);
     replay(text);
-    return text === this.revision ? ('verified' as const) : ('stale' as const);
+    return text === this.revision.toString() ? ('verified' as const) : ('stale' as const);
   }
 
   public verifySync() {
@@ -55,7 +56,7 @@ export class ChainQueue {
   }
 
   public async verify() {
-    await this.pending;
+    await this.flush();
     return run(this.check());
   }
 
@@ -67,7 +68,7 @@ export class ChainQueue {
     chain.clear();
     data.chain.forEach((value, key) => chain.set(key, value));
     this.live = { ...data, chain };
-    this.revision = text;
+    this.revision = Buffer.from(text);
     this.failure = undefined;
     this.pending = Promise.resolve();
   }
@@ -106,7 +107,7 @@ export class ChainQueue {
     try {
       snapshot = patch ? delta(data, patch) : serialize(data);
       if (this.blocking) {
-        this.revision = runSync(this.journal.save(this.revision, snapshot, !!patch));
+        this.revision = runSync(this.journal.save(this.revision, patch ? [snapshot] : snapshot));
         log(this.options, this.file, 'write');
         return;
       }
@@ -114,17 +115,34 @@ export class ChainQueue {
       log(this.options, this.file, 'write', error);
       throw error;
     }
+    // A group shares one disk check and one completion promise. Keep each
+    // change in the log. History needs the state before every individual save.
+    const queued = this.group;
+    if (queued && patch && queued.changes.length < 32 && queued.chars + snapshot.length <= 65536) {
+      queued.changes.push(snapshot);
+      queued.chars += snapshot.length;
+      return;
+    }
+    const work = patch ? [snapshot] : snapshot;
+    const group =
+      Array.isArray(work) && this.options.history === undefined ? { changes: work, chars: snapshot.length } : undefined;
+    this.group = group;
     this.pending = this.pending.then(async () => {
+      if (this.group === group) this.group = undefined;
       try {
-        this.revision = await run(this.journal.save(this.revision, snapshot, !!patch));
-        log(this.options, this.file, 'write');
+        this.revision = await run(this.journal.save(this.revision, work));
+        if (this.options.logger) {
+          const count = group?.changes.length ?? 1;
+          for (let i = 0; i < count; i++) log(this.options, this.file, 'write');
+        }
       } catch (error) {
-        log(this.options, this.file, 'write', error);
+        this.group = undefined;
         this.failure = error instanceof Error ? error : new Error(String(error));
-        const { data: previous } = replay(this.revision);
+        const { data: previous } = replay(this.revision.toString());
         this.live.chain.clear();
         previous.chain.forEach((value, key) => this.live.chain.set(key, value));
         this.live.history = previous.history;
+        log(this.options, this.file, 'write', error);
         throw error;
       }
     });
@@ -132,7 +150,14 @@ export class ChainQueue {
     this.pending.catch(() => undefined);
   }
 
+  // Internal mutation waiters can share a pending append. An explicit flush
+  // fixes a boundary even if the caller queues more work before awaiting it.
+  public committed() {
+    return this.pending;
+  }
+
   public flush() {
+    this.group = undefined;
     return this.pending;
   }
 }

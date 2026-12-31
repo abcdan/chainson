@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { Options } from '../models/options';
 import { createChainfile } from './default-chain';
+import { checksum } from './integrity';
 import { archive } from './history';
 import { create, read, stat } from './io';
 import { JournalFile } from './journal-file';
 import { acquire, release } from './lock';
 import { log } from './log';
 import { migrate } from './migrate';
-import { checkpoint, footer, replay } from './records';
+import { checkpoint, compact, records, replay } from './records';
 import { findBackup } from './recovery';
 import { replace, serialize } from './storage';
 import { VersionError } from './validate-chain';
@@ -15,6 +16,9 @@ import { readDatabase } from './validate-file';
 
 export class Journal {
   private count = 0;
+  // The committed revision is a view of this buffer. Only extend it after
+  // a successful write, so rollback can always decode the previous revision.
+  private buffer?: Buffer;
   private log?: JournalFile;
   private lock?: JournalFile;
   private constructor(
@@ -36,6 +40,7 @@ export class Journal {
   private *detach() {
     const { log, lock } = this;
     this.log = this.lock = undefined;
+    this.buffer = undefined;
     try {
       if (log) yield* log.close();
     } finally {
@@ -95,47 +100,69 @@ export class Journal {
     return info;
   }
 
-  private *append(text: string, tail: Buffer) {
-    const expected = Buffer.from(text);
+  private *checkHandles(expected: Buffer) {
     this.lock ??= yield* JournalFile.open(this.file + '.lock');
     this.log ??= yield* JournalFile.open(this.file, true);
-    const [ownsLock, matches] = yield* JournalFile.checkPair(this.lock, this.owner, this.log, expected);
+    const [ownsLock, info] = yield* JournalFile.checkPair(this.lock, this.owner, this.log, expected);
     if (!ownsLock) throw new Error('JSONL writer lock lost');
-    if (!matches) throw new Error('Chainfile changed on disk. Reload before writing.');
-    yield* this.saveHistory(text);
-    const offset = expected.lastIndexOf(10, -2) + 1;
-    yield* this.log.writeTail(offset, tail);
+    if (!info) throw new Error('Chainfile changed on disk. Reload before writing.');
+    return { log: this.log, info };
   }
 
-  private *saveHistory(expected: string) {
+  private *append(expected: Buffer, offset: number, tail: Buffer) {
+    const { log } = yield* this.checkHandles(expected);
+    yield* this.saveHistory(expected);
+    const length = offset + tail.length;
+    let buffer = this.buffer;
+    if (!buffer || buffer.length < length) {
+      buffer = Buffer.allocUnsafe(length + 32768);
+      expected.copy(buffer, 0, 0, offset);
+    }
+    yield* log.writeTail(offset, tail);
+    tail.copy(buffer, offset);
+    this.buffer = buffer;
+    return buffer.subarray(0, length);
+  }
+
+  private *saveHistory(expected: Buffer) {
     if (this.options.history !== undefined) {
-      yield* archive(this.file, () => checkpoint(serialize(replay(expected).data)), this.owner, this.options.history);
+      yield* archive(this.file, () => checkpoint(compact(expected.toString())), this.owner, this.options.history);
     }
   }
 
-  *save(expected: string, prepared: string, isDelta: boolean) {
+  // A string replaces the snapshot. An array contains ordered, already encoded
+  // changes. Never include a later change in the checkpoint for an earlier one.
+  *save(expected: Buffer, prepared: string | readonly string[]) {
     let next: string;
-    if (isDelta) {
-      const boundary = expected.lastIndexOf('\n', expected.length - 2) + 1;
-      const previous = JSON.parse(expected.slice(boundary)).end;
-      const line = '{"previous":"' + previous + '",' + prepared.slice(1);
-      const tail = line + '\n' + footer(line);
-      const prefix = expected.slice(0, boundary);
-      next = prefix + tail;
-      // Bound replay work and log growth, even for long-lived writers.
-      const base = expected.indexOf('\n');
-      if (this.count < 127 && next.length < base + Math.max(base, 262144)) {
-        yield* this.append(expected, Buffer.from(tail));
-        this.count++;
-        return next;
+    let count = 0;
+    if (typeof prepared === 'string') next = checkpoint(prepared);
+    else {
+      const offset = expected.lastIndexOf(10, -2) + 1;
+      const previous = JSON.parse(expected.toString('utf8', offset)).end;
+      const limit = Math.max(1, 128 - this.count);
+      const before = prepared.length > limit ? prepared.slice(0, limit) : prepared;
+      const tail = Buffer.from(records(previous, before));
+      const base = expected.indexOf(10);
+      if (before.length < limit && offset + tail.length < base + Math.max(base, 262144)) {
+        const revision = yield* this.append(expected, offset, tail);
+        this.count += before.length;
+        return revision;
       }
-      next = checkpoint(serialize(replay(next).data));
-    } else next = checkpoint(prepared);
+      const merged = expected.toString('utf8', 0, offset) + tail.toString();
+      const snapshot = compact(merged);
+      count = prepared.length - before.length;
+      next = count
+        ? snapshot + '\n' + records(checksum(snapshot), prepared.slice(before.length))
+        : checkpoint(snapshot);
+    }
+    const revision = Buffer.from(next);
+    // Check open descriptors before detaching so an identical replacement
+    // under a different inode is detected even at the compaction boundary.
+    const info = this.log ? (yield* this.checkHandles(expected)).info : yield* this.checkRevision(expected.toString());
     yield* this.detach();
-    const info = yield* this.checkRevision(expected);
     yield* this.saveHistory(expected);
     yield* replace(this.file, next, this.owner, info.mode);
-    this.count = 0;
-    return next;
+    this.count = count;
+    return revision;
   }
 }

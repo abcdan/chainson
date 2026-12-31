@@ -1,10 +1,10 @@
 import { seal } from './integrity';
-import { Chainfile } from '../models/chainfile';
+import { ChainDocument, Chainfile } from '../models/chainfile';
 import { stringify } from './codec';
 import { create, remove, rename } from './io';
 
-export function serialize(data: Chainfile, updatedAt = new Date()): string {
-  const chain = Object.fromEntries(data.chain);
+export function serialize(data: Chainfile | ChainDocument, updatedAt = new Date()): string {
+  const chain = data.chain instanceof Map ? Object.fromEntries(data.chain) : data.chain;
   return seal(stringify({ ...data, checksum: undefined, chain, updatedAt }));
 }
 

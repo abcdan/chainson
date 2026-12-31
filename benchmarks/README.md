@@ -89,3 +89,22 @@ updates of existing flat integer keys. The log has no compaction, history,
 undo, migration or crash recovery. Full-file revision checks take progressively
 more work as the log grows. See the [current design](https://chainson.js.org/docs/storage/#json-lines)
 for differences. This script is excluded from npm.
+
+## Bursts of writes
+
+Run `npm run build`, `npm ci --prefix benchmarks/storage` and
+`node benchmarks/storage/bursts.js` from the repository root on Node 24.
+The script compares the local build against a separate install of Chainson
+2.0.0. Each method starts with a fresh file containing 2,000 integer keys.
+
+One sample covers 128 changes, including time spent waiting for the filesystem.
+The serial case awaits each call. The other cases await groups of 8, 16 or 32
+`set` promises with `Promise.all`, or use `setMany` in groups of 16. The last
+option records one change per group and has different undo semantics. File
+history and undo are off. Each `set` case includes one automatic compaction
+per round. The `setMany` case includes two compactions over the 32 measured
+rounds. Every case gets two warmups. The script rotates the order, verifies
+the entire log and compares the live Map after each round, then reopens every
+file with the other version to check compatibility. The checks are outside
+the timed region. The report gives all elapsed times, means and medians in
+milliseconds per 128 changes.

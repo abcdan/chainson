@@ -64,7 +64,7 @@ test('unsigned 1.0 documents get verified on migration with no writes to the ori
   db.set('b', 2);
   await db.close();
   assert.equal(fs.readFileSync(base + '.json', 'utf8'), raw);
-  assert.equal(header(base).version, require('../package.json').version);
+  assert.equal(header(base).version, '2.0.0');
   const next = Chainson.openSync(base);
   assert.equal(next.verifySync(), 'verified');
   next.closeSync();

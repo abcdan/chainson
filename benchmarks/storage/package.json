@@ -4,6 +4,7 @@
   "type": "module",
   "dependencies": {
     "chainson": "1.2.0",
+    "chainson-v2": "npm:chainson@2.0.0",
     "lowdb": "7.0.1"
   }
 }
