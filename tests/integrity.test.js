@@ -159,3 +159,20 @@ test('reload reports an in-flight write failure before resetting the failed queu
   assert.equal(db.get('newer'), 5);
   assert.equal(db.has('old'), false);
 });
+
+test('repeated verification compares every byte and rejects a same-size edit after reload', async (base) => {
+  const db = await Chainson.open(base);
+  await db.set('coins', 15);
+  const original = read(base);
+  for (let i = 0; i < 2; i++) assert.equal(await db.verify(), 'verified');
+  await db.reload();
+  fs.writeFileSync(base + '.jsonl', original.replace('"value":15', '"value":25'));
+  await assert.rejects(db.verify(), invalid);
+  fs.writeFileSync(base + '.jsonl', original);
+  assert.equal(await db.verify(), 'verified');
+  await db.update('coins', 30);
+  assert.equal(await db.verify(), 'verified');
+  fs.writeFileSync(base + '.jsonl', original);
+  assert.equal(await db.verify(), 'stale');
+  await db.close();
+});

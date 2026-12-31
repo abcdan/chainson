@@ -34,7 +34,8 @@ export class Operations {
   }
 
   public has(key: string) {
-    return this.reader.lookup(this.full(), key, this.paths) !== missing;
+    if (!this.paths || !key.includes('.')) return this.full().has(key);
+    return this.reader.lookup(this.full(), key, true) !== missing;
   }
 
   public contains(key: string) {

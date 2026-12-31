@@ -36,3 +36,17 @@ test('edits keep the live Map and stored undefined distinct from missing keys', 
   assert.equal(links.has('person'), false);
   await db.close();
 });
+
+test('many roots share path syntax while exact keys and undefined values take priority', (base) => {
+  const db = Chainson.openSync(base);
+  const links = db.fullSync();
+  for (let n = 0; n < 6000; n++) links.set(String(n), { stats: { level: n } });
+  for (let n = 0; n < 6000; n++) assert.equal(db.getSync(n + '.stats.level'), n);
+  links.set('2.stats.level', undefined);
+  assert.equal(db.hasSync('2.stats.level'), true);
+  assert.equal(db.getSync('2.stats.level'), undefined);
+  links.delete('2.stats.level');
+  assert.equal(db.getSync('2.stats.level'), 2);
+  for (const invalid of ['.a', 'a.', 'a..b']) assert.throws(() => db.hasSync(invalid), /Empty path segment/);
+  db.closeSync();
+});
