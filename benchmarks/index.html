@@ -102,9 +102,57 @@
 npm run build
 npm ci --prefix benchmarks/storage
 node benchmarks/storage/run.js</code></pre></div><p><a href="/benchmarks/results.json">Download all measured batches</a> or <a href="https://github.com/abcdan/chainson/tree/master/benchmarks/storage">inspect the source and lockfile</a>.</p>
+<h2 id="json-lines-experiment">JSON Lines experiment</h2>
+<p>Could Chainson append one change per line instead of rewriting everything? We tried this in a <strong>benchmark-only prototype</strong>. Chainson 1.1 uses JSON. There’s no JSONL switch in the package.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">Keys</th>
+<th>Format</th>
+<th style="text-align:right">Save</th>
+<th style="text-align:right">Open</th>
+<th style="text-align:right">Bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">100</td>
+<td>Chainson</td>
+<td style="text-align:right">0.84</td>
+<td style="text-align:right">0.12</td>
+<td style="text-align:right">1,403</td>
+</tr>
+<tr>
+<td style="text-align:right">100</td>
+<td>JSONL prototype</td>
+<td style="text-align:right">0.22</td>
+<td style="text-align:right">1.01</td>
+<td style="text-align:right">36,475</td>
+</tr>
+<tr>
+<td style="text-align:right">2,000</td>
+<td>Chainson</td>
+<td style="text-align:right">2.42</td>
+<td style="text-align:right">1.61</td>
+<td style="text-align:right">28,160</td>
+</tr>
+<tr>
+<td style="text-align:right">2,000</td>
+<td>JSONL prototype</td>
+<td style="text-align:right">0.17</td>
+<td style="text-align:right">2.28</td>
+<td style="text-align:right">63,901</td>
+</tr>
+</tbody>
+</table>
+<p>This separate run compares a single JSON file with a JSONL snapshot followed by 288 updates. Times are milliseconds per operation. File sizes are bytes after all updates. Each pair alternated order on the same host. We measured ten batches after two warm-ups, with 24 updates per batch. We then timed five reopens per batch on the completed files. Compare rows within this run, since filesystem timings vary.</p>
+<p>Appending made these small writes faster. Opening took longer because the reader had to validate and replay every line. For a config that you read on every launch and rarely edit, a compact JSON file is a good fit.</p>
+<p>Both writers locked the file and checked the previous revision. The prototype verified a checksum and sequence number per line. It rejected a partial write and a missing middle record. Removing the entire last line, though, left a valid older state.</p>
+<p>A production log would need a way to detect missing commits, recover interrupted appends and periodically replace the log with a fresh snapshot. Old values can linger until then. We’d also need to preserve undo history across that replacement and test nested values and migration. This experiment only updated flat integer keys.</p>
+<p><a href="https://github.com/abcdan/chainson/blob/master/benchmarks/storage/jsonl.js">Read the experiment</a> · <a href="https://github.com/abcdan/chainson/blob/master/benchmarks/storage/jsonl-results.json">Raw JSONL comparison data</a></p>
 
  <a class="next" href="/changelog/">Changelog <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></article>
- <aside class="outline"><strong>On this page</strong><a href="#100-keys">100 keys</a><a href="#2000-keys">2,000 keys</a><a href="#what-changes-as-the-file-grows">What changes as the file grows?</a><a href="#what-each-operation-includes">What each operation includes</a><a href="#how-we-measured">How we measured</a><a href="#run-it-yourself">Run it yourself</a>
+ <aside class="outline"><strong>On this page</strong><a href="#100-keys">100 keys</a><a href="#2000-keys">2,000 keys</a><a href="#what-changes-as-the-file-grows">What changes as the file grows?</a><a href="#what-each-operation-includes">What each operation includes</a><a href="#how-we-measured">How we measured</a><a href="#run-it-yourself">Run it yourself</a><a href="#json-lines-experiment">JSON Lines experiment</a>
  <a class="edit" href="https://github.com/abcdan/chainson/edit/master/website/pages/benchmarks.md">Edit on GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></aside></div></main>
 <footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span>v1.1.0 · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
 <dialog aria-label="Search docs"><div class="query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div class="results"></div></dialog>
