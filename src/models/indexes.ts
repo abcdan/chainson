@@ -11,6 +11,10 @@ interface Matches {
 }
 
 interface Numeric {
+  /** Read an indexed number by record key. Missing or excluded records return undefined. */
+  get(key: string): number | undefined;
+  /** Add the indexed numbers for these keys, counting repeats and skipping missing values. */
+  sum(keys: readonly string[]): number;
   /** Return record keys in descending order, breaking ties by key. */
   top(limit: number, group?: Scalar): string[];
   /** Count records with a value at or above the minimum. */

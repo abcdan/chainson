@@ -43,6 +43,8 @@ const coins = await db.index('coins', {
   groupBy: 'level',
 });
 
+coins.get('p1');           // 40
+coins.sum(['p1', 'p3']);   // 60
 coins.top(2);              // ['p2', 'p1']
 coins.countAtLeast(30);    // 2
 coins.countAtLeast(30, 8); // 1 player at level 8
