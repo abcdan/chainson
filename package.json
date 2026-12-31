@@ -1,6 +1,6 @@
 {
   "name": "chainson",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "A zero-dependency JSON Lines database for Node.js and Bun. Save local settings, game progress and script state with a Map-style API.",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",

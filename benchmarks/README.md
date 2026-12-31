@@ -12,7 +12,7 @@ warmup batches. Lower is faster. The JSON includes every timed batch.
 - Flat and nested reads cycle through precomputed keys in memory, 100,000 per batch.
 - Opening reads, parses and validates an existing file five times per batch.
 - Each of eight sequential updates awaits the write including locking, revision
-  checks and atomic replacement. History and undo are off. A reopen verifies
+  checks, appending and any compaction. History and undo are off. A reopen verifies
   the final value. This does not measure power-loss durability.
 
 The suite checks results and removes its fixtures even on failure. CI runs
@@ -61,7 +61,7 @@ npm ci --prefix benchmarks/storage
 node benchmarks/storage/run.js > /tmp/chainson-results.json
 ```
 
-lowdb and Chainson 1.2.0 are installed only in the benchmark subdirectory. The main build runs the JSONL writer. The 1.2 JSON row measures the old default. Thirty timed rounds
+The benchmark dependencies are installed only in the benchmark subdirectory. The comparison uses the local Chainson build, lowdb, SQLite and plain JSON. Thirty timed rounds
 follow three warmups. Each round measures 20,000 synchronous reads, 16 single saves
 and four groups of 16 keys saved together. A separate promise run awaits each
 save. Adapter order rotates. The script checks read totals and verifies all final

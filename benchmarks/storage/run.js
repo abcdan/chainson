@@ -6,7 +6,6 @@ import { DatabaseSync } from 'node:sqlite';
 import { LowSync, Low } from 'lowdb';
 import { JSONFileSync, JSONFile } from 'lowdb/node';
 import Chainson from '../../lib/index.js';
-import Previous from 'chainson';
 
 const dir = mkdtempSync(join(tmpdir(), 'chainson-bench-'));
 const settings = { warmups: 3, batches: 30, reads: 20000, writes: 16, groups: 4, groupSize: 16 };
@@ -16,7 +15,6 @@ const report = {
   cpu: cpus()[0].model,
   platform: process.platform + ' ' + process.arch,
   chainson: JSON.parse(readFileSync('package.json')).version,
-  previous: JSON.parse(readFileSync('benchmarks/storage/node_modules/chainson/package.json')).version,
   lowdb: JSON.parse(readFileSync('benchmarks/storage/node_modules/lowdb/package.json')).version,
   sqlite: process.versions.sqlite,
   settings,
@@ -27,20 +25,20 @@ const report = {
 
 function stores(size, seed) {
   const base = join(dir, String(size));
-  function chain(Engine, name) {
-    const location = base + (Engine === Previous ? '-previous' : '-current');
+  function chain() {
+    const location = base + '-chainson';
     const options = { includeSuccess: false };
-    const db = Engine.openSync(location, options);
+    const db = Chainson.openSync(location, options);
     for (const [k, v] of Object.entries(seed)) db.fullSync().set(k, v);
     db.forceStoreSync();
     return {
-      name,
+      name: 'Chainson',
       read: (k) => db.getSync(k),
       write: (k, v) => db.updateSync(k, v),
       group: (entries) => db.setManySync(entries),
       reopen: () => {
         db.closeSync();
-        const reopened = Engine.openSync(location, options);
+        const reopened = Chainson.openSync(location, options);
         try {
           return Object.fromEntries(reopened.fullSync());
         } finally {
@@ -64,8 +62,7 @@ function stores(size, seed) {
   const get = sql.prepare('SELECT v FROM kv WHERE k=?');
   const update = sql.prepare('UPDATE kv SET v=? WHERE k=?');
   return [
-    chain(Chainson, '2.0 JSONL'),
-    chain(Previous, '1.2 JSON'),
+    chain(),
     {
       name: 'lowdb',
       read: (k) => low.data[k],
@@ -124,20 +121,20 @@ function stores(size, seed) {
 
 async function asyncStores(size, seed) {
   const base = join(dir, 'async-' + size);
-  async function chain(Engine, name) {
-    const location = base + (Engine === Previous ? '-previous' : '-current');
+  async function chain() {
+    const location = base + '-chainson';
     const options = { includeSuccess: false };
-    const db = await Engine.open(location, options);
+    const db = await Chainson.open(location, options);
     const map = await db.full();
     for (const [k, v] of Object.entries(seed)) map.set(k, v);
     await db.forceStore();
     return {
-      name,
+      name: 'Chainson',
       write: (k, v) => db.update(k, v),
       group: (entries) => db.setMany(entries),
       reopen: async () => {
         await db.close();
-        const reopened = await Engine.open(location, options);
+        const reopened = await Chainson.open(location, options);
         try {
           return Object.fromEntries(await reopened.full());
         } finally {
@@ -149,8 +146,7 @@ async function asyncStores(size, seed) {
   const low = new Low(new JSONFile(base + '.low.json'), { ...seed });
   await low.write();
   return [
-    await chain(Chainson, '2.0 JSONL'),
-    await chain(Previous, '1.2 JSON'),
+    await chain(),
     {
       name: 'lowdb',
       write: (k, v) => {

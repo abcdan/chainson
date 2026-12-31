@@ -27,6 +27,8 @@ This opens `save.jsonl`. Only one instance can open a log at a time, including r
 
 **What a save does.** Chainson checks the lock and compares the entire file with its last revision. It replaces the final marker with a record of changed top-level keys and a new marker. A change to `player.coins` records the whole `player` object. Direct edits through `full()` require `forceStore()`.
 
+**Queued writes.** Up to 32 changes waiting together can share one file check and append. Each keeps its own checksum link and undo step. Each promise waits for the shared write. If it fails, all changes in that group fail together. Await individual saves for separate completion boundaries. An explicit `flush()`, a snapshot or a file history policy keeps writes separate. For a single undo step across related keys, call [setMany](/api/#setmany).
+
 **Compaction.** On the 128th change, or sooner if the log grows quickly, Chainson replaces the log with a new snapshot. Undo and `forceStore()` also write snapshots. Old values can remain until compaction. File history and undo can retain them longer and add work to saves.
 
 **Recovery.** A SHA-256 digest links each record to the previous one. On open, reload and verification, Chainson checks the snapshot, every link and the final marker. Don't reformat the file. A torn write or missing final record can make a log unreadable. There is no power-loss guarantee. Keep backups. To restore the preceding verified snapshot automatically, enable [history and recovery](/docs/recovery/) before making changes. A restore can lose recent changes.

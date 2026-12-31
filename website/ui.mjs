@@ -44,7 +44,7 @@ const nav = (path) =>
   routes
     .map(([url, label]) => `<a href="${url}"${path.startsWith(url) ? ' aria-current="page"' : ''}>${label}</a>`)
     .join('');
-export function layout({ path, title, description, content, version }) {
+export function layout({ path, title, description, content }) {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)}</title><meta name="description" content="${escape(description)}">
@@ -60,7 +60,7 @@ export function layout({ path, title, description, content, version }) {
 <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="mobile">${icon('menu')}</button></div></div>
 <nav id="mobile" hidden>${nav(path)}</nav></header>
 <main id="main">${content}</main>
-<footer><div class="wrap">${brand}<span><a href="/changelog/">v${version}</a> · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="${repo}">GitHub ${icon('external')}</a></nav></div></footer>
+<footer><div class="wrap">${brand}<span><a href="/changelog/">Changelog</a> · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="${repo}">GitHub ${icon('external')}</a></nav></div></footer>
 <dialog aria-label="Search docs"><div class="query">${icon('search')}<input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search">${icon('close')}</button></div><div class="results"></div></dialog>
 <div id="status" role="status"></div>
 </body></html>`;
