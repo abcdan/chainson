@@ -18,27 +18,38 @@ const owns = (object: object, key: string) => Object.prototype.hasOwnProperty.ca
 
 /** Cache only path syntax, never a lookup result or a reference to user data. */
 export class Reader {
-  private readonly paths = new Map<string, string[]>();
+  private readonly paths = new Map<string, { root: string; parts: string[] }>();
+  private readonly suffixes = new Map<string, string[]>();
 
   lookup(links: Links, key: string, paths: boolean) {
     const direct = links.get(key);
     if (direct !== undefined || links.has(key)) return direct;
-    if (!paths || !key.includes('.')) return missing;
-    let parts = this.paths.get(key);
+    if (!paths) return missing;
+    const cached = this.paths.get(key);
+    if (cached) return walk(links.get(cached.root), cached.parts);
+    const dot = key.indexOf('.');
+    if (dot === -1) return missing;
+    if (dot === 0) throw new Error('Empty path segment');
+    // Keep hot paths. One-off keys beyond the cap can still share a parsed
+    // suffix (e.g. stats.level) without flushing the entire cache.
+    const root = key.slice(0, dot);
+    const path = key.slice(dot + 1);
+    let parts = this.suffixes.get(path);
     if (!parts) {
-      parts = segments(key);
-      if (key.length <= 256 && parts.length <= 16) {
-        if (this.paths.size >= 4096) this.paths.clear();
-        this.paths.set(key, parts);
-      }
+      parts = segments(path);
+      if (key.length <= 256 && parts.length <= 16 && this.suffixes.size < 1024) this.suffixes.set(path, parts);
     }
-    let value = links.get(parts[0]);
-    for (let i = 1; i < parts.length; i++) {
-      if (!isRecord(value) || !owns(value, parts[i])) return missing;
-      value = value[parts[i]];
-    }
-    return value;
+    if (key.length <= 256 && parts.length <= 16 && this.paths.size < 4096) this.paths.set(key, { root, parts });
+    return walk(links.get(root), parts);
   }
+}
+
+function walk(value: any, parts: string[]) {
+  for (let i = 0; i < parts.length; i++) {
+    if (!isRecord(value) || !owns(value, parts[i])) return missing;
+    value = value[parts[i]];
+  }
+  return value;
 }
 
 /** Stage just the changed roots. A later edit in a batch sees the earlier staged value. */

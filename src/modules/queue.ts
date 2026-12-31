@@ -1,6 +1,6 @@
 import { Journal } from './journal';
 import { delta, replay } from './records';
-import { read, stat, run, runSync } from './io';
+import { readBytes, stat, run, runSync } from './io';
 import { log } from './log';
 import { Options } from '../models/options';
 import { Chainfile } from '../models/chainfile';
@@ -10,6 +10,9 @@ import { serialize } from './storage';
 export class ChainQueue {
   private pending = Promise.resolve();
   private failure?: Error;
+  // Open and reload validate the entire log. The first verification of any
+  // new revision after a write must do so again, even if the bytes match.
+  private validated = true;
   private reloading = false;
   private closed = false;
   private closing?: Promise<void>;
@@ -46,9 +49,12 @@ export class ChainQueue {
   private *check() {
     this.ensureOpen();
     if (!(yield* stat(this.file)).isFile()) throw new Error('Expected a regular chainfile');
-    const text = yield* read(this.file);
-    replay(text);
-    return text === this.revision.toString() ? ('verified' as const) : ('stale' as const);
+    const bytes = yield* readBytes(this.file);
+    const matches = bytes.equals(this.revision);
+    if (!matches || !this.validated) replay(bytes.toString());
+    if (!matches) return 'stale' as const;
+    this.validated = true;
+    return 'verified' as const;
   }
 
   public verifySync() {
@@ -69,6 +75,7 @@ export class ChainQueue {
     data.chain.forEach((value, key) => chain.set(key, value));
     this.live = { ...data, chain };
     this.revision = Buffer.from(text);
+    this.validated = true;
     this.failure = undefined;
     this.pending = Promise.resolve();
   }
@@ -108,6 +115,7 @@ export class ChainQueue {
       snapshot = patch ? delta(data, patch) : serialize(data);
       if (this.blocking) {
         this.revision = runSync(this.journal.save(this.revision, patch ? [snapshot] : snapshot));
+        this.validated = false;
         log(this.options, this.file, 'write');
         return;
       }
@@ -131,6 +139,7 @@ export class ChainQueue {
       if (this.group === group) this.group = undefined;
       try {
         this.revision = await run(this.journal.save(this.revision, work));
+        this.validated = false;
         if (this.options.logger) {
           const count = group?.changes.length ?? 1;
           for (let i = 0; i < count; i++) log(this.options, this.file, 'write');

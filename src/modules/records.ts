@@ -92,7 +92,10 @@ export function compact(text: string) {
 
 export function replay(text: string) {
   const log = readLog(text);
-  const chain = new Map(Object.entries(log.data.chain));
+  // Avoid allocating an intermediate pair for every key on open.
+  const source = log.data.chain;
+  const chain = new Map<string, unknown>();
+  for (const key of Object.keys(source)) chain.set(key, source[key]);
   applyChanges(log, chain);
   return { data: { ...log.data, chain }, verified: true, count: log.lines.length - 1 };
 }

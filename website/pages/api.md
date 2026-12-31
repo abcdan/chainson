@@ -125,6 +125,8 @@ Restore and persist the last undo snapshot. Return false when no snapshot is ava
 
 Read and validate the file without modifying it. The blocking equivalent is `db.verifySync()`. A matching file with a valid SHA-256 checksum returns `verified`. A different, valid revision returns `stale`. Editing whitespace in the log can invalidate its checksums. This compares the disk with the instance’s committed revision. Direct edits through `full()` are outside that comparison.
 
+Every verification reads the whole file. After a successful open, reload or verification, an exact byte match reuses that validation. New writes and different bytes require full replay on the next check.
+
 A checksum mismatch throws with code `CHAINSON_INTEGRITY`. Other failures, such as malformed JSON, missing files and queued write errors, also throw. See [integrity and recovery](/docs/recovery/#check-file-integrity).
 
 ## reload
