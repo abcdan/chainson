@@ -74,3 +74,22 @@ export function benchmarkPage(text) {
   const environment = `Chainson ${report.chainson}, lowdb ${report.lowdb} and SQLite ${report.sqlite} on Node.js ${report.node}, ${report.platform}, ${report.cpu}. Recorded ${report.date.slice(0, 10)}.`;
   return text.replace('{{results}}', tables).replace('{{environment}}', environment);
 }
+
+export function comparisonTable() {
+  const values = (data, size, name) => {
+    const row = data.find((sample) => sample.size === size && sample.name === name);
+    return (median(row.writes) / 1000).toFixed(3);
+  };
+  return [
+    '| Storage | Keys | Blocking | Awaited |',
+    '| --- | ---: | ---: | ---: |',
+    ...sizes.flatMap((size) =>
+      names
+        .slice(0, 3)
+        .map(
+          (name) =>
+            `| ${name} | ${size.toLocaleString('en-US')} | ${values(report.results, size, name)} | ${values(report.asyncResults, size, name)} |`,
+        ),
+    ),
+  ].join('\n');
+}

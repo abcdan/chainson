@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import ts from 'typescript';
 import MarkdownIt from 'markdown-it';
 import { layout, icon, copy, escape, highlight, origin, repo } from './ui.mjs';
-import { benchmarkPage } from './benchmarks.mjs';
+import { benchmarkPage, comparisonTable } from './benchmarks.mjs';
 import { home, examples } from './home.mjs';
 
 const { version } = JSON.parse(fs.readFileSync('package.json'));
@@ -23,6 +23,7 @@ const pages = [
   ['Reference', 'Options', '/api/options/', 'options'],
   ['Resources', 'Examples', '/examples/', 'examples'],
   ['Resources', 'Benchmarks', '/benchmarks/', 'benchmarks'],
+  ['Resources', 'Chainson vs lowdb', '/compare/lowdb/', 'lowdb'],
   ['Resources', 'Changelog', '/changelog/', 'changelog'],
 ].map(([group, title, path, file]) => ({ group, title, path, file }));
 const search = [];
@@ -32,9 +33,10 @@ function write(file, contents) {
   fs.mkdirSync(dirname(name), { recursive: true });
   fs.writeFileSync(name, contents);
 }
-function runExample(code, mode = 'module', filename = 'settings.json') {
+function runExample(code, mode = 'module', filename = 'settings.json', fixture) {
   const dir = fs.mkdtempSync(join(os.tmpdir(), 'chainson-guide-'));
   try {
+    if (fixture) fs.writeFileSync(join(dir, 'db.json'), fixture);
     const entry = resolve('lib/index.js');
     const source = code.replace("'chainson'", JSON.stringify(mode === 'commonjs' ? entry : pathToFileURL(entry).href));
     const output = execFileSync(process.execPath, ['--input-type=' + mode, '-e', source], {
@@ -71,7 +73,16 @@ const slug = (s) =>
 function build(page, index) {
   const { path, title, file, group } = page;
   const source = fs.readFileSync('website/pages/' + file + '.md', 'utf8').trim();
-  const text = file === 'benchmarks' ? benchmarkPage(source) : source;
+  let text = source;
+  if (file === 'benchmarks') text = benchmarkPage(source);
+  if (file === 'lowdb') {
+    const script = fs.readFileSync('examples/copy-lowdb.mjs', 'utf8');
+    const fixture = '{"task.name":"demo","posts":[{"id":1}],"__proto__":false}';
+    const { output } = runExample(script, 'module', 'settings.json', fixture);
+    assert.match(output, /^Verified copy in chainson-copy-/);
+    write(path + 'copy-lowdb.mjs', script);
+    text = source.replace('{{comparison}}', comparisonTable()).replace('{{copy}}', '```js\n' + script + '```');
+  }
   const description = text
     .split('\n')[0]
     .replaceAll(String.fromCharCode(96), '')

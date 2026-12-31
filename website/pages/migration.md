@@ -1,5 +1,7 @@
 Chainson 1.2 reads 1.1, 1.0 and supported alpha files and preserves their version. Existing keys stay in place.
 
+Moving from another library? See [how to copy a lowdb file](/compare/lowdb/#try-a-copy).
+
 ## Before upgrading
 
 Stop writers and back up your JSON file and history directory. Install `chainson@1.0.0` to reproduce the first stable release. Use the default `chainson` package for the latest stable version. The `next` tag targets prereleases and can point to an older version.
