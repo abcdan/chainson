@@ -1,5 +1,9 @@
 Release highlights and migration notes. Install the stable version with npm install chainson.
 
+## 1.1.0
+
+Check saved data with SHA-256, detect stale instances with [verify](/api/#verify) and refresh them with [reload](/api/#reload). Configure [automatic recovery](/docs/recovery/) to restore a verified backup after checksum failure. Upgrade all writers before saving older files.
+
 ## 1.0.0
 
 The first stable release. New files store version 1.0.0 and use nested paths. Original alpha files retain literal keys. Choose `paths: false` for a new file that uses dots in names.

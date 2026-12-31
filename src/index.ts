@@ -21,10 +21,9 @@ function* initialize(location: string, options: Options, blocking = false) {
       throw new RangeError('Invalid undo limit');
     if (options.paths !== undefined && typeof options.paths !== 'boolean') throw new TypeError('Invalid paths option');
     const { data, text } = yield* openFile(file, options);
-    const paths = options.paths ?? data.paths ?? true;
-    if (options.paths !== undefined) data.paths = paths;
+    if (options.paths !== undefined) data.paths = options.paths;
     log(options, file, 'open');
-    return [data, new ChainQueue(file, text, options, data, blocking), options.undoLimit, paths] as const;
+    return [new ChainQueue(file, text, options, data, blocking), options.undoLimit] as const;
   } catch (error) {
     log(options, file, 'open', error);
     throw error;
@@ -42,7 +41,8 @@ class Chainson extends Operations {
   }
 
   public static openSync(location = 'chainfile', options: Options = {}) {
-    return new SyncDatabase(new Operations(...runSync(initialize(location, { ...options }, true))));
+    const args = runSync(initialize(location, { ...options }, true));
+    return new SyncDatabase(new Operations(...args), args[0]);
   }
 }
 

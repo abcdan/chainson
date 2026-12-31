@@ -1,6 +1,6 @@
 {
   "name": "chainson",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "\ud83e\ude90 chainson is JSON file database with zero dependencies.",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",

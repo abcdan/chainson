@@ -92,3 +92,19 @@ Wait for writes queued up to the call. A failed queue rejects. Reopen the file a
 `await db.undo() → boolean`
 
 Restore and persist the last undo snapshot. Return false when no snapshot is available. Set [undoLimit](/api/options/#undolimit) to record changes.
+
+## verify
+
+`await db.verify() → 'verified' | 'legacy' | 'stale'`
+
+Read and validate the file without modifying it. The blocking equivalent is `db.verifySync()`. A matching file with a valid SHA-256 checksum returns `verified`. An unchanged older file without a checksum returns `legacy`. A different, readable revision returns `stale`, even if only whitespace changed. This compares the disk with the instance’s committed revision. Direct edits through `full()` are outside that comparison.
+
+A checksum mismatch throws with code `CHAINSON_INTEGRITY`. Other failures, such as malformed JSON, missing files and queued write errors, also throw. See [integrity and recovery](/docs/recovery/#check-file-integrity).
+
+## reload
+
+`await db.reload() → void`
+
+Wait for queued writes, reopen the file with the instance’s original recovery options and refresh the live Map. Use `db.reloadSync()` for the blocking API. Unsaved edits through `full()` are discarded. Previously returned nested objects may be stale. Writes and overlapping reloads are refused during the refresh.
+
+A pending write that fails during reload rejects the call. After handling a failed write, a successful reload clears the queue error. Chainson never replays failed operations. A missing or empty file requires a usable backup and enabled restoration to reload.

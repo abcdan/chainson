@@ -59,6 +59,17 @@ Each instance keeps its data in memory and rewrites the file on each save. Chain
 - [Backups and recovery](https://chainson.js.org/docs/recovery/) explains how to restore a snapshot. History and undo can retain deleted data. Keep independent backups.
 - [Options](https://chainson.js.org/api/options/) lists the defaults for repairs, logging, history and undo.
 
+## Integrity and recovery in 1.1
+
+Chainson writes a SHA-256 checksum on every save. Existing files without a checksum stay readable. Upgrade all writers together. Older releases cannot open new 1.1 files and can leave stale checksums on older files.
+
+```js
+const db = await Chainson.open('settings', { history: 'change', autoRestore: true });
+if ((await db.verify()) === 'stale') await db.reload();
+```
+
+Verification is read-only and throws on corruption. On open or reload, automatic recovery can restore a verified snapshot after a checksum failure. This can lose recent changes. Keep separate backups. Read the [recovery guide](https://chainson.js.org/docs/recovery/) before enabling it.
+
 ## Upgrading from an alpha
 
 Keep a backup before upgrading. The top-level `version` in the JSON file
@@ -68,7 +79,7 @@ Saving keeps the original version and existing keys.
 | File | Result of setting `user.name` to `Ada` |
 | --- | --- |
 | Original files through `0.0.13-a` | `{"user.name":"Ada"}` |
-| `0.0.14-a` through `0.0.18-a` and new `1.0.0` files | `{"user":{"name":"Ada"}}` |
+| `0.0.14-a` through `0.0.18-a` and new 1.x files | `{"user":{"name":"Ada"}}` |
 
 Files upgraded by the path-aware alphas can still carry an earlier version.
 Chainson recognizes their `maps-v1` encoding and retains nested behavior.
@@ -82,7 +93,7 @@ All three APIs accept this option. An explicit choice persists on the next write
 Older clients cannot read every new feature. Avoid mixing versions when using
 Map values or undo history.
 
-Read the [1.0 upgrade guide](https://chainson.js.org/docs/migration/) before migrating existing files.
+Read the [upgrade guide](https://chainson.js.org/docs/migration/) before migrating existing files.
 
 ## Benchmarks
 

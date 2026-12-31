@@ -5,6 +5,12 @@ export class AsyncDatabase {
   /** @hidden */
   constructor(private readonly db: Operations) {}
 
+  public verify() {
+    return this.db.verify();
+  }
+  public reload() {
+    return this.db.reload();
+  }
   public async get(key: string) {
     return this.db.get(key);
   }

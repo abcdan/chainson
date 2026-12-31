@@ -1,8 +1,18 @@
+import { ChainQueue } from './queue';
 import { Operations } from './operations';
 /** Blocking API for scripts that need all disk operations completed before returning. */
 export class SyncDatabase {
   /** @hidden */
-  constructor(private readonly db: Operations) {}
+  constructor(
+    private readonly db: Operations,
+    private readonly queue: ChainQueue,
+  ) {}
+  public verifySync() {
+    return this.queue.verifySync();
+  }
+  public reloadSync() {
+    this.queue.reloadSync();
+  }
 
   public getSync(key: string) {
     return this.db.get(key);
