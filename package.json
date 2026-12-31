@@ -1,15 +1,15 @@
 {
   "name": "chainson",
   "version": "1.0.0",
-  "description": "🪐 chainson is JSON file database with zero dependencies.",
+  "description": "\ud83e\ude90 chainson is JSON file database with zero dependencies.",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
   "scripts": {
     "test": "node --test tests/*.test.js",
     "build": "tsc",
-    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.js\" \"examples/**/*.js\" \"benchmarks/**/*.js\"",
-    "lint": "prettier --check \"src/**/*.ts\" \"tests/**/*.js\" \"examples/**/*.js\" \"benchmarks/**/*.js\" && tsc --noEmit --noUnusedLocals --noUnusedParameters",
-    "docs": "typedoc --excludePrivate --excludeProtected src/index.ts src/modules/api.ts src/modules/sync-api.ts src/models/options.ts",
+    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.js\" \"examples/**/*.js\" \"benchmarks/**/*.js\" \"website/**/*.{mjs,js,css}\"",
+    "lint": "prettier --check \"src/**/*.ts\" \"tests/**/*.js\" \"examples/**/*.js\" \"benchmarks/**/*.js\" \"website/**/*.{mjs,js,css}\" && tsc --noEmit --noUnusedLocals --noUnusedParameters",
+    "docs": "npm run build && node website/build.mjs",
     "fix": "npm run format && npm run lint && npm run build && npm run test",
     "prepare-for-release": "npm run fix",
     "bench": "node benchmarks/run.js"
@@ -34,8 +34,8 @@
   "homepage": "https://chainson.js.org",
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "markdown-it": "^14.5.0",
     "prettier": "^3.5.0",
-    "typedoc": "^0.28.0",
     "typescript": "~5.9.3"
   }
 }
