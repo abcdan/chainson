@@ -12,7 +12,8 @@
     "docs": "npm run build && node website/build.mjs",
     "fix": "npm run format && npm run lint && npm run build && npm run test",
     "prepare-for-release": "npm run fix",
-    "bench": "node benchmarks/run.js"
+    "bench": "node benchmarks/run.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"lib/**/*.js\" --test-coverage-lines=99 --test-coverage-branches=95 --test-coverage-functions=99 tests/*.test.js"
   },
   "repository": {
     "type": "git",
