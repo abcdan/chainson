@@ -1,5 +1,7 @@
 Small, complete programs for common storage tasks. Run each ES module in its own writable project directory.
 
+[Download a complete showcase](/showcases/) to try game saves, CLI configuration or a resumable import across multiple runs.
+
 ## Remember a preference
 
 Use `has` for an optional value and `set` for a preference that can change. Run the program twice to see the saved setting.

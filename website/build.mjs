@@ -1,3 +1,4 @@
+import { buildShowcases } from './showcases.mjs';
 import fs from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -71,7 +72,10 @@ function build(page, index) {
   const { path, title, file, group } = page;
   const source = fs.readFileSync('website/pages/' + file + '.md', 'utf8').trim();
   const text = file === 'benchmarks' ? benchmarkPage(source) : source;
-  const description = text.split('\n')[0].replaceAll(String.fromCharCode(96), '');
+  const description = text
+    .split('\n')[0]
+    .replaceAll(String.fromCharCode(96), '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
   const outline = [];
   const tokens = md.parse(text, {});
   let section = { title, url: path, group, body: '' };
@@ -120,6 +124,7 @@ write(
   }),
 );
 pages.forEach(build);
+const showcasePaths = buildShowcases(write, search, version);
 
 // Keep the hand-written reference in sync with the public declarations.
 for (const name of ['index', 'modules/api', 'modules/sync-api', 'modules/operations', 'models/options']) {
@@ -154,7 +159,7 @@ write(
     content: `<section class="intro wrap"><div><div class="label">404</div><h1>Page not found</h1><a class="primary" href="/docs/">Back to docs ${icon('arrow')}</a></div></section>`,
   }),
 );
-const paths = ['/', ...pages.map((page) => page.path)];
+const paths = ['/', ...pages.map((page) => page.path), ...showcasePaths];
 write(
   'sitemap.xml',
   `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((path) => `<url><loc>${origin}${path}</loc></url>`).join('')}</urlset>`,

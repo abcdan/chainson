@@ -7,8 +7,8 @@
   "scripts": {
     "test": "node --test tests/*.test.js",
     "build": "tsc",
-    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.js\" \"examples/**/*.js\" \"benchmarks/**/*.js\" \"website/**/*.{mjs,js,css}\"",
-    "lint": "prettier --check \"src/**/*.ts\" \"tests/**/*.js\" \"examples/**/*.js\" \"benchmarks/**/*.js\" \"website/**/*.{mjs,js,css}\" && tsc --noEmit --noUnusedLocals --noUnusedParameters",
+    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.js\" \"examples/**/*.{js,mjs}\" \"benchmarks/**/*.js\" \"website/**/*.{mjs,js,css}\"",
+    "lint": "prettier --check \"src/**/*.ts\" \"tests/**/*.js\" \"examples/**/*.{js,mjs}\" \"benchmarks/**/*.js\" \"website/**/*.{mjs,js,css}\" && tsc --noEmit --noUnusedLocals --noUnusedParameters",
     "docs": "npm run build && node website/build.mjs",
     "fix": "npm run format && npm run lint && npm run build && npm run test",
     "prepare-for-release": "npm run fix",
