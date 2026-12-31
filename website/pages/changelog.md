@@ -1,5 +1,11 @@
 Release highlights and migration notes. Install the stable version with npm install chainson.
 
+## 1.2.0
+
+Save related changes together with [setMany](/api/#setmany). For small, frequent updates from one process, try [JSON Lines](/docs/storage/#json-lines) and close the database after use. JSON remains the default. Dotted lookups now reuse parsed keys, and small records use Node’s one-shot SHA-256 where available.
+
+[Benchmarks](/benchmarks/) · [Upgrade guide](/docs/migration/) · [GitHub release](https://github.com/abcdan/chainson/releases/tag/v1.2.0)
+
 ## 1.1.0
 
 Check saved data with SHA-256, detect stale instances with [verify](/api/#verify) and refresh them with [reload](/api/#reload). Configure [automatic recovery](/docs/recovery/) to restore a verified backup after checksum failure. Upgrade all writers before saving older files.

@@ -1,7 +1,7 @@
 {
   "name": "chainson",
-  "version": "1.1.0",
-  "description": "\ud83e\ude90 chainson is JSON file database with zero dependencies.",
+  "version": "1.2.0",
+  "description": "A zero-dependency JSON and JSON Lines database for Node.js and Bun. Save local settings, game progress and script state with a Map-style API.",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
   "scripts": {
@@ -19,9 +19,17 @@
     "url": "git+https://github.com/abcdan/chainson.git"
   },
   "keywords": [
-    "database",
     "json",
-    "easy"
+    "jsonl",
+    "database",
+    "key-value",
+    "file-storage",
+    "nodejs",
+    "bun",
+    "typescript",
+    "config",
+    "game-saves",
+    "zero-dependencies"
   ],
   "files": [
     "lib/**/*"
