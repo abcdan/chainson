@@ -39,13 +39,13 @@ function runExample(code, mode = 'module') {
       encoding: 'utf8',
       timeout: 15000,
     }).trim();
-    const file = join(dir, 'cabin.json');
+    const file = join(dir, 'settings.json');
     return { output, json: fs.existsSync(file) ? JSON.stringify(JSON.parse(fs.readFileSync(file)), null, 2) : '' };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 }
-const outputs = examples.map(([, name, code, expected]) => {
+const outputs = examples.map(([name, code, expected]) => {
   const { output, json } = runExample(code);
   assert.equal(output, expected, name);
   assert.ok(json);
@@ -94,7 +94,7 @@ function build(page, index) {
   const next = pages[index + 1] || pages[0];
   const content = `<div class="wrap guide"><aside class="sidebar">${sidebar}</aside>
  <article><details class="contents"><summary>${icon('book')} Browse documentation</summary>${sidebar}</details>
- <div class="label">${icon('star')} ${group}</div><h1>${title}</h1>
+ <h1>${title}</h1>
  ${article}
  <a class="next" href="${next.path}">${next.title} ${icon('arrow')}</a></article>
  <aside class="outline"><strong>On this page</strong>${outline.map(({ label, id }) => `<a href="#${id}">${escape(label)}</a>`).join('')}
@@ -147,7 +147,7 @@ write(
     title: 'Page not found · Chainson',
     description: 'Find your way back to Chainson.',
     version,
-    content: `<section class="hero"><div class="wrap"><div class="label">404</div><h1>Off the trail.</h1><a class="primary" href="/docs/">Back to docs ${icon('arrow')}</a></div></section>`,
+    content: `<section class="intro wrap"><div><div class="label">404</div><h1>Page not found</h1><a class="primary" href="/docs/">Back to docs ${icon('arrow')}</a></div></section>`,
   }),
 );
 const paths = ['/', ...pages.map((page) => page.path)];
