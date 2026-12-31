@@ -6,6 +6,12 @@ A local database in one JSON file for Node.js and Bun. Store values through a Ma
 
 [Getting started](https://chainson.js.org/docs/) · [API reference](https://chainson.js.org/api/) · [Examples](https://chainson.js.org/examples/) · [Changelog](https://chainson.js.org/changelog/)
 
+## Runnable showcases
+
+- [Save a game checkpoint and undo it](https://chainson.js.org/showcases/game-saves/)
+- [Remember a CLI preference between runs](https://chainson.js.org/showcases/cli-config/)
+- [Resume an import with JSON Lines](https://chainson.js.org/showcases/resumable-scripts/)
+
 ## Installing
 
 Use Node.js 22 or 24, or Bun 1.5. The default npm tag installs the stable

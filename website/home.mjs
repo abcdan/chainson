@@ -1,3 +1,4 @@
+import { showcaseLinks } from './showcases.mjs';
 import { chart } from './benchmarks.mjs';
 import { copy, icon, highlight } from './ui.mjs';
 
@@ -73,8 +74,9 @@ export function home(version, outputs, disks) {
  )}${pane('settings.json', outputs)}</div>
  <p class="note">Each example starts with an empty directory. Chainson adds <a href="/api/options/#includesuccess"><code>chainsuccess</code></a> to new files by default.</p>
  </section>
+ <section class="home-show"><div class="show-end"><h2>Run a complete example</h2><a href="/showcases/">All showcases ${icon('arrow')}</a></div>${showcaseLinks()}</section>
  <section class="fit"><div><h2>When to use Chainson</h2>
- <p>Save a <a href="/examples/#save-a-game-checkpoint">game checkpoint</a>, remember a CLI preference or keep track of the last file your script processed. You get a Map-style API, one local JSON file and zero runtime dependencies.</p>
+ <p>Save a <a href="/showcases/game-saves/">game checkpoint</a>, remember a CLI preference or keep track of the last file your script processed. You get a Map-style API, one local JSON file and zero runtime dependencies.</p>
  <p>Chainson prioritizes ease of use over high performance. Keep frame-by-frame updates in memory. Save checkpoints in plain JSON, or try <a href="/docs/storage/#json-lines">JSON Lines</a> for frequent small edits from one process. For concurrent writers, consider SQLite.</p>
  <p>Using an alpha version? Check how <a href="/docs/migration/">v${version} handles dotted keys</a> before upgrading.</p></div>${chart()}</section>
  </div>`;

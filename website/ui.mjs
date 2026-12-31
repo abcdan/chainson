@@ -36,9 +36,9 @@ export const brand = `<a class="brand" href="/"><img src="/static/mark.svg" alt=
 const routes = [
   ['/docs/', 'Docs'],
   ['/api/', 'API reference'],
+  ['/showcases/', 'Showcases'],
   ['/examples/', 'Examples'],
   ['/benchmarks/', 'Benchmarks'],
-  ['/changelog/', 'Changelog'],
 ];
 const nav = (path) =>
   routes
@@ -49,7 +49,7 @@ export function layout({ path, title, description, content, version }) {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)}</title><meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${origin}${path}"><link rel="icon" href="/static/mark.svg">
-<meta property="og:image" content="${origin}/static/social.png"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}">
+<meta property="og:url" content="${origin}${path}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="${origin}/static/social.png"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}">
 <meta name="theme-color" content="#faf9f4">
 <link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/site.css"><script defer src="/static/site.js"></script></head>
@@ -60,7 +60,7 @@ export function layout({ path, title, description, content, version }) {
 <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="mobile">${icon('menu')}</button></div></div>
 <nav id="mobile" hidden>${nav(path)}</nav></header>
 <main id="main">${content}</main>
-<footer><div class="wrap">${brand}<span>v${version} · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="${repo}">GitHub ${icon('external')}</a></nav></div></footer>
+<footer><div class="wrap">${brand}<span><a href="/changelog/">v${version}</a> · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="${repo}">GitHub ${icon('external')}</a></nav></div></footer>
 <dialog aria-label="Search docs"><div class="query">${icon('search')}<input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search">${icon('close')}</button></div><div class="results"></div></dialog>
 <div id="status" role="status"></div>
 </body></html>`;

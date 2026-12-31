@@ -9,7 +9,7 @@ function toggleMenu(show) {
 menu.onclick = () => toggleMenu(mobile.hidden);
 
 let notice;
-for (const button of all('.copy, .install')) {
+for (const button of all('.copy, button.install')) {
   button.onclick = async () => {
     const text = button.dataset.command ?? $('pre:not([hidden]) code', button.closest('.editor,.snippet')).textContent;
     const status = $('#status');
@@ -177,4 +177,15 @@ if (outline.length) {
   }
   addEventListener('scroll', mark, { passive: true });
   mark();
+}
+
+for (const demo of all('.experiment')) {
+  for (const button of all('[data-run]', demo)) {
+    button.onclick = () => {
+      const current = button.dataset.run;
+      demo.dataset.step = current;
+      for (const option of all('[data-run]', demo)) option.setAttribute('aria-pressed', String(option === button));
+      for (const frame of all('[data-trace]', demo)) frame.hidden = frame.dataset.trace !== current;
+    };
+  }
 }
