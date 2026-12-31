@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage and locking · Chainson</title><meta name="description" content="Chainson loads a file into memory when you open it. Reads use that snapshot, and writes replace the whole file.">
+<link rel="canonical" href="https://chainson.js.org/docs/storage/"><link rel="icon" href="/static/mark.svg">
+<meta property="og:image" content="https://chainson.js.org/static/alpine.webp"><meta property="og:title" content="Storage and locking · Chainson"><meta property="og:description" content="Chainson loads a file into memory when you open it. Reads use that snapshot, and writes replace the whole file.">
+<meta name="theme-color" content="#070e20">
+<link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/site.css"><script defer src="/static/site.js"></script></head>
+<body class="reader"><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><nav aria-label="Main"><a href="/docs/" aria-current="page">Docs</a><a href="/api/">API reference</a><a href="/examples/">Examples</a><a href="/changelog/">Changelog</a></nav>
+<div class="tools"><button class="search" aria-label="Search documentation"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><span>Search docs</span><kbd>⌘ K</kbd></button>
+<a class="github" href="https://github.com/abcdan/chainson" aria-label="GitHub repository"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7A11.55 11.55 0 0 0 8.35 23.2c.58.1.79-.25.79-.56v-2.15c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.26.45-2.3 1.19-3.11-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.79.12 3.08.74.81 1.18 1.85 1.18 3.11 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.15v3.19c0 .31.21.67.8.56A11.55 11.55 0 0 0 12 .7Z"/></svg></a>
+<button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="mobile"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 17h18"/></svg></button></div></div>
+<nav id="mobile" hidden><a href="/docs/" aria-current="page">Docs</a><a href="/api/">API reference</a><a href="/examples/">Examples</a><a href="/changelog/">Changelog</a></nav></header>
+<main id="main"><div class="wrap guide"><aside class="sidebar"><strong>Start here</strong><a href="/docs/">Getting started</a><a href="/docs/keys/">Keys and values</a><a href="/docs/modes/">Choosing an API</a><strong>Guides</strong><a href="/docs/storage/" aria-current="page">Storage and locking</a><a href="/docs/recovery/">Backups and recovery</a><a href="/docs/migration/">Upgrading to 1.0</a><strong>Reference</strong><a href="/api/">API reference</a><a href="/api/options/">Options</a><strong>Resources</strong><a href="/examples/">Examples</a><a href="/changelog/">Changelog</a></aside>
+ <article><details class="contents"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg> Browse documentation</summary><strong>Start here</strong><a href="/docs/">Getting started</a><a href="/docs/keys/">Keys and values</a><a href="/docs/modes/">Choosing an API</a><strong>Guides</strong><a href="/docs/storage/" aria-current="page">Storage and locking</a><a href="/docs/recovery/">Backups and recovery</a><a href="/docs/migration/">Upgrading to 1.0</a><strong>Reference</strong><a href="/api/">API reference</a><a href="/api/options/">Options</a><strong>Resources</strong><a href="/examples/">Examples</a><a href="/changelog/">Changelog</a></details>
+ <div class="label"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1C13.5 9 15 10.5 23 12 15 13.5 13.5 15 12 23 10.5 15 9 13.5 1 12 9 10.5 10.5 9 12 1Z"/></svg> Guides</div><h1>Storage and locking</h1>
+ <p>Chainson loads a file into memory when you open it. Reads use that snapshot, and writes replace the whole file.</p>
+<h2 id="file-location">File location</h2>
+<p>Pass a base path without <code>.json</code>. The default is <code>chainfile</code>. Create the parent directory first and grant the application permission to read and write the file and create sibling files. The primary file must be a regular file.</p>
+<p>Keep the directory private to the application account. Use separate directories for different tenants. Other users must not be able to replace entries during file operations. History storage rejects symlinked directories and skips non-regular recovery candidates.</p>
+<h2 id="write-sequence">Write sequence</h2>
+<ol>
+<li>Chainson serializes the change before queuing it.</li>
+<li>The writer creates a sibling <code>.json.lock</code> file with an owner ID.</li>
+<li>It compares the current file with the snapshot it opened. If configured, it archives the previous revision.</li>
+<li>It writes a temporary file alongside the database, then renames it over the original.</li>
+<li>The writer checks the owner ID before removing the lock.</li>
+</ol>
+<p>Atomic replacement protects against partially written JSON during ordinary writes. It does not guarantee persistence through a power failure.</p>
+<h2 id="concurrent-writers">Concurrent writers</h2>
+<p>Prefer one writer per file. A lock conflict can produce <code>EEXIST</code>. If another instance committed a change after you opened the database, a stale write fails with <code>Chainfile changed on disk</code>. Instances do not automatically refresh each other.</p>
+<p>On a queued failure the in-memory Map rolls back to the last committed revision. Reopen, inspect the current values and decide whether the operation still applies before retrying. Do not retry increments blindly.</p>
+<blockquote>
+<p>A crash can leave a lock behind. Verify the owner is gone and stop other writers before manually removing a stale lock.</p>
+</blockquote>
+<h2 id="logging">Logging</h2>
+<p>Pass a logger to observe opens, repairs, restores and writes. Entries include the timestamp, file path, event, level and an optional error code. Values are omitted. Treat file paths as potentially sensitive.</p>
+<div class="snippet"><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button><pre><code><span class="kw">import</span> <span class="type">Chainson</span> <span class="kw">from</span> <span class="str">'chainson'</span>;
+
+<span class="kw">const</span> db = <span class="kw">await</span> <span class="type">Chainson</span>.<span class="fn">open</span>(<span class="str">'cabin'</span>, {
+  <span class="fn">logger</span>(entry) {
+    <span class="kw">if</span> (entry.level === <span class="str">'error'</span>) {
+      console.<span class="fn">error</span>(entry.event, entry.code);
+    }
+  }
+});
+<span class="kw">await</span> db.<span class="fn">set</span>(<span class="str">'heating'</span>, <span class="num">true</span>);</code></pre></div><h2 id="performance">Performance</h2>
+<p>The cost of a write grows with the file size. Use the <a href="https://github.com/abcdan/chainson/tree/master/benchmarks">benchmark protocol and samples</a> to measure your own hardware. The comparison covers alpha releases 0.0.15-a and 0.0.16-a. Small-file write timings varied between runs.</p>
+
+ <a class="next" href="/docs/recovery/">Backups and recovery <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></article>
+ <aside class="outline"><strong>On this page</strong><a href="#file-location">File location</a><a href="#write-sequence">Write sequence</a><a href="#concurrent-writers">Concurrent writers</a><a href="#logging">Logging</a><a href="#performance">Performance</a>
+ <a class="edit" href="https://github.com/abcdan/chainson/edit/master/website/pages/storage.md">Edit on GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></aside></div></main>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span>v1.0.0 · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
+<dialog aria-label="Search docs"><div class="query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div class="results"></div></dialog>
+<div id="status" role="status"></div>
+</body></html>
