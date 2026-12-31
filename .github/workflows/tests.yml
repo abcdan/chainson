@@ -34,3 +34,5 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run test:coverage
+      - run: npm ci --prefix benchmarks/storage --ignore-scripts
+      - run: node benchmarks/storage/workloads.js --quick > /dev/null

@@ -1700,3 +1700,104 @@ td:first-child {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+.workloads {
+  margin: 30px 0 24px;
+  padding: 18px 0;
+  border-block: 1px solid var(--ink);
+  color: var(--ink);
+}
+.workload-task {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.workload-task label {
+  font-size: 14px;
+  color: var(--muted);
+}
+.workload-task select {
+  flex: 1;
+  background: var(--panel);
+  border: 1px solid var(--ink);
+  min-width: 0;
+  border-radius: 0;
+  font:
+    650 19px/1.35 DM,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  padding: 9px;
+  cursor: pointer;
+}
+.workloads .scale {
+  margin: 20px 0 14px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.workloads [data-sizes] > span {
+  margin-left: 8px;
+}
+.workloads .measurement {
+  grid-template-columns: 125px minmax(0, 1fr) 91px;
+}
+.timings .measurement:first-child i,
+.workloads.single i {
+  background: #ff5725;
+}
+.workloads figcaption {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 12px;
+  line-height: 1.55;
+}
+.workload-table {
+  border-bottom: 1px solid var(--line);
+  padding-block: 9px;
+}
+.workload-table summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 15px;
+}
+.workload-table summary:hover {
+  color: var(--accent);
+}
+.workload-table table {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.workload-table :is(th, td) {
+  min-width: 72px;
+  text-align: right;
+  padding: 8px 8px 8px 0;
+  vertical-align: middle;
+  overflow-wrap: normal;
+}
+.workload-table th:first-child {
+  text-align: left;
+  min-width: 130px;
+  font-weight: 550;
+}
+@media (max-width: 520px) {
+  .workload-task label {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .workload-task select {
+    font-size: 17px;
+  }
+  .workloads .measurement {
+    grid-template-columns: 99px minmax(0, 1fr) 74px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .workloads .measurement b {
+    font-size: 12px;
+  }
+  .workloads .scale label span {
+    padding: 6px 8px;
+  }
+}

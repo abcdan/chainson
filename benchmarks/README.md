@@ -108,3 +108,15 @@ the entire log and compares the live Map after each round, then reopens every
 file with the other version to check compatibility. The checks are outside
 the timed region. The report gives all elapsed times, means and medians in
 milliseconds per 128 changes.
+
+## Game saves and searches
+
+On Node 24, build the root package and install the isolated benchmark dependencies as above. Run `node benchmarks/storage/workloads.js` for the [full report](storage/workloads.json), or add `--quick` to check correctness with a smaller fixture. Only the full report belongs on the site. The script creates temporary databases and removes them on exit.
+
+- Each database holds the same 100, 2,000 or 20,000 players. Each player has an ID, a name, a region, an active flag, nested stats and three inventory items. The script verifies every query against a reference result and compares all saved records after reopening.
+- Queries run against open instances. Chainson scans Map values. The object version of lowdb calls `Object.values` for each scan. A separate lowdb array illustrates the cost of choosing a different data shape. Lowdb and Chainson both use application code to search. SQLite uses prepared statements, ordinary columns for stats and JSON for inventories. The filter and leaderboard cases run both with and without a matching index. Both indexes count toward SQLite file sizes and write time.
+- The script rotates the order of the engines. Two warmups precede 16 measured rounds of reads, scans and maintenance. Each sample records microseconds per operation. The `repeats` field indicates how many operations were averaged in that sample. Assertions and input preparation are outside the timer.
+- Writes have two warmups and 30 measured rounds. Each round updates an existing balance, adds one player and deletes that player. Open and reload tests use the resulting files after 96 changes. The primary file sizes exclude temporary files, locks, history and journals.
+- Separate files isolate Chainson options. One test times a full snapshot and the edit triggering compaction after 127 changes. Another saves with a single undo step, then times the undo itself. Another saves with a history archive on each change. These measurements include I/O. The machine’s file cache remains warm.
+
+The benchmark page reads the raw samples at build time. Keep timing thresholds out of CI and update the accompanying explanations when replacing the recorded results.

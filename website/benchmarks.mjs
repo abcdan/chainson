@@ -34,7 +34,7 @@ export function chart() {
  ${times.map(({ write }) => `<b>${write.toFixed(3)} ms</b>`).join('')}</div>`,
    )
    .join('')}
- <p>Median time for one blocking save on Node.js with a single writer. <a href="/benchmarks/">See results and method</a></p></figure>`;
+ <p>Median blocking save, one writer on Node.js. <a href="/benchmarks/">Compare searches, rankings and writes</a></p></figure>`;
 }
 function table(data, size, sync) {
   const selected = data.filter((row) => row.size === size);
