@@ -112,7 +112,7 @@ write(
     description:
       'Save local data in a JSON file with a Map API, automatic writes, backups and undo. Zero runtime dependencies for Node.js and Bun.',
     version,
-    content: home(version, outputs),
+    content: home(version, outputs, fs.readFileSync('website/static/disks.svg', 'utf8')),
   }),
 );
 pages.forEach(build);

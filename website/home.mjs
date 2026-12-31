@@ -46,7 +46,7 @@ function pane(filename, programs) {
  ${programs.map((program, i) => `<pre data-panel="${i}" ${i ? 'hidden' : ''}><code>${highlight(program)}</code></pre>`).join('')}</section>`;
 }
 
-export function home(version, outputs) {
+export function home(version, outputs, disks) {
   return `<div class="wrap">
  <section class="intro">
  <div><h1>Chainson</h1>
@@ -54,7 +54,12 @@ export function home(version, outputs) {
  <div class="actions">
  <button class="install" data-command="npm install chainson" title="Copy install command"><span>$</span> npm install chainson ${icon('copy')}${icon('check')}</button>
  <a class="primary" href="/docs/">Getting started ${icon('arrow')}</a></div></div>
- <img src="/static/disks.svg" width="460" height="320" alt="">
+ <div class="stack">
+ ${disks}
+ <button hidden class="playback" aria-label="Pause disk animation" title="Pause disk animation">
+ <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M4 3h3v10H4zm5 0h3v10H9z"/><path d="M4 2l10 6-10 6z"/></svg>
+ </button>
+ </div>
  </section>
  <section id="tour" aria-label="Example programs and saved files">
  <div class="choices">${examples.map(([name], i) => `<button data-example="${i}" aria-pressed="${!i}">${name}</button>`).join('')}<a href="/examples/">More examples ${icon('arrow')}</a></div>
