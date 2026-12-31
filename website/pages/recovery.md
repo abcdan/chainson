@@ -2,11 +2,15 @@ Undo, file history and automatic recovery solve different problems. All three ar
 
 ## Check file integrity
 
-Chainson 1.1 writes a SHA-256 checksum over the encoded JSON document, excluding the top-level `checksum` field. It covers values, nested Maps, metadata and undo history. Whitespace changes are harmless to the hash. Reordering keys can change it. A checksum detects accidental damage. Anyone with write access can recompute it.
+Since 1.1, Chainson writes a SHA-256 checksum over the encoded JSON document, excluding the top-level `checksum` field. It covers values, nested Maps, metadata and undo history. Whitespace changes are harmless to the hash. Reordering keys can change it. A checksum detects accidental damage. Anyone with write access can recompute it.
 
-On open, Chainson checks the hash before decoding the data. A 1.1 file with a missing or incorrect checksum raises `CHAINSON_INTEGRITY` by default. With `autoRestore: true`, a checksum failure requires a backup with a valid checksum. Even in merge mode, Chainson replaces damaged data instead of combining it with a good snapshot. It keeps the original nonempty file as a sibling `.bak`. Without a valid backup the open fails.
+On open, Chainson checks the hash before decoding the data. A JSON file created with 1.1 or later with a missing or incorrect checksum raises `CHAINSON_INTEGRITY` by default. With `autoRestore: true`, a checksum failure requires a backup with a valid checksum. Even in merge mode, Chainson replaces damaged data instead of combining it with a good snapshot. It keeps the original nonempty file as a sibling `.bak`. Without a valid backup the open fails.
 
 Earlier versions can lack a checksum. The next save adds one while preserving the original file version. You can explicitly save an older file with `await db.forceStore()` after checking its contents. A checksum added today cannot reveal earlier damage.
+
+## JSONL recovery
+
+[JSON Lines](/docs/storage/#json-lines) also checks the exact text of every line and the final commit marker. Even a whitespace edit can invalidate a log. The `history` option archives complete JSON snapshots in `Chainhistory/<name>.jsonl/`. Use `autoRestore: true` to restore the most recent usable verified snapshot after damage. JSONL rejects merge mode and never silently discards an incomplete record. A valid older copy of an entire file cannot be detected from its checksums alone.
 
 ## Refresh a running instance
 

@@ -18,6 +18,10 @@ export class Operations {
   private get paths() {
     return this.data.paths ?? true;
   }
+  public close() {
+    return this.queue.close();
+  }
+
   public verify() {
     return this.queue.verify();
   }

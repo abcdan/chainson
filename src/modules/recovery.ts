@@ -11,7 +11,7 @@ import { serialize, storeToDisk } from './storage';
 import { inspect, VersionError } from './validate-chain';
 import { FileValidator } from './validate-file';
 
-function* findBackup(file: string, requireVerified = false) {
+export function* findBackup(file: string, requireVerified = false) {
   let dir;
   try {
     dir = yield* checkedHistory(file, false);

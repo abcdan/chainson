@@ -7,7 +7,7 @@ export interface Step {
 }
 export type Transaction<T> = Generator<Step, T, any>;
 
-function* step<T>(sync: () => T, async: () => Promise<T>): Transaction<T> {
+export function* step<T>(sync: () => T, async: () => Promise<T>): Transaction<T> {
   return yield { sync, async };
 }
 

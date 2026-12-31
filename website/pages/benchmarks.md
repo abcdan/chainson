@@ -1,4 +1,4 @@
-Chainson prioritizes ease of use over write speed. A setting or a game checkpoint fits in one JSON file. Each save rewrites that whole file.
+Chainson prioritizes ease of use over write speed. A setting or a game checkpoint fits in one JSON file. The default format rewrites that whole file.
 
 {{results}}
 
@@ -42,7 +42,7 @@ node benchmarks/storage/run.js
 
 ## JSON Lines experiment
 
-Could Chainson append one change per line instead of rewriting everything? We tried this in a **benchmark-only prototype**. Chainson 1.1 uses JSON. There’s no JSONL switch in the package.
+Could Chainson append one change per line instead of rewriting everything? We tried this in a **benchmark-only prototype**. These results predate the [JSONL option in Chainson 1.2](/docs/storage/#json-lines).
 
 {{jsonl}}
 

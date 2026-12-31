@@ -4,7 +4,7 @@ export class IntegrityError extends Error {
   readonly code = 'CHAINSON_INTEGRITY';
 }
 
-function checksum(text: string) {
+export function checksum(text: string) {
   // Use the one-shot API for complete records, retaining the same digest on older runtimes.
   const digest =
     typeof hash === 'function' ? hash('sha256', text, 'hex') : createHash('sha256').update(text).digest('hex');
