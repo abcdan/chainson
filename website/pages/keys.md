@@ -58,3 +58,5 @@ await next.close();
 ```
 
 Map support requires a compatible reader. Keep a backup before using newer data types with an existing dataset.
+
+[Search inside records, filter by inventory or rank a leaderboard](/docs/search/).

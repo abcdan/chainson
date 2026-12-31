@@ -10,12 +10,14 @@ import ts from 'typescript';
 import MarkdownIt from 'markdown-it';
 import { layout, icon, copy, escape, highlight, origin, repo } from './ui.mjs';
 import { benchmarkPage, comparisonTable } from './benchmarks.mjs';
+import { workloadFigures } from './workloads.mjs';
 import { home, examples } from './home.mjs';
 
 const pages = [
   ['Start here', 'Getting started', '/docs/', 'start'],
   ['Start here', 'Keys and values', '/docs/keys/', 'keys'],
   ['Start here', 'Choosing an API', '/docs/modes/', 'modes'],
+  ['Guides', 'Searching records', '/docs/search/', 'search'],
   ['Guides', 'Storage and locking', '/docs/storage/', 'storage'],
   ['Guides', 'Backups and recovery', '/docs/recovery/', 'recovery'],
   ['Guides', 'Migrating JSON files', '/docs/migration/', 'migration'],
@@ -82,6 +84,17 @@ function build(page, index) {
   const source = fs.readFileSync('website/pages/' + file + '.md', 'utf8').trim();
   let text = source;
   if (file === 'benchmarks') text = benchmarkPage(source);
+  if (file === 'search') {
+    const script = fs.readFileSync('examples/player-search.mjs', 'utf8');
+    const { output } = runExample(script, 'module', 'players.jsonl');
+    assert.equal(output, "40\n[ 'p1', 'p3' ]\n[ 'p2', 'p1', 'p3' ]");
+    write(path + 'player-search.mjs', script);
+    const blocks = script.trim().split(/\n\n(?=function )/);
+    assert.equal(blocks.length, 3);
+    for (const [i, name] of ['setup', 'search', 'leaderboard'].entries()) {
+      text = text.replace('{{' + name + '}}', () => '```js\n' + blocks[i] + '\n```');
+    }
+  }
   if (file === 'lowdb') {
     const script = fs.readFileSync('examples/copy-lowdb.mjs', 'utf8');
     const fixture = '{"task.name":"demo","posts":[{"id":1}],"__proto__":false}';
@@ -107,9 +120,11 @@ function build(page, index) {
       section = { title: label, url: path + '#' + id, group: title, body: '' };
       search.push(section);
     }
-    if (token.type === 'inline' || token.type === 'fence') section.body += ' ' + token.content;
+    if ((token.type === 'inline' || token.type === 'fence') && token.content !== '{{explorer}}')
+      section.body += ' ' + token.content;
   });
-  const article = md.renderer.render(tokens, md.options, {});
+  let article = md.renderer.render(tokens, md.options, {});
+  if (file === 'benchmarks') article = workloadFigures(article);
   const sidebar = pages
     .map(
       (item, i) =>
@@ -127,7 +142,7 @@ function build(page, index) {
   write(path + 'index.html', layout({ path, title: title + ' · Chainson', description, content }));
 }
 fs.cpSync('website/static', join(root, 'static'), { recursive: true });
-for (const name of ['results', 'bursts'])
+for (const name of ['results', 'bursts', 'workloads'])
   write('benchmarks/' + name + '.json', fs.readFileSync('benchmarks/storage/' + name + '.json'));
 write('CNAME', 'chainson.js.org\n');
 write('.nojekyll', '');
