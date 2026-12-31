@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save a game checkpoint in Node.js or Bun · Chainson</title><meta name="description" content="Save a location and coin count together. Reopen the game at the summit, then undo one save to get both values back.">
+<link rel="canonical" href="https://chainson.js.org/showcases/game-saves/"><link rel="icon" href="/static/mark.svg">
+<meta property="og:url" content="https://chainson.js.org/showcases/game-saves/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://chainson.js.org/static/social.png"><meta property="og:title" content="Save a game checkpoint in Node.js or Bun · Chainson"><meta property="og:description" content="Save a location and coin count together. Reopen the game at the summit, then undo one save to get both values back.">
+<meta name="theme-color" content="#faf9f4">
+<link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/site.css"><script defer src="/static/site.js"></script></head>
+<body class="reader"><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><nav aria-label="Main"><a href="/docs/">Docs</a><a href="/api/">API reference</a><a href="/showcases/" aria-current="page">Showcases</a><a href="/examples/">Examples</a><a href="/benchmarks/">Benchmarks</a></nav>
+<div class="tools"><button class="search" aria-label="Search documentation"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><span>Search docs</span><kbd>⌘ K</kbd></button>
+<a class="github" href="https://github.com/abcdan/chainson" aria-label="GitHub repository"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7A11.55 11.55 0 0 0 8.35 23.2c.58.1.79-.25.79-.56v-2.15c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.26.45-2.3 1.19-3.11-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.79.12 3.08.74.81 1.18 1.85 1.18 3.11 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.15v3.19c0 .31.21.67.8.56A11.55 11.55 0 0 0 12 .7Z"/></svg></a>
+<button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="mobile"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 17h18"/></svg></button></div></div>
+<nav id="mobile" hidden><a href="/docs/">Docs</a><a href="/api/">API reference</a><a href="/showcases/" aria-current="page">Showcases</a><a href="/examples/">Examples</a><a href="/benchmarks/">Benchmarks</a></nav></header>
+<main id="main"><div class="wrap showcases">
+    <section class="show-case">
+      <div class="case-intro">
+        <a class="overline" href="/showcases/">Showcases / 01 &nbsp; Game saves</a>
+        <h1>Save the game. Undo the climb.</h1>
+        <p>Save a location and coin count together. Reopen the game at the summit, then undo one save to get both values back.</p>
+        <div class="actions"><a class="install" download="checkpoint.mjs" href="/showcases/game-saves/checkpoint.mjs">Download checkpoint.mjs <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="#run" class="primary">Run locally <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+      </div>
+      <section class="experiment" data-step="0" aria-label="Example runs">
+        <svg class="plate" viewBox="0 0 420 300" aria-hidden="true" fill="#fffdf5" stroke="#1b1b18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
+    <defs>
+      <pattern id="map-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" stroke="none" fill="#1b1b18"/></pattern>
+      <pattern id="map-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V5" stroke-width="1.6"/></pattern>
+    </defs>
+  <path d="M10 183L206 84l202 99-192 112Z" fill="url(#map-dots)" stroke="none"/>
+  <path d="M24 161L211 66l185 95v20L211 276 24 181Z" fill="#1b1b18"/>
+  <path d="M24 161l187 94v21L24 181Z"/><path d="M24 161l187 94v21L24 181Z" fill="url(#map-hatch)"/>
+  <path d="M24 161L211 66l185 95-185 94Z" fill="#eeeede"/>
+  <path d="M57 144l58 29-20 11 22 11 60-29 33 17-64 33 65 34-1 5L24 161Z" fill="#d2d6d1" stroke="none"/>
+  <path d="M25 161l186 94 185-94M61 159l12 6m14 7 11 5m53 15 11-6M111 194l17-8" fill="none"/>
+  <path d="M134 117l52-86 46 86-47 20Z" fill="#d3d4ca"/>
+  <path d="M185 31l-2 105 49-19Z" fill="url(#map-hatch)"/>
+  <path d="M162 71l24-40 23 43-17-10-9 13-9-13Z"/>
+  <path d="M189 127l41-62 45 63-45 18Z" fill="#e1e2d7"/>
+  <path d="M230 65v81l45-18Z" fill="#1b1b18"/>
+  <path d="M211 94l19-29 21 29-15-6-7 11-5-12Z"/>
+  <path d="M141 157l21-10 80 38 25-12-34-17 63-32" fill="none" stroke-width="3" stroke-dasharray="4 7"/>
+  <path d="M247 116l55-28 44 22v20l-56 29-43-23z" fill="#1b1b18"/>
+  <path d="M247 116l43 22v21l-43-23z" fill="url(#map-hatch)" stroke="#fffdf5"/>
+  <path d="M247 116l55-28 44 22-56 28Z"/>
+  <path d="M83 146v-27l26-13 22 10v27l-27 13Z"/><path d="M104 156v-22l27-18v27Z" fill="#1b1b18"/>
+  <path d="M73 122l19-27 29-14 19 29-32 16-16-26-15 24Z" fill="#ff5725"/>
+  <path d="M88 141v-13l9 5v15Z" fill="#1b1b18"/>
+  <g transform="translate(193 219) scale(0.75)">
+    <path d="M0 0v-15" stroke-width="4"/><path d="M0-57l-14 27h6l-12 21H20L8-30h6z" fill="#d9d9cf"/>
+    <path d="M0-57v48H20L8-30h6z" fill="#1b1b18"/></g><g transform="translate(220 230) scale(0.95)">
+    <path d="M0 0v-15" stroke-width="4"/><path d="M0-57l-14 27h6l-12 21H20L8-30h6z" fill="#d9d9cf"/>
+    <path d="M0-57v48H20L8-30h6z" fill="#1b1b18"/></g><g transform="translate(317 175) scale(0.75)">
+    <path d="M0 0v-15" stroke-width="4"/><path d="M0-57l-14 27h6l-12 21H20L8-30h6z" fill="#d9d9cf"/>
+    <path d="M0-57v48H20L8-30h6z" fill="#1b1b18"/></g><g transform="translate(346 157) scale(0.9)">
+    <path d="M0 0v-15" stroke-width="4"/><path d="M0-57l-14 27h6l-12 21H20L8-30h6z" fill="#d9d9cf"/>
+    <path d="M0-57v48H20L8-30h6z" fill="#1b1b18"/></g>
+  <g class="pin"><ellipse cx="0" cy="0" rx="8" ry="4" fill="#1b1b18"/>
+    <path d="M0 0v-65" stroke-width="4"/>
+    <path d="M0-64c16-13 26 6 46-5l-7 16 7 11c-21 10-28-9-46 4Z" fill="#ff5725"/></g>
+  <path d="M84 55h15m-7-8v16m162-34h10m-5-5v10" fill="none"/> </svg>
+        <div class="scrub" role="group" aria-label="View a run"><button type="button" aria-pressed="true" data-run="0">At port</button><button type="button" aria-pressed="false" data-run="1">Climb</button><button type="button" aria-pressed="false" data-run="2">Restart</button><button type="button" aria-pressed="false" data-run="3">Undo</button></div>
+        <div aria-live="polite" aria-atomic="true"><div class="trace" data-trace="0" >
+          <div class="console"><code><span>$</span> node checkpoint.mjs Harbor 6</code><pre>{&quot;place&quot;:&quot;Harbor&quot;,&quot;coins&quot;:6}</pre></div>
+          <p>Start at the harbor with six coins. Both values go into one save slot.</p></div><div class="trace" data-trace="1" hidden>
+          <div class="console"><code><span>$</span> node checkpoint.mjs Summit 14</code><pre>{&quot;place&quot;:&quot;Summit&quot;,&quot;coins&quot;:14}</pre></div>
+          <p>A second run saves the summit and all fourteen coins in one write.</p></div><div class="trace" data-trace="2" hidden>
+          <div class="console"><code><span>$</span> node checkpoint.mjs</code><pre>{&quot;place&quot;:&quot;Summit&quot;,&quot;coins&quot;:14}</pre></div>
+          <p>No arguments this time. A new process reads the slot from disk.</p></div><div class="trace" data-trace="3" hidden>
+          <div class="console"><code><span>$</span> node checkpoint.mjs undo</code><pre>{&quot;place&quot;:&quot;Harbor&quot;,&quot;coins&quot;:6}</pre></div>
+          <p>Undo restores the whole previous slot, including the coins.</p></div></div>
+        <noscript><p>Run the commands below to see every step.</p></noscript>
+      </section>
+    </section>
+    <section id="run" class="run-local">
+      <div>
+        <h2>Run it locally</h2>
+        <p>Save <a download="checkpoint.mjs" href="/showcases/game-saves/checkpoint.mjs">checkpoint.mjs</a> in a fresh, writable project directory. Run these commands in order. With Bun, use <code>bun add chainson</code> and replace <code>node</code> with <code>bun</code>.</p>
+        <div class="snippet"><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button><pre><code>npm install chainson
+node checkpoint.mjs Harbor 6
+node checkpoint.mjs Summit 14
+node checkpoint.mjs
+node checkpoint.mjs undo</code></pre></div>
+        <p>Each command starts a new process. The results above come from running this file during the site build. Your data stays in <code>save.json</code> beside the script when you run it from that directory.</p>
+        <p><a href="/docs/#install">Install with pnpm or Yarn</a></p>
+      </div>
+      <div class="editor"><h2><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></svg> checkpoint.mjs<button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button></h2><pre><code><span class="kw">import</span> <span class="type">Chainson</span> <span class="kw">from</span> <span class="str">'chainson'</span>;
+
+<span class="kw">const</span> [place, amount] = process.argv.<span class="fn">slice</span>(<span class="num">2</span>);
+<span class="kw">const</span> save = <span class="kw">await</span> <span class="type">Chainson</span>.<span class="fn">open</span>(<span class="str">'save'</span>, {
+  includeSuccess: <span class="num">false</span>,
+  undoLimit: <span class="num">3</span>,
+});
+
+<span class="kw">if</span> (place === <span class="str">'undo'</span>) {
+  <span class="kw">await</span> save.<span class="fn">undo</span>();
+} else <span class="kw">if</span> (place) {
+  <span class="kw">const</span> coins = <span class="fn">Number</span>(amount);
+  <span class="kw">if</span> (!Number.<span class="fn">isSafeInteger</span>(coins) || coins &lt; <span class="num">0</span>) {
+    <span class="kw">throw</span> <span class="kw">new</span> <span class="type">Error</span>(<span class="str">'Enter a nonnegative coin count'</span>);
+  }
+  <span class="kw">await</span> save.<span class="fn">setMany</span>({
+    <span class="str">'slot.place'</span>: place,
+    <span class="str">'slot.coins'</span>: coins,
+  });
+}
+
+<span class="kw">const</span> slot = (<span class="kw">await</span> save.<span class="fn">has</span>(<span class="str">'slot'</span>)) ? <span class="kw">await</span> save.<span class="fn">get</span>(<span class="str">'slot'</span>) : <span class="num">null</span>;
+console.<span class="fn">log</span>(<span class="type">JSON</span>.<span class="fn">stringify</span>(slot));</code></pre></div>
+    </section>
+    <section class="case-notes">
+      <div><h2>One save per checkpoint</h2><p>Keep movement in memory. At a checkpoint, pass the fields that belong together to <a href="/api/#setmany">setMany</a>. A single undo reverses them together. Use a different root key for each player slot.</p></div>
+      <div><h2>Practical limits</h2><p>This example needs a writable filesystem, such as a Node.js game or a desktop app’s main process. It won’t run in a browser tab. A checksum catches accidental damage. Players with file access can still change their saves.</p></div>
+    </section>
+    <div class="show-end"><a href="/docs/recovery/#undo-an-edit">Backups and undo <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="https://github.com/abcdan/chainson/blob/master/examples/showcases/checkpoint.mjs">View on GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+    <div class="more-demos"><a class="show-link" href="/showcases/cli-config/">
+    
+    <div><span class="overline">02 / CLI settings</span>
+    <h2>Teach a CLI to remember.</h2></div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="show-link" href="/showcases/resumable-scripts/">
+    
+    <div><span class="overline">03 / Resumable scripts</span>
+    <h2>Pick up where the script stopped.</h2></div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+  </div></main>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span><a href="/changelog/">v1.2.0</a> · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
+<dialog aria-label="Search docs"><div class="query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div class="results"></div></dialog>
+<div id="status" role="status"></div>
+</body></html>

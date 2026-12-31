@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store CLI configuration in a local JSON file with Node.js · Chainson</title><meta name="description" content="Choose dark mode once. The next time your command runs, it reads the saved preference from a local JSON file.">
+<link rel="canonical" href="https://chainson.js.org/showcases/cli-config/"><link rel="icon" href="/static/mark.svg">
+<meta property="og:url" content="https://chainson.js.org/showcases/cli-config/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://chainson.js.org/static/social.png"><meta property="og:title" content="Store CLI configuration in a local JSON file with Node.js · Chainson"><meta property="og:description" content="Choose dark mode once. The next time your command runs, it reads the saved preference from a local JSON file.">
+<meta name="theme-color" content="#faf9f4">
+<link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/site.css"><script defer src="/static/site.js"></script></head>
+<body class="reader"><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><nav aria-label="Main"><a href="/docs/">Docs</a><a href="/api/">API reference</a><a href="/showcases/" aria-current="page">Showcases</a><a href="/examples/">Examples</a><a href="/benchmarks/">Benchmarks</a></nav>
+<div class="tools"><button class="search" aria-label="Search documentation"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><span>Search docs</span><kbd>⌘ K</kbd></button>
+<a class="github" href="https://github.com/abcdan/chainson" aria-label="GitHub repository"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7A11.55 11.55 0 0 0 8.35 23.2c.58.1.79-.25.79-.56v-2.15c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.26.45-2.3 1.19-3.11-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.79.12 3.08.74.81 1.18 1.85 1.18 3.11 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.15v3.19c0 .31.21.67.8.56A11.55 11.55 0 0 0 12 .7Z"/></svg></a>
+<button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="mobile"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 17h18"/></svg></button></div></div>
+<nav id="mobile" hidden><a href="/docs/">Docs</a><a href="/api/">API reference</a><a href="/showcases/" aria-current="page">Showcases</a><a href="/examples/">Examples</a><a href="/benchmarks/">Benchmarks</a></nav></header>
+<main id="main"><div class="wrap showcases">
+    <section class="show-case">
+      <div class="case-intro">
+        <a class="overline" href="/showcases/">Showcases / 02 &nbsp; CLI settings</a>
+        <h1>Teach a CLI to remember.</h1>
+        <p>Choose dark mode once. The next time your command runs, it reads the saved preference from a local JSON file.</p>
+        <div class="actions"><a class="install" download="prefs.mjs" href="/showcases/cli-config/prefs.mjs">Download prefs.mjs <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="#run" class="primary">Run locally <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+      </div>
+      <section class="experiment" data-step="0" aria-label="Example runs">
+        <svg class="plate" viewBox="0 0 420 300" aria-hidden="true" fill="#fffdf5" stroke="#1b1b18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
+    <defs>
+      <pattern id="terminal-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" stroke="none" fill="#1b1b18"/></pattern>
+      <pattern id="terminal-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V5" stroke-width="1.6"/></pattern>
+    </defs>
+  <path d="M23 212L221 134l177 65-208 98Z" stroke="none" fill="url(#terminal-dots)"/>
+  <path d="M99 175v25l155 54 100-44v-25Z" fill="#1b1b18"/>
+  <path d="M99 175v24l155 55v-25Z" fill="url(#terminal-hatch)" stroke="#fffdf5"/>
+  <path d="M100 58L208 16l150 46q9 3 9 10v107l-109 52-158-56Z" fill="#e3e1d8"/>
+  <path d="M258 106l108-43v116l-108 52z" fill="url(#terminal-hatch)"/>
+  <path d="M258 106l108-43M116 51l153 49M270 100v124"/>
+  <path d="M99 55q-10-3-10 8v111q0 7 7 9l154 55q9 3 9-6V112q0-9-7-11Z" fill="#fffdf5"/>
+  <g transform="matrix(1 .345 0 1 101 73)">
+    <rect width="146" height="94" rx="6" class="glass"/>
+    <path d="M14 19l9 6-9 6m17-6h36M15 46h96M15 56h68M15 66h82" fill="none" stroke-width="4" class="phosphor"/>
+    <rect x="105" y="61" width="8" height="9" stroke="none" fill="#ff5725"/>
+    <path d="M76 111h60" stroke-width="6"/><rect x="6" y="104" width="11" height="10" fill="#ff5725"/>
+  </g>
+  <path d="M28 211l62-27 158 57v13l-63 30-157-59Z" fill="#1b1b18"/>
+  <path d="M28 211l62-27 158 57-63 30Z" fill="#fffdf5"/>
+  <path transform="translate(91 191)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(107 196.87)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(123 202.74)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(139 208.61)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(155 214.48)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(171 220.35)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(187 226.22)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(203 232.09)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(219 237.96)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(77 197.25)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(93 203.12)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(109 208.99)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(125 214.86)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(141 220.73)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(157 226.6)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(173 232.47)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(189 238.34)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(205 244.21)" d="M0 0l11 4-8 4-11-4Z" fill="#ff5725" stroke-width="1"/><path transform="translate(63 203.5)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(79 209.37)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(95 215.24)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(111 221.11)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(127 226.98)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(143 232.85)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(159 238.72)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(175 244.59)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(191 250.46)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/>
+  <path d="M85 81L54 69m28 36-36 5m40 16-26 13" fill="none" stroke-width="3"/></svg>
+        <div class="scrub" role="group" aria-label="View a run"><button type="button" aria-pressed="true" data-run="0">Set dark</button><button type="button" aria-pressed="false" data-run="1">Reopen</button><button type="button" aria-pressed="false" data-run="2">Set light</button></div>
+        <div aria-live="polite" aria-atomic="true"><div class="trace" data-trace="0" >
+          <div class="console"><code><span>$</span> node prefs.mjs dark</code><pre>{&quot;theme&quot;:&quot;dark&quot;}</pre></div>
+          <p>The command writes display.theme to settings.json.</p></div><div class="trace" data-trace="1" hidden>
+          <div class="console"><code><span>$</span> node prefs.mjs</code><pre>{&quot;theme&quot;:&quot;dark&quot;}</pre></div>
+          <p>A fresh process finds the saved theme without another flag.</p></div><div class="trace" data-trace="2" hidden>
+          <div class="console"><code><span>$</span> node prefs.mjs light</code><pre>{&quot;theme&quot;:&quot;light&quot;}</pre></div>
+          <p>The next write replaces just the setting in your object. The JSON file is rewritten.</p></div></div>
+        <noscript><p>Run the commands below to see every step.</p></noscript>
+      </section>
+    </section>
+    <section id="run" class="run-local">
+      <div>
+        <h2>Run it locally</h2>
+        <p>Save <a download="prefs.mjs" href="/showcases/cli-config/prefs.mjs">prefs.mjs</a> in a fresh, writable project directory. Run these commands in order. With Bun, use <code>bun add chainson</code> and replace <code>node</code> with <code>bun</code>.</p>
+        <div class="snippet"><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button><pre><code>npm install chainson
+node prefs.mjs dark
+node prefs.mjs
+node prefs.mjs light</code></pre></div>
+        <p>Each command starts a new process. The results above come from running this file during the site build. Your data stays in <code>settings.json</code> beside the script when you run it from that directory.</p>
+        <p><a href="/docs/#install">Install with pnpm or Yarn</a></p>
+      </div>
+      <div class="editor"><h2><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></svg> prefs.mjs<button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button></h2><pre><code><span class="kw">import</span> <span class="type">Chainson</span> <span class="kw">from</span> <span class="str">'chainson'</span>;
+
+<span class="kw">const</span> prefs = <span class="type">Chainson</span>.<span class="fn">openSync</span>(<span class="str">'settings'</span>, {
+  includeSuccess: <span class="num">false</span>,
+});
+<span class="kw">const</span> theme = process.argv[<span class="num">2</span>];
+
+<span class="kw">if</span> (theme) {
+  <span class="kw">if</span> (![<span class="str">'light'</span>, <span class="str">'dark'</span>].<span class="fn">includes</span>(theme)) {
+    <span class="kw">throw</span> <span class="kw">new</span> <span class="type">Error</span>(<span class="str">'Choose dark or light'</span>);
+  }
+  prefs.<span class="fn">setSync</span>(<span class="str">'display.theme'</span>, theme);
+}
+
+<span class="kw">const</span> saved = prefs.<span class="fn">hasSync</span>(<span class="str">'display.theme'</span>) ? prefs.<span class="fn">getSync</span>(<span class="str">'display.theme'</span>) : <span class="str">'light'</span>;
+
+console.<span class="fn">log</span>(<span class="type">JSON</span>.<span class="fn">stringify</span>({ theme: saved }));</code></pre></div>
+    </section>
+    <section class="case-notes">
+      <div><h2>Where settings live</h2><p>The example uses a file in the current directory. For a per-user CLI, create an application directory in the user’s config folder and pass the same absolute base path on every run. Use <a href="/api/#has">hasSync</a> before reading optional settings.</p></div>
+      <div><h2>Practical limits</h2><p>Blocking writes make sense for a short command. In a long-running application, use the promise API. Keep passwords and tokens in the operating system’s credential store. Chainson saves readable text.</p></div>
+    </section>
+    <div class="show-end"><a href="/docs/modes/">Choosing an API <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="https://github.com/abcdan/chainson/blob/master/examples/showcases/prefs.mjs">View on GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+    <div class="more-demos"><a class="show-link" href="/showcases/game-saves/">
+    
+    <div><span class="overline">01 / Game saves</span>
+    <h2>Save the game. Undo the climb.</h2></div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="show-link" href="/showcases/resumable-scripts/">
+    
+    <div><span class="overline">03 / Resumable scripts</span>
+    <h2>Pick up where the script stopped.</h2></div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+  </div></main>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span><a href="/changelog/">v1.2.0</a> · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
+<dialog aria-label="Search docs"><div class="query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div class="results"></div></dialog>
+<div id="status" role="status"></div>
+</body></html>

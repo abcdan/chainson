@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume a Node.js batch import with JSON Lines · Chainson</title><meta name="description" content="Import nine colors, three at a time. Each run saves its rows and the next position together in a JSON Lines file.">
+<link rel="canonical" href="https://chainson.js.org/showcases/resumable-scripts/"><link rel="icon" href="/static/mark.svg">
+<meta property="og:url" content="https://chainson.js.org/showcases/resumable-scripts/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://chainson.js.org/static/social.png"><meta property="og:title" content="Resume a Node.js batch import with JSON Lines · Chainson"><meta property="og:description" content="Import nine colors, three at a time. Each run saves its rows and the next position together in a JSON Lines file.">
+<meta name="theme-color" content="#faf9f4">
+<link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/site.css"><script defer src="/static/site.js"></script></head>
+<body class="reader"><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><nav aria-label="Main"><a href="/docs/">Docs</a><a href="/api/">API reference</a><a href="/showcases/" aria-current="page">Showcases</a><a href="/examples/">Examples</a><a href="/benchmarks/">Benchmarks</a></nav>
+<div class="tools"><button class="search" aria-label="Search documentation"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><span>Search docs</span><kbd>⌘ K</kbd></button>
+<a class="github" href="https://github.com/abcdan/chainson" aria-label="GitHub repository"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7A11.55 11.55 0 0 0 8.35 23.2c.58.1.79-.25.79-.56v-2.15c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.26.45-2.3 1.19-3.11-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.79.12 3.08.74.81 1.18 1.85 1.18 3.11 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.15v3.19c0 .31.21.67.8.56A11.55 11.55 0 0 0 12 .7Z"/></svg></a>
+<button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="mobile"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 17h18"/></svg></button></div></div>
+<nav id="mobile" hidden><a href="/docs/">Docs</a><a href="/api/">API reference</a><a href="/showcases/" aria-current="page">Showcases</a><a href="/examples/">Examples</a><a href="/benchmarks/">Benchmarks</a></nav></header>
+<main id="main"><div class="wrap showcases">
+    <section class="show-case">
+      <div class="case-intro">
+        <a class="overline" href="/showcases/">Showcases / 03 &nbsp; Resumable scripts</a>
+        <h1>Pick up where the script stopped.</h1>
+        <p>Import nine colors, three at a time. Each run saves its rows and the next position together in a JSON Lines file.</p>
+        <div class="actions"><a class="install" download="import.mjs" href="/showcases/resumable-scripts/import.mjs">Download import.mjs <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="#run" class="primary">Run locally <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+      </div>
+      <section class="experiment" data-step="0" aria-label="Example runs">
+        <svg class="plate" viewBox="0 0 420 300" aria-hidden="true" fill="#fffdf5" stroke="#1b1b18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
+    <defs>
+      <pattern id="folders-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" stroke="none" fill="#1b1b18"/></pattern>
+      <pattern id="folders-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V5" stroke-width="1.6"/></pattern>
+    </defs>
+  <path d="M12 188l181-89 216 92-188 104Z" fill="url(#folders-dots)" stroke="none"/>
+  <path d="M59 139l162-83 149 64-163 94Z" fill="#1b1b18"/>
+  <path d="M206 205l164-85v75l-164 85Z" fill="url(#folders-hatch)"/>
+  <g transform="translate(187 31)">
+    <g class="sheet sheet-0">
+    <path d="M0 99V9q0-9 8-5l39 17 10 16 89 39v87Z" fill="#ff5725"/>
+    <path d="M7 105V32l129 56v78Z"/>
+    <path d="M19 54l66 29M19 66l90 40M19 79l82 36M19 92l53 23" stroke-width="3"/>
+    <path d="M114 94l12 5v12l-12-5Z" fill="#1b1b18"/>
+    </g></g><g transform="translate(133 61)">
+    <g class="sheet sheet-1">
+    <path d="M0 99V9q0-9 8-5l39 17 10 16 89 39v87Z" fill="#e4e3d6"/>
+    <path d="M7 105V32l129 56v78Z"/>
+    <path d="M19 54l66 29M19 66l90 40M19 79l82 36M19 92l53 23" stroke-width="3"/>
+    <path d="M114 94l12 5v12l-12-5Z" fill="#1b1b18"/>
+    </g></g><g transform="translate(79 91)">
+    <g class="sheet sheet-2">
+    <path d="M0 99V9q0-9 8-5l39 17 10 16 89 39v87Z" fill="#ff5725"/>
+    <path d="M7 105V32l129 56v78Z"/>
+    <path d="M19 54l66 29M19 66l90 40M19 79l82 36M19 92l53 23" stroke-width="3"/>
+    <path d="M114 94l12 5v12l-12-5Z" fill="#1b1b18"/>
+    </g></g>
+  <path d="M59 139l147 66v75L59 214Z" fill="#ebe9df"/>
+  <path d="M59 139l147 66v9L59 148Zm147 66 164-85v10l-164 85Z" fill="#1b1b18"/>
+  <g transform="matrix(1 .45 0 1 98 181)"><rect width="70" height="26" rx="2"/>
+    <rect class="swatch swatch-0" x="8" y="7" width="15" height="12"/><rect class="swatch swatch-1" x="27" y="7" width="15" height="12"/><rect class="swatch swatch-2" x="46" y="7" width="15" height="12"/>
+  </g>
+  <path d="M55 93l-11-12m27 3-3-18m-23 42-19-3" stroke-width="3"/></svg>
+        <div class="scrub" role="group" aria-label="View a run"><button type="button" aria-pressed="true" data-run="0">Run 1</button><button type="button" aria-pressed="false" data-run="1">Run 2</button><button type="button" aria-pressed="false" data-run="2">Run 3</button><button type="button" aria-pressed="false" data-run="3">Run again</button></div>
+        <div aria-live="polite" aria-atomic="true"><div class="trace" data-trace="0" >
+          <div class="console"><code><span>$</span> node import.mjs</code><pre>{&quot;cursor&quot;:3,&quot;total&quot;:9}</pre></div>
+          <p>Sea Salt, Red Clay and Moss are stored. The next run starts at index three.</p></div><div class="trace" data-trace="1" hidden>
+          <div class="console"><code><span>$</span> node import.mjs</code><pre>{&quot;cursor&quot;:6,&quot;total&quot;:9}</pre></div>
+          <p>The script reads its cursor and imports Slate, Pine and Amber.</p></div><div class="trace" data-trace="2" hidden>
+          <div class="console"><code><span>$</span> node import.mjs</code><pre>{&quot;cursor&quot;:9,&quot;total&quot;:9}</pre></div>
+          <p>The last three colors are stored and the cursor reaches nine.</p></div><div class="trace" data-trace="3" hidden>
+          <div class="console"><code><span>$</span> node import.mjs</code><pre>{&quot;cursor&quot;:9,&quot;total&quot;:9}</pre></div>
+          <p>There’s no work left. This run exits without writing another batch.</p></div></div>
+        <noscript><p>Run the commands below to see every step.</p></noscript>
+      </section>
+    </section>
+    <section id="run" class="run-local">
+      <div>
+        <h2>Run it locally</h2>
+        <p>Save <a download="import.mjs" href="/showcases/resumable-scripts/import.mjs">import.mjs</a> in a fresh, writable project directory. Run these commands in order. With Bun, use <code>bun add chainson</code> and replace <code>node</code> with <code>bun</code>.</p>
+        <div class="snippet"><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button><pre><code>npm install chainson
+node import.mjs
+node import.mjs
+node import.mjs
+node import.mjs</code></pre></div>
+        <p>Each command starts a new process. The results above come from running this file during the site build. Your data stays in <code>import.jsonl</code> beside the script when you run it from that directory.</p>
+        <p><a href="/docs/#install">Install with pnpm or Yarn</a></p>
+      </div>
+      <div class="editor"><h2><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></svg> import.mjs<button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button></h2><pre><code><span class="kw">import</span> <span class="type">Chainson</span> <span class="kw">from</span> <span class="str">'chainson'</span>;
+
+<span class="kw">const</span> colors = [<span class="str">'Sea Salt'</span>, <span class="str">'Red Clay'</span>, <span class="str">'Moss'</span>, <span class="str">'Slate'</span>, <span class="str">'Pine'</span>, <span class="str">'Amber'</span>, <span class="str">'Coal'</span>, <span class="str">'Chalk'</span>, <span class="str">'River Blue'</span>];
+
+<span class="kw">const</span> db = <span class="kw">await</span> <span class="type">Chainson</span>.<span class="fn">open</span>(<span class="str">'import'</span>, {
+  format: <span class="str">'jsonl'</span>,
+  includeSuccess: <span class="num">false</span>,
+});
+
+<span class="kw">try</span> {
+  <span class="kw">const</span> start = (<span class="kw">await</span> db.<span class="fn">has</span>(<span class="str">'cursor'</span>)) ? <span class="kw">await</span> db.<span class="fn">get</span>(<span class="str">'cursor'</span>) : <span class="num">0</span>;
+  <span class="kw">const</span> batch = colors.<span class="fn">slice</span>(start, start + <span class="num">3</span>);
+  <span class="kw">const</span> cursor = start + batch.length;
+
+  <span class="kw">if</span> (batch.length) {
+    <span class="kw">const</span> edits = <span class="kw">new</span> <span class="type">Map</span>([[<span class="str">'cursor'</span>, cursor]]);
+    batch.<span class="fn">forEach</span>((name, i) =&gt; edits.<span class="fn">set</span>(<span class="str">'color'</span> + (start + i), name));
+    <span class="kw">await</span> db.<span class="fn">setMany</span>(edits);
+  }
+
+  console.<span class="fn">log</span>(<span class="type">JSON</span>.<span class="fn">stringify</span>({ cursor, total: colors.length }));
+} finally {
+  <span class="kw">await</span> db.<span class="fn">close</span>();
+}</code></pre></div>
+    </section>
+    <section class="case-notes">
+      <div><h2>Keep the input order stable</h2><p>A numeric cursor works when the list keeps its order. Save the batch and cursor with <a href="/api/#setmany">setMany</a>, then <a href="/api/#close">close</a> the JSONL file in a finally block. Only one instance can hold the log at a time.</p></div>
+      <div><h2>Practical limits</h2><p>If the source changes order, use a stable ID. A local save cannot commit an external API call. Give retried requests an idempotency key and keep backups in case a write is interrupted. Frequent, concurrent jobs belong in a transactional database.</p></div>
+    </section>
+    <div class="show-end"><a href="/docs/storage/#json-lines">How JSON Lines works <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="https://github.com/abcdan/chainson/blob/master/examples/showcases/import.mjs">View on GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+    <div class="more-demos"><a class="show-link" href="/showcases/game-saves/">
+    
+    <div><span class="overline">01 / Game saves</span>
+    <h2>Save the game. Undo the climb.</h2></div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="show-link" href="/showcases/cli-config/">
+    
+    <div><span class="overline">02 / CLI settings</span>
+    <h2>Teach a CLI to remember.</h2></div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+  </div></main>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span><a href="/changelog/">v1.2.0</a> · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
+<dialog aria-label="Search docs"><div class="query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div class="results"></div></dialog>
+<div id="status" role="status"></div>
+</body></html>

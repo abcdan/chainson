@@ -376,7 +376,7 @@ h2 {
   width: 17px;
 }
 .copy:not(.done) svg:last-child,
-.install:not(.done) svg:last-child,
+button.install:not(.done) svg:last-child,
 .done svg:first-of-type {
   display: none;
 }
@@ -890,13 +890,13 @@ td:first-child {
 @media (prefers-reduced-motion: no-preference) {
   .intro h1,
   .intro p,
-  .actions {
+  .intro .actions {
     animation: arrive 0.5s ease-out backwards;
   }
   .intro p {
     animation-delay: 0.07s;
   }
-  .actions {
+  .intro .actions {
     animation-delay: 0.14s;
   }
   .layer {
@@ -1250,5 +1250,435 @@ td:first-child {
   }
   .search {
     width: auto;
+  }
+}
+
+/* Runnable examples */
+.showcases {
+  padding-bottom: 60px;
+}
+.show-lead,
+.show-case,
+.run-local,
+.case-notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 7%;
+}
+.show-lead {
+  padding: 82px 0 64px;
+  grid-template-columns: 1.35fr 1fr;
+}
+.show-lead h1,
+.case-intro h1 {
+  font-size: clamp(54px, 6.1vw, 88px);
+  letter-spacing: -0.072em;
+  line-height: 1;
+  text-wrap: balance;
+}
+.show-lead p,
+.case-intro p {
+  font-size: clamp(18px, 1.56vw, 22px);
+  line-height: 1.5;
+  letter-spacing: -0.025em;
+}
+.show-link {
+  display: flex;
+  align-items: center;
+  gap: 5%;
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+}
+.show-link:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+.show-link h2 {
+  font-size: clamp(27px, 3vw, 42px);
+  margin-top: 7px;
+  text-wrap: balance;
+}
+.show-link p {
+  max-width: 530px;
+  font-size: 17px;
+  margin: 12px 0 16px;
+  color: var(--ink);
+}
+.overline,
+.show-link code {
+  font: 550 13px/1.5 var(--mono);
+  color: var(--accent);
+}
+.show-link code {
+  color: var(--muted);
+  font-size: 12px;
+}
+.show-link > svg {
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  color: var(--accent);
+}
+.thumb {
+  width: 25%;
+  flex-shrink: 0;
+}
+.plate {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 410px;
+  margin: 0 auto;
+}
+.pin {
+  transform: translate(142px, 157px);
+}
+.experiment:is([data-step='1'], [data-step='2']) .pin {
+  transform: translate(297px, 113px);
+}
+.glass {
+  fill: #20221f;
+}
+.phosphor {
+  stroke: #fffdf5;
+}
+.experiment[data-step='2'] .glass {
+  fill: #fffdf5;
+}
+.experiment[data-step='2'] .phosphor {
+  stroke: var(--ink);
+}
+.sheet-0 {
+  transform: translateY(-13px);
+}
+.experiment:not([data-step='0']) .sheet-0 {
+  transform: translateY(12px);
+}
+.experiment[data-step='1'] .sheet-1 {
+  transform: translateY(-19px);
+}
+.experiment:is([data-step='2'], [data-step='3']) .sheet-2 {
+  transform: translateY(-22px);
+}
+.swatch-0,
+.experiment:not([data-step='0']) .swatch-1,
+.experiment:is([data-step='2'], [data-step='3']) .swatch-2 {
+  fill: #ff5725;
+}
+.show-case {
+  padding: 46px 0 62px;
+}
+.case-intro h1 {
+  font-size: clamp(43px, 5vw, 69px);
+  margin: 20px 0 24px;
+}
+.case-intro p {
+  max-width: 32em;
+  margin-bottom: 30px;
+}
+.case-intro .install svg {
+  transform: rotate(90deg);
+}
+.scrub {
+  display: flex;
+  gap: 4px;
+  justify-content: space-between;
+  margin: 16px 0 0;
+}
+.scrub button {
+  padding: 10px 6px;
+  flex: 1;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  border-bottom: 3px solid transparent;
+}
+.scrub button[aria-pressed='true'] {
+  border-color: #ff5725;
+  color: var(--ink);
+}
+.scrub button:hover {
+  color: var(--accent);
+}
+.console {
+  background: var(--ink);
+  color: #fffdf5;
+  font: 14px/1.7 var(--mono);
+  padding: 18px 22px;
+  overflow-wrap: anywhere;
+  border-radius: 3px;
+}
+.console span {
+  color: #ff774b;
+}
+.console pre {
+  padding: 0;
+  font: inherit;
+  color: #efefe0;
+  white-space: pre-wrap;
+}
+.trace p {
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--muted);
+  min-height: 3.2em;
+}
+.run-local,
+.case-notes {
+  align-items: start;
+  gap: 6%;
+}
+.run-local {
+  padding: 60px 0;
+  border-top: 1px solid var(--ink);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+}
+.run-local .editor {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--panel);
+}
+.run-local .editor pre {
+  font-size: 13px;
+  line-height: 1.7;
+}
+.run-local p,
+.case-notes p {
+  margin: 16px 0;
+  line-height: 1.7;
+}
+.run-local p code {
+  font-size: 0.875em;
+}
+.run-local p a,
+.case-notes p a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.run-local h2:not(.editor h2),
+.home-show h2 {
+  font-size: clamp(29px, 3vw, 42px);
+}
+.case-notes {
+  border-top: 1px solid var(--line);
+  padding: 40px 0 0;
+}
+.case-notes h2 {
+  font-size: 27px;
+}
+.show-end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin: 24px 0 48px;
+}
+.show-end a {
+  font-weight: 620;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.show-end svg {
+  color: var(--accent);
+}
+.more-demos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5%;
+}
+.more-demos .show-link {
+  align-items: start;
+  border-block: 1px solid var(--line);
+}
+.more-demos .show-link h2 {
+  font-size: clamp(22px, 2vw, 29px);
+}
+.more-demos .show-link > svg {
+  margin-top: 2px;
+  width: 23px;
+  height: 23px;
+}
+.home-show {
+  margin: 58px 0;
+}
+.home-show .show-end {
+  margin: 0 0 28px;
+}
+.home-show .more-demos {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pin,
+  .sheet,
+  .phosphor,
+  .glass,
+  .show-link > svg,
+  .swatch {
+    transition:
+      transform 0.36s ease-out,
+      fill 0.25s,
+      stroke 0.25s;
+  }
+  .show-link:hover > svg {
+    transform: translateX(5px);
+  }
+  .show-link:hover .pin {
+    transform: translate(142px, 145px);
+  }
+  .show-link:hover .sheet-1 {
+    transform: translateY(-18px);
+  }
+  .show-link:hover .phosphor {
+    stroke: #ff7849;
+  }
+  .trace:not([hidden]) pre {
+    animation: reveal-output 0.24s ease-out;
+  }
+  @keyframes reveal-output {
+    from {
+      opacity: 0.4;
+      transform: translateY(3px);
+    }
+  }
+}
+@media (max-width: 980px) {
+  .show-case,
+  .run-local {
+    gap: 4%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .console,
+  .run-local pre,
+  .run-local .editor pre {
+    font-size: 12px;
+  }
+  .case-intro .actions {
+    gap: 14px;
+  }
+  .scrub button {
+    font-size: 14px;
+  }
+  .show-lead {
+    grid-template-columns: 1fr 1fr;
+  }
+  .show-link p {
+    font-size: 16px;
+  }
+  .more-demos .overline {
+    font-size: 12px;
+  }
+}
+@media (max-width: 800px) {
+  .show-lead,
+  .show-case,
+  .case-notes,
+  .run-local,
+  .more-demos,
+  .home-show .more-demos {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .show-lead,
+  .show-case {
+    padding: 36px 0 25px;
+  }
+  .case-intro h1,
+  .show-lead h1 {
+    font-size: clamp(41px, 9vw, 66px);
+  }
+  .case-intro h1 {
+    margin: 14px 0;
+  }
+  .case-intro p {
+    margin-bottom: 20px;
+  }
+  .case-intro .actions {
+    gap: 18px;
+  }
+  .case-intro .install {
+    font-size: 12px;
+  }
+  .experiment .plate {
+    max-width: 270px;
+  }
+  .scrub {
+    margin: 4px 0 0;
+  }
+  .show-link {
+    gap: 15px;
+    align-items: start;
+  }
+  .show-link > svg {
+    width: 22px;
+    height: 22px;
+  }
+  .show-link p {
+    font-size: 15px;
+  }
+  .run-local {
+    padding: 32px 0;
+  }
+  .case-notes {
+    padding-top: 32px;
+  }
+  .show-end {
+    margin: 18px 0 30px;
+  }
+  .more-demos,
+  .home-show .more-demos {
+    gap: 0;
+  }
+  .more-demos .show-link:not(:last-child) {
+    border-bottom: none;
+  }
+  .home-show {
+    margin: 36px 0;
+  }
+  .home-show .show-end {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .more-demos .show-link {
+    padding: 18px 0;
+  }
+}
+@media (max-width: 550px) {
+  .showcases > .show-link {
+    flex-wrap: wrap;
+    position: relative;
+    padding-top: 16px;
+  }
+  .showcases > .show-link > svg {
+    position: absolute;
+    top: 24px;
+    right: 4px;
+  }
+  .thumb {
+    width: 170px;
+    margin: auto;
+  }
+  .console {
+    padding: 14px;
+  }
+  .scrub button {
+    font-size: 13px;
+    padding: 10px 1px;
+  }
+  .run-local .snippet pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: 16px 42px 16px 12px;
+  }
+  .case-intro .install {
+    padding: 11px 9px;
+    gap: 4px;
+  }
+  .case-intro .install svg {
+    margin-left: 3px;
   }
 }

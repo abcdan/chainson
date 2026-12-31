@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showcases for Node.js and Bun · Chainson</title><meta name="description" content="Explore local JSON storage in three runnable projects. Try a CLI preference, a game checkpoint and a resumable batch import.">
+<link rel="canonical" href="https://chainson.js.org/showcases/"><link rel="icon" href="/static/mark.svg">
+<meta property="og:url" content="https://chainson.js.org/showcases/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://chainson.js.org/static/social.png"><meta property="og:title" content="Showcases for Node.js and Bun · Chainson"><meta property="og:description" content="Explore local JSON storage in three runnable projects. Try a CLI preference, a game checkpoint and a resumable batch import.">
+<meta name="theme-color" content="#faf9f4">
+<link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/site.css"><script defer src="/static/site.js"></script></head>
+<body class="reader"><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><nav aria-label="Main"><a href="/docs/">Docs</a><a href="/api/">API reference</a><a href="/showcases/" aria-current="page">Showcases</a><a href="/examples/">Examples</a><a href="/benchmarks/">Benchmarks</a></nav>
+<div class="tools"><button class="search" aria-label="Search documentation"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><span>Search docs</span><kbd>⌘ K</kbd></button>
+<a class="github" href="https://github.com/abcdan/chainson" aria-label="GitHub repository"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7A11.55 11.55 0 0 0 8.35 23.2c.58.1.79-.25.79-.56v-2.15c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.26.45-2.3 1.19-3.11-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.79.12 3.08.74.81 1.18 1.85 1.18 3.11 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.15v3.19c0 .31.21.67.8.56A11.55 11.55 0 0 0 12 .7Z"/></svg></a>
+<button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="mobile"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 17h18"/></svg></button></div></div>
+<nav id="mobile" hidden><a href="/docs/">Docs</a><a href="/api/">API reference</a><a href="/showcases/" aria-current="page">Showcases</a><a href="/examples/">Examples</a><a href="/benchmarks/">Benchmarks</a></nav></header>
+<main id="main"><div class="wrap showcases">
+    <div class="show-lead"><h1>Chainson in use</h1>
+    <p>Three small programs you can take apart. Each one saves something, quits, and reads it back on the next run.</p></div>
+    <a class="show-link" href="/showcases/game-saves/">
+    <div class="thumb"><svg class="plate" viewBox="0 0 420 300" aria-hidden="true" fill="#fffdf5" stroke="#1b1b18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
+    <defs>
+      <pattern id="map-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" stroke="none" fill="#1b1b18"/></pattern>
+      <pattern id="map-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V5" stroke-width="1.6"/></pattern>
+    </defs>
+  <path d="M10 183L206 84l202 99-192 112Z" fill="url(#map-dots)" stroke="none"/>
+  <path d="M24 161L211 66l185 95v20L211 276 24 181Z" fill="#1b1b18"/>
+  <path d="M24 161l187 94v21L24 181Z"/><path d="M24 161l187 94v21L24 181Z" fill="url(#map-hatch)"/>
+  <path d="M24 161L211 66l185 95-185 94Z" fill="#eeeede"/>
+  <path d="M57 144l58 29-20 11 22 11 60-29 33 17-64 33 65 34-1 5L24 161Z" fill="#d2d6d1" stroke="none"/>
+  <path d="M25 161l186 94 185-94M61 159l12 6m14 7 11 5m53 15 11-6M111 194l17-8" fill="none"/>
+  <path d="M134 117l52-86 46 86-47 20Z" fill="#d3d4ca"/>
+  <path d="M185 31l-2 105 49-19Z" fill="url(#map-hatch)"/>
+  <path d="M162 71l24-40 23 43-17-10-9 13-9-13Z"/>
+  <path d="M189 127l41-62 45 63-45 18Z" fill="#e1e2d7"/>
+  <path d="M230 65v81l45-18Z" fill="#1b1b18"/>
+  <path d="M211 94l19-29 21 29-15-6-7 11-5-12Z"/>
+  <path d="M141 157l21-10 80 38 25-12-34-17 63-32" fill="none" stroke-width="3" stroke-dasharray="4 7"/>
+  <path d="M247 116l55-28 44 22v20l-56 29-43-23z" fill="#1b1b18"/>
+  <path d="M247 116l43 22v21l-43-23z" fill="url(#map-hatch)" stroke="#fffdf5"/>
+  <path d="M247 116l55-28 44 22-56 28Z"/>
+  <path d="M83 146v-27l26-13 22 10v27l-27 13Z"/><path d="M104 156v-22l27-18v27Z" fill="#1b1b18"/>
+  <path d="M73 122l19-27 29-14 19 29-32 16-16-26-15 24Z" fill="#ff5725"/>
+  <path d="M88 141v-13l9 5v15Z" fill="#1b1b18"/>
+  <g transform="translate(193 219) scale(0.75)">
+    <path d="M0 0v-15" stroke-width="4"/><path d="M0-57l-14 27h6l-12 21H20L8-30h6z" fill="#d9d9cf"/>
+    <path d="M0-57v48H20L8-30h6z" fill="#1b1b18"/></g><g transform="translate(220 230) scale(0.95)">
+    <path d="M0 0v-15" stroke-width="4"/><path d="M0-57l-14 27h6l-12 21H20L8-30h6z" fill="#d9d9cf"/>
+    <path d="M0-57v48H20L8-30h6z" fill="#1b1b18"/></g><g transform="translate(317 175) scale(0.75)">
+    <path d="M0 0v-15" stroke-width="4"/><path d="M0-57l-14 27h6l-12 21H20L8-30h6z" fill="#d9d9cf"/>
+    <path d="M0-57v48H20L8-30h6z" fill="#1b1b18"/></g><g transform="translate(346 157) scale(0.9)">
+    <path d="M0 0v-15" stroke-width="4"/><path d="M0-57l-14 27h6l-12 21H20L8-30h6z" fill="#d9d9cf"/>
+    <path d="M0-57v48H20L8-30h6z" fill="#1b1b18"/></g>
+  <g class="pin"><ellipse cx="0" cy="0" rx="8" ry="4" fill="#1b1b18"/>
+    <path d="M0 0v-65" stroke-width="4"/>
+    <path d="M0-64c16-13 26 6 46-5l-7 16 7 11c-21 10-28-9-46 4Z" fill="#ff5725"/></g>
+  <path d="M84 55h15m-7-8v16m162-34h10m-5-5v10" fill="none"/> </svg></div>
+    <div><span class="overline">01 / Game saves</span>
+    <h2>Save the game. Undo the climb.</h2><p>Save a location and coin count together. Reopen the game at the summit, then undo one save to get both values back.</p><code>setMany + undo</code></div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="show-link" href="/showcases/cli-config/">
+    <div class="thumb"><svg class="plate" viewBox="0 0 420 300" aria-hidden="true" fill="#fffdf5" stroke="#1b1b18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
+    <defs>
+      <pattern id="terminal-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" stroke="none" fill="#1b1b18"/></pattern>
+      <pattern id="terminal-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V5" stroke-width="1.6"/></pattern>
+    </defs>
+  <path d="M23 212L221 134l177 65-208 98Z" stroke="none" fill="url(#terminal-dots)"/>
+  <path d="M99 175v25l155 54 100-44v-25Z" fill="#1b1b18"/>
+  <path d="M99 175v24l155 55v-25Z" fill="url(#terminal-hatch)" stroke="#fffdf5"/>
+  <path d="M100 58L208 16l150 46q9 3 9 10v107l-109 52-158-56Z" fill="#e3e1d8"/>
+  <path d="M258 106l108-43v116l-108 52z" fill="url(#terminal-hatch)"/>
+  <path d="M258 106l108-43M116 51l153 49M270 100v124"/>
+  <path d="M99 55q-10-3-10 8v111q0 7 7 9l154 55q9 3 9-6V112q0-9-7-11Z" fill="#fffdf5"/>
+  <g transform="matrix(1 .345 0 1 101 73)">
+    <rect width="146" height="94" rx="6" class="glass"/>
+    <path d="M14 19l9 6-9 6m17-6h36M15 46h96M15 56h68M15 66h82" fill="none" stroke-width="4" class="phosphor"/>
+    <rect x="105" y="61" width="8" height="9" stroke="none" fill="#ff5725"/>
+    <path d="M76 111h60" stroke-width="6"/><rect x="6" y="104" width="11" height="10" fill="#ff5725"/>
+  </g>
+  <path d="M28 211l62-27 158 57v13l-63 30-157-59Z" fill="#1b1b18"/>
+  <path d="M28 211l62-27 158 57-63 30Z" fill="#fffdf5"/>
+  <path transform="translate(91 191)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(107 196.87)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(123 202.74)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(139 208.61)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(155 214.48)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(171 220.35)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(187 226.22)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(203 232.09)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(219 237.96)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(77 197.25)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(93 203.12)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(109 208.99)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(125 214.86)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(141 220.73)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(157 226.6)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(173 232.47)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(189 238.34)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(205 244.21)" d="M0 0l11 4-8 4-11-4Z" fill="#ff5725" stroke-width="1"/><path transform="translate(63 203.5)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(79 209.37)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(95 215.24)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(111 221.11)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(127 226.98)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(143 232.85)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(159 238.72)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(175 244.59)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/><path transform="translate(191 250.46)" d="M0 0l11 4-8 4-11-4Z" fill="#1b1b18" stroke-width="1"/>
+  <path d="M85 81L54 69m28 36-36 5m40 16-26 13" fill="none" stroke-width="3"/></svg></div>
+    <div><span class="overline">02 / CLI settings</span>
+    <h2>Teach a CLI to remember.</h2><p>Choose dark mode once. The next time your command runs, it reads the saved preference from a local JSON file.</p><code>openSync + getSync</code></div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="show-link" href="/showcases/resumable-scripts/">
+    <div class="thumb"><svg class="plate" viewBox="0 0 420 300" aria-hidden="true" fill="#fffdf5" stroke="#1b1b18" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
+    <defs>
+      <pattern id="folders-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" stroke="none" fill="#1b1b18"/></pattern>
+      <pattern id="folders-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V5" stroke-width="1.6"/></pattern>
+    </defs>
+  <path d="M12 188l181-89 216 92-188 104Z" fill="url(#folders-dots)" stroke="none"/>
+  <path d="M59 139l162-83 149 64-163 94Z" fill="#1b1b18"/>
+  <path d="M206 205l164-85v75l-164 85Z" fill="url(#folders-hatch)"/>
+  <g transform="translate(187 31)">
+    <g class="sheet sheet-0">
+    <path d="M0 99V9q0-9 8-5l39 17 10 16 89 39v87Z" fill="#ff5725"/>
+    <path d="M7 105V32l129 56v78Z"/>
+    <path d="M19 54l66 29M19 66l90 40M19 79l82 36M19 92l53 23" stroke-width="3"/>
+    <path d="M114 94l12 5v12l-12-5Z" fill="#1b1b18"/>
+    </g></g><g transform="translate(133 61)">
+    <g class="sheet sheet-1">
+    <path d="M0 99V9q0-9 8-5l39 17 10 16 89 39v87Z" fill="#e4e3d6"/>
+    <path d="M7 105V32l129 56v78Z"/>
+    <path d="M19 54l66 29M19 66l90 40M19 79l82 36M19 92l53 23" stroke-width="3"/>
+    <path d="M114 94l12 5v12l-12-5Z" fill="#1b1b18"/>
+    </g></g><g transform="translate(79 91)">
+    <g class="sheet sheet-2">
+    <path d="M0 99V9q0-9 8-5l39 17 10 16 89 39v87Z" fill="#ff5725"/>
+    <path d="M7 105V32l129 56v78Z"/>
+    <path d="M19 54l66 29M19 66l90 40M19 79l82 36M19 92l53 23" stroke-width="3"/>
+    <path d="M114 94l12 5v12l-12-5Z" fill="#1b1b18"/>
+    </g></g>
+  <path d="M59 139l147 66v75L59 214Z" fill="#ebe9df"/>
+  <path d="M59 139l147 66v9L59 148Zm147 66 164-85v10l-164 85Z" fill="#1b1b18"/>
+  <g transform="matrix(1 .45 0 1 98 181)"><rect width="70" height="26" rx="2"/>
+    <rect class="swatch swatch-0" x="8" y="7" width="15" height="12"/><rect class="swatch swatch-1" x="27" y="7" width="15" height="12"/><rect class="swatch swatch-2" x="46" y="7" width="15" height="12"/>
+  </g>
+  <path d="M55 93l-11-12m27 3-3-18m-23 42-19-3" stroke-width="3"/></svg></div>
+    <div><span class="overline">03 / Resumable scripts</span>
+    <h2>Pick up where the script stopped.</h2><p>Import nine colors, three at a time. Each run saves its rows and the next position together in a JSON Lines file.</p><code>JSONL + setMany</code></div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+    <div class="show-end"><a href="/examples/">More code examples <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="/benchmarks/">Compare save times <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+  </div></main>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span><a href="/changelog/">v1.2.0</a> · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
+<dialog aria-label="Search docs"><div class="query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div class="results"></div></dialog>
+<div id="status" role="status"></div>
+</body></html>
