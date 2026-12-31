@@ -7,13 +7,13 @@ test('undo survives reopen, is bounded and does not record undo itself', async (
   db.set('person.name', 'Ada');
   db.update('person.name', 'Grace');
   db.delete('person');
-  await db.flush();
+  await db.close();
   const next = new Chainson(locationBase);
   assert.equal(next.undo(), true);
   assert.equal(next.get('person.name'), 'Grace');
   assert.equal(next.undo(), true);
   assert.equal(next.get('person.name'), 'Ada');
   assert.equal(next.undo(), false);
-  await next.flush();
+  await next.close();
   assert.equal(new Chainson(locationBase).get('person.name'), 'Ada');
 });

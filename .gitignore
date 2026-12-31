@@ -11,6 +11,9 @@ yarn-error.log*
 
 testchain.json
 chainfile.json
+chainfile.jsonl
+chainfile.jsonl.lock
+chainfile.json.migrated
 
 # Runtime data
 pids

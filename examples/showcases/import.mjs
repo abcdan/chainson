@@ -3,7 +3,6 @@ import Chainson from 'chainson';
 const colors = ['Sea Salt', 'Red Clay', 'Moss', 'Slate', 'Pine', 'Amber', 'Coal', 'Chalk', 'River Blue'];
 
 const db = await Chainson.open('import', {
-  format: 'jsonl',
   includeSuccess: false,
 });
 

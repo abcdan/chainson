@@ -19,15 +19,20 @@ test('preserves the Map API, aliases and errors', async (locationBase) => {
   await db.flush();
 });
 
-test('can reject an empty file or omit the success marker', (locationBase) => {
-  fs.writeFileSync(locationBase + '.json', '');
-  assert.throws(() => new Chainson(locationBase, { initializeEmpty: false }), /Empty/);
-  assert.equal(new Chainson(locationBase, { includeSuccess: false }).full().size, 0);
+test('empty logs are damage, whereas a new file can omit the success marker', (base) => {
+  fs.writeFileSync(base + '.jsonl', '');
+  assert.throws(() => new Chainson(base));
+  assert.equal(fs.readFileSync(base + '.jsonl', 'utf8'), '');
+  const db = Chainson.openSync(base + 'new', { includeSuccess: false });
+  assert.equal(db.fullSync().size, 0);
+  db.closeSync();
 });
 
 test('flush waits for the newest snapshot', async (locationBase) => {
   const db = new Chainson(locationBase);
   for (let i = 0; i < 30; i++) db.set('counter', i);
   await db.flush();
+  assert.equal(await db.verify(), 'verified');
+  await db.close();
   assert.equal(new Chainson(locationBase).get('counter'), 29);
 });

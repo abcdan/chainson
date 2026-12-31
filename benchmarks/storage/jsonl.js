@@ -3,7 +3,7 @@ import { appendFileSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileS
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
-import Chainson from '../../lib/index.js';
+import Chainson from 'chainson';
 import { runSync } from '../../lib/modules/io.js';
 import { locked } from '../../lib/modules/lock.js';
 import { seal, checkIntegrity } from '../../lib/modules/integrity.js';
@@ -77,7 +77,7 @@ const dir = mkdtempSync(join(tmpdir(), 'chainson-jsonl-'));
 const settings = { warmups: 2, batches: 10, writesPerBatch: 24, opensPerBatch: 5 };
 const report = {
   node: process.version,
-  chainson: JSON.parse(readFileSync('package.json')).version,
+  chainson: JSON.parse(readFileSync('benchmarks/storage/node_modules/chainson/package.json')).version,
   date: new Date().toISOString(),
   settings,
   results: [],

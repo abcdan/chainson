@@ -42,6 +42,11 @@ export async function run<T>(transaction: Transaction<T>): Promise<T> {
 }
 
 const io = fs.promises;
+export const readBytes = (file: string) =>
+  step(
+    () => fs.readFileSync(file),
+    () => io.readFile(file),
+  );
 export const read = (file: string) =>
   step(
     () => fs.readFileSync(file, 'utf8'),
@@ -56,6 +61,19 @@ export const stat = (file: string) =>
   step(
     () => fs.lstatSync(file),
     () => io.lstat(file),
+  );
+export function* optionalStat(file: string) {
+  try {
+    return yield* stat(file);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    return undefined;
+  }
+}
+export const link = (from: string, to: string) =>
+  step(
+    () => fs.linkSync(from, to),
+    () => io.link(from, to),
   );
 export const access = (file: string, mode: number) =>
   step(

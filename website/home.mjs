@@ -11,7 +11,8 @@ const db = await Chainson.open('settings');
 
 await db.set('theme', 'dark');
 
-console.log(await db.get('theme')); // dark`,
+console.log(await db.get('theme')); // dark
+await db.close();`,
     'dark',
   ],
   [
@@ -25,9 +26,10 @@ await db.set('slot1.checkpoint', {
   coins: 120
 });
 
-console.log(await db.get('slot1.checkpoint.level')); // 4`,
+console.log(await db.get('slot1.checkpoint.level')); // 4
+await db.close();`,
     '4',
-    'save.json',
+    'save.jsonl',
   ],
   [
     'Undo a write',
@@ -41,13 +43,14 @@ await db.set('theme', 'dark');
 await db.update('theme', 'light');
 await db.undo();
 
-console.log(await db.get('theme')); // dark`,
+console.log(await db.get('theme')); // dark
+await db.close();`,
     'dark',
   ],
 ];
 
 function pane(filename, programs) {
-  return `<section class="editor"><h2>${icon(filename === 'app.mjs' ? 'code' : 'file')}${filename === 'app.mjs' ? filename : examples.map(([, , , file = 'settings.json'], i) => `<span data-panel="${i}" ${i ? 'hidden' : ''}>${file}</span>`).join('')}${copy}</h2>
+  return `<section class="editor"><h2>${icon(filename === 'app.mjs' ? 'code' : 'file')}${filename === 'app.mjs' ? filename : examples.map(([, , , file = 'settings.jsonl'], i) => `<span data-panel="${i}" ${i ? 'hidden' : ''}>${file}</span>`).join('')}${copy}</h2>
  ${programs.map((program, i) => `<pre data-panel="${i}" ${i ? 'hidden' : ''}><code>${highlight(program)}</code></pre>`).join('')}</section>`;
 }
 
@@ -55,7 +58,7 @@ export function home(version, outputs, disks) {
   return `<div class="wrap">
  <section class="intro">
  <div><h1>Chainson</h1>
- <p>Simple JSON storage for Node.js and Bun.<br>For configs, game saves and small projects.</p>
+ <p>Simple JSON Lines storage for Node.js and Bun.<br>For configs, game saves and small projects.</p>
  <div class="actions">
  <button class="install" data-command="npm install chainson" title="Copy install command"><span>$</span> npm install chainson ${icon('copy')}${icon('check')}</button>
  <a class="primary" href="/docs/">Getting started ${icon('arrow')}</a></div></div>
@@ -71,13 +74,13 @@ export function home(version, outputs, disks) {
  <div class="pair">${pane(
    'app.mjs',
    examples.map(([, code]) => code),
- )}${pane('settings.json', outputs)}</div>
- <p class="note">Each example starts with an empty directory. Chainson adds <a href="/api/options/#includesuccess"><code>chainsuccess</code></a> to new files by default.</p>
+ )}${pane('settings.jsonl', outputs)}</div>
+ <p class="note">The right pane shows the saved keys after reopening the log. Chainson adds <a href="/api/options/#includesuccess"><code>chainsuccess</code></a> to new files by default.</p>
  </section>
  <section class="home-show"><div class="show-end"><h2>Run a complete example</h2><a href="/showcases/">All showcases ${icon('arrow')}</a></div>${showcaseLinks()}</section>
  <section class="fit"><div><h2>When to use Chainson</h2>
- <p>Save a <a href="/showcases/game-saves/">game checkpoint</a>, remember a CLI preference or keep track of the last file your script processed. You get a Map-style API, one local JSON file and zero runtime dependencies.</p>
- <p>Chainson prioritizes ease of use over high performance. Keep frame-by-frame updates in memory. Save checkpoints in plain JSON, or try <a href="/docs/storage/#json-lines">JSON Lines</a> for frequent small edits from one process. For concurrent writers, consider SQLite.</p>
- <p>Using an alpha version? Check how <a href="/docs/migration/">v${version} handles dotted keys</a> before upgrading.</p></div>${chart()}</section>
+ <p>Save a <a href="/showcases/game-saves/">game checkpoint</a>, remember a CLI preference or keep track of the last file your script processed. You get a Map-style API, one local JSON Lines file and zero runtime dependencies.</p>
+ <p>Chainson prioritizes ease of use over high performance. Keep frame-by-frame updates in memory. Save checkpoints in <a href="/docs/storage/#json-lines">JSON Lines</a> from one process. For concurrent writers, consider SQLite.</p>
+ <p>Coming from 1.x? See how <a href="/docs/migration/">v${version} migrates JSON files</a> on first open.</p></div>${chart()}</section>
  </div>`;
 }

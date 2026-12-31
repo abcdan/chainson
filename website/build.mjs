@@ -1,3 +1,4 @@
+import Chainson from '../lib/index.js';
 import { buildShowcases } from './showcases.mjs';
 import fs from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -18,7 +19,7 @@ const pages = [
   ['Start here', 'Choosing an API', '/docs/modes/', 'modes'],
   ['Guides', 'Storage and locking', '/docs/storage/', 'storage'],
   ['Guides', 'Backups and recovery', '/docs/recovery/', 'recovery'],
-  ['Guides', 'Upgrading to 1.2', '/docs/migration/', 'migration'],
+  ['Guides', 'Upgrading to 2.0', '/docs/migration/', 'migration'],
   ['Reference', 'API reference', '/api/', 'api'],
   ['Reference', 'Options', '/api/options/', 'options'],
   ['Resources', 'Examples', '/examples/', 'examples'],
@@ -33,7 +34,7 @@ function write(file, contents) {
   fs.mkdirSync(dirname(name), { recursive: true });
   fs.writeFileSync(name, contents);
 }
-function runExample(code, mode = 'module', filename = 'settings.json', fixture) {
+function runExample(code, mode = 'module', filename = 'settings.jsonl', fixture) {
   const dir = fs.mkdtempSync(join(os.tmpdir(), 'chainson-guide-'));
   try {
     if (fixture) fs.writeFileSync(join(dir, 'db.json'), fixture);
@@ -45,7 +46,14 @@ function runExample(code, mode = 'module', filename = 'settings.json', fixture) 
       timeout: 15000,
     }).trim();
     const file = join(dir, filename);
-    return { output, json: fs.existsSync(file) ? JSON.stringify(JSON.parse(fs.readFileSync(file)), null, 2) : '' };
+    if (!fs.existsSync(file)) return { output, json: '' };
+    const db = Chainson.openSync(file.slice(0, -'.jsonl'.length));
+    try {
+      assert.equal(db.verifySync(), 'verified');
+      return { output, json: JSON.stringify(Object.fromEntries(db.fullSync()), null, 2) };
+    } finally {
+      db.closeSync();
+    }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -78,7 +86,7 @@ function build(page, index) {
   if (file === 'lowdb') {
     const script = fs.readFileSync('examples/copy-lowdb.mjs', 'utf8');
     const fixture = '{"task.name":"demo","posts":[{"id":1}],"__proto__":false}';
-    const { output } = runExample(script, 'module', 'settings.json', fixture);
+    const { output } = runExample(script, 'module', 'settings.jsonl', fixture);
     assert.match(output, /^Verified copy in chainson-copy-/);
     write(path + 'copy-lowdb.mjs', script);
     text = source.replace('{{comparison}}', comparisonTable()).replace('{{copy}}', '```js\n' + script + '```');
@@ -127,9 +135,9 @@ write(
   'index.html',
   layout({
     path: '/',
-    title: 'Chainson · A database in one JSON file',
+    title: 'Chainson · A database in one JSON Lines file',
     description:
-      'Save local data in a JSON file with a Map API, automatic writes, backups and undo. Zero runtime dependencies for Node.js and Bun.',
+      'Save local data in a JSON Lines file with a Map API, automatic writes, backups and undo. Zero runtime dependencies for Node.js and Bun.',
     version,
     content: home(version, outputs, fs.readFileSync('website/static/disks.svg', 'utf8')),
   }),

@@ -39,9 +39,14 @@ async function suite(size) {
         return hits;
       });
     }
+    await db.close();
     await measure('openSync', size, quick ? 1 : 5, (n) => {
       let opened = 0;
-      for (let i = 0; i < n; i++) if (Chainson.openSync(file).fullSync().size === size) opened++;
+      for (let i = 0; i < n; i++) {
+        const handle = Chainson.openSync(file);
+        if (handle.fullSync().size === size) opened++;
+        handle.closeSync();
+      }
       return opened;
     });
     const writer = await Chainson.open(file);
@@ -50,7 +55,10 @@ async function suite(size) {
       for (let i = 0; i < n; i++) await writer.update('key0.value', ++value);
       return n;
     });
-    assert.equal(Chainson.openSync(file).getSync('key0.value'), value);
+    await writer.close();
+    const reopened = Chainson.openSync(file);
+    assert.equal(reopened.getSync('key0.value'), value);
+    reopened.closeSync();
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

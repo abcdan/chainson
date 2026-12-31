@@ -16,6 +16,7 @@ function checkVersion(version: string) {
     (/^0\.0\.([1-9]|1[0-8])-a$/.test(version) ||
       version === '1.0.0' ||
       version === '1.1.0' ||
+      version === '1.2.0' ||
       version === general.version)
   )
     return;
@@ -26,13 +27,15 @@ function timestamp(value: any) {
   return typeof value === 'string' && Number.isFinite(Date.parse(value)) ? new Date(value) : undefined;
 }
 
-export function inspect(text: string) {
+export function inspect(text: string, legacy = false) {
   // Validate the envelope before interpreting payloads from a future release.
   const envelope = JSON.parse(text);
   if (!record(envelope)) throw new Error('Invalid chainfile');
   if (envelope.version !== undefined) checkVersion(envelope.version);
   if (envelope.encoding !== undefined && envelope.encoding !== 'maps-v1')
     throw new VersionError('Unknown chainfile encoding');
+  if (legacy && (!envelope.version || !/^(0|1)\./.test(envelope.version)))
+    throw new VersionError('Expected a versioned Chainson 0.x or 1.x JSON file');
   const verified = checkIntegrity(envelope);
   if (envelope.paths !== undefined && typeof envelope.paths !== 'boolean') throw new Error('Invalid paths setting');
   const raw = parse(text, envelope);
@@ -46,6 +49,8 @@ export function inspect(text: string) {
   }
   const created = timestamp(raw.createdAt);
   const updated = timestamp(raw.updatedAt);
+  if (legacy && !verified && !created && !updated && !raw.encoding && raw.chain.chainsuccess !== true)
+    throw new Error('Missing Chainson metadata. Check the original JSON before upgrading.');
   const data: Chainfile = {
     ...raw,
     // Decide the legacy mode before repair can add an encoding marker.

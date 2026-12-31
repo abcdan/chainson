@@ -25,4 +25,4 @@ assert.equal(saved.verifySync(), 'verified');
 assert.deepEqual(Object.fromEntries(saved.fullSync()), data);
 assert.equal(readFileSync(source, 'utf8'), contents);
 saved.closeSync();
-console.log('Verified copy in', base + '.json');
+console.log('Verified copy in', base + '.jsonl');

@@ -1,29 +1,19 @@
-Chainson loads a file into memory when you open it. Reads use that snapshot. The default JSON format replaces the file on every save. Optional JSON Lines records just the changed keys between snapshots.
+Chainson stores one database per JSON Lines file. It loads the current state into memory and appends changed keys between snapshots.
 
 ## File location
 
-Pass a base path without `.json`. The default is `chainfile`. Create the parent directory first and grant the application permission to read and write the file and create sibling files. The primary file must be a regular file.
+Pass a base path without an extension. The default is `chainfile`, which opens `chainfile.jsonl`. Create the parent directory first and grant the application permission to read and write the file and create sibling files. The primary file must be a regular file.
 
 Keep the directory private to the application account. Use separate directories for different tenants. Other users must not be able to replace entries during file operations. History storage rejects symlinked directories and skips non-regular recovery candidates.
 
-## JSON write sequence
-
-1. Chainson serializes the change before queuing it.
-2. The writer creates a sibling `.json.lock` file with an owner ID.
-3. It compares the current file with the snapshot it opened. If configured, it archives the previous revision.
-4. It writes a temporary file alongside the database, then renames it over the original.
-5. The writer checks the owner ID before removing the lock.
-
-Atomic replacement protects against partially written JSON during ordinary writes. It does not guarantee persistence through a power failure.
-
 ## JSON Lines
 
-Available from Chainson 1.2. Keep the default JSON format for settings that change occasionally. Try JSONL when one long-lived process makes many small edits, such as a game saving progress at checkpoints.
+On first open, Chainson [imports a supported Chainson JSON file](/docs/migration/) if the log is absent. A valid existing log always takes priority.
 
 ```js demo
 import Chainson from 'chainson';
 
-const db = await Chainson.open('save', { format: 'jsonl' });
+const db = await Chainson.open('save');
 try {
   await db.setMany({ 'player.level': 4, 'player.coins': 120 });
   await db.update('player.coins', 125);
@@ -33,7 +23,7 @@ try {
 }
 ```
 
-This opens `save.jsonl`. A separate `save.json` stays untouched. Use the same format on every open. Only one instance can open a log at a time, including readers. The `.jsonl.lock` file stays in place until `await db.close()` or `db.closeSync()`. Flushing alone leaves it locked.
+This opens `save.jsonl`. Only one instance can open a log at a time, including readers. The `.jsonl.lock` file stays in place until `await db.close()` or `db.closeSync()`. Flushing alone leaves it locked.
 
 **What a save does.** Chainson checks the lock and compares the entire file with its last revision. It replaces the final marker with a record of changed top-level keys and a new marker. A change to `player.coins` records the whole `player` object. Direct edits through `full()` require `forceStore()`.
 
@@ -43,7 +33,7 @@ This opens `save.jsonl`. A separate `save.json` stays untouched. Use the same fo
 
 ## Concurrent writers
 
-Prefer one writer per file. A lock conflict can produce `EEXIST`. If another instance committed a change after you opened the database, a stale write fails with `Chainfile changed on disk`. Instances do not automatically refresh each other.
+Share a single instance within the application. A second open can produce `EEXIST`. A valid external replacement can cause `Chainfile changed on disk`. Close before reopening. On normal process exit, Chainson tries to release locks it still owns. Explicit close also lets you observe pending write failures.
 
 On a queued failure the in-memory Map rolls back to the last committed revision. Reopen, inspect the current values and decide whether the operation still applies before retrying. Do not retry increments blindly.
 
@@ -51,7 +41,7 @@ On a queued failure the in-memory Map rolls back to the last committed revision.
 
 ## Logging
 
-Pass a logger to observe opens, repairs, restores and writes. Entries include the timestamp, file path, event, level and an optional error code. Values are omitted. Treat file paths as potentially sensitive.
+Pass a logger to observe opens, migrations, restores and writes. Entries include the timestamp, file path, event, level and an optional error code. Values are omitted. Treat file paths as potentially sensitive.
 
 ```js demo
 import Chainson from 'chainson';
@@ -64,8 +54,9 @@ const db = await Chainson.open('cabin', {
   }
 });
 await db.set('heating', true);
+await db.close();
 ```
 
 ## Performance
 
-A larger file takes longer to rewrite. Compare [Chainson, lowdb, SQLite and plain JSON](/benchmarks/) for reads and saves, or inspect [earlier release benchmarks](https://github.com/abcdan/chainson/tree/master/benchmarks).
+Checking a larger log takes longer. Compare [Chainson, lowdb, SQLite and plain JSON](/benchmarks/) for reads and saves, or inspect [earlier release benchmarks](https://github.com/abcdan/chainson/tree/master/benchmarks).

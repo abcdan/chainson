@@ -14,6 +14,7 @@ test('setMany stages dotted keys in order and commits one undoable save', async 
   assert.equal(profile.score, 1);
   assert.deepEqual(live.get('player'), { score: 2, alive: false });
   assert.equal(await db.full(), live);
+  await db.close();
   const saved = Chainson.openSync(base);
   assert.equal(saved.getSync('settings').get('a'), 1);
   assert.equal(saved.getSync('player.score'), 2);
@@ -24,7 +25,7 @@ test('setMany stages dotted keys in order and commits one undoable save', async 
 
 test('failed batches leave both disk and the live Map unchanged', (base) => {
   const db = Chainson.openSync(base, { includeSuccess: false });
-  const before = fs.readFileSync(base + '.json', 'utf8');
+  const before = fs.readFileSync(base + '.jsonl', 'utf8');
   assert.throws(() => db.setManySync({ x: 1, 'x.y': true }), /Expected an object/);
   assert.throws(() => db.setManySync({ x: 1, y: 1n }), /BigInt/i);
   assert.throws(
@@ -37,10 +38,10 @@ test('failed batches leave both disk and the live Map unchanged', (base) => {
       ),
     /string key/,
   );
-  fs.writeFileSync(base + '.json.lock', 'other');
-  assert.throws(() => db.setManySync({ x: 1, y: 2 }), { code: 'EEXIST' });
+  fs.writeFileSync(base + '.jsonl.lock', 'other');
+  assert.throws(() => db.setManySync({ x: 1, y: 2 }), /lock lost/);
   assert.equal(db.fullSync().size, 0);
-  assert.equal(fs.readFileSync(base + '.json', 'utf8'), before);
+  assert.equal(fs.readFileSync(base + '.jsonl', 'utf8'), before);
 });
 
 test('batch keys keep prototypes, literal dots and cached path precedence intact', async (base) => {
@@ -56,7 +57,8 @@ test('batch keys keep prototypes, literal dots and cached path precedence intact
     ]),
   );
   assert.equal(db.get('item.name'), 'new');
-  await db.flush();
+  await db.forceStore();
+  await db.close();
   const saved = Chainson.openSync(base);
   assert.equal(saved.getSync('item').name, 'nested');
   assert.equal(saved.getSync('item.name'), 'new');
