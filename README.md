@@ -120,6 +120,8 @@ Read the [upgrade guide](https://chainson.js.org/docs/migration/) before migrati
 
 ## Benchmarks
 
+[Comparing Chainson with lowdb](https://chainson.js.org/compare/lowdb/) includes a tested script to create and verify a separate copy of a lowdb JSON document.
+
 Compare [Chainson, SQLite, lowdb and plain JSON](https://chainson.js.org/benchmarks/) for config files and game saves. Chainson favors simplicity over write throughput.
 
 After building, run `npm run bench` for the full suite. See the

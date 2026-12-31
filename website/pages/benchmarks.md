@@ -10,6 +10,8 @@ All save times are milliseconds. **Save** changes one integer. **16 keys** chang
 
 {{results}}
 
+[Comparing Chainson and lowdb? Try a verified copy of your data.](/compare/lowdb/)
+
 ## What each operation includes
 
 - **Chainson JSONL** keeps an exclusive lock for the open session. Each save checks the owner and previous file, then writes changed top-level keys and a linked checksum. Automatic compactions are included. Reopening requires replay. An interrupted append can require a backup.
