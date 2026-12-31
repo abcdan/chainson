@@ -145,6 +145,14 @@ export class Indexes {
     const view =
       index instanceof Ranked
         ? {
+            get: (key: string) => {
+              check();
+              return index.get(key);
+            },
+            sum: (keys: readonly string[]) => {
+              check();
+              return index.sum(keys);
+            },
             top: (limit: number, group?: Scalar) => {
               check();
               return index.top(limit, group);

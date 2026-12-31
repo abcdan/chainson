@@ -51,6 +51,7 @@ type Field = (value: unknown) => unknown;
 export class Ranked {
   private all = new Bucket();
   private readonly groups = new Map<Scalar, Bucket>();
+  private readonly values = new Map<string, number>();
   constructor(
     private readonly read: Field,
     private readonly group?: Field,
@@ -80,6 +81,8 @@ export class Ranked {
       bucket.update(entry, add, building);
       if (!bucket.rows.length) this.groups.delete(name);
     }
+    if (add) this.values.set(key, value);
+    else this.values.delete(key);
     this.all.update(entry, add, building);
   }
 
@@ -91,6 +94,18 @@ export class Ranked {
   clear() {
     this.all = new Bucket();
     this.groups.clear();
+    this.values.clear();
+  }
+
+  get(key: string) {
+    return this.values.get(key);
+  }
+
+  sum(keys: readonly string[]) {
+    if (!Array.isArray(keys)) throw new TypeError('Expected an array of record keys');
+    let total = 0;
+    for (let i = 0; i < keys.length; i++) total += this.values.get(keys[i]) ?? 0;
+    return total;
   }
 
   private bucket(group?: Scalar) {

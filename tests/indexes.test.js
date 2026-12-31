@@ -115,6 +115,36 @@ test('ranked and grouped queries update ties, totals, filters and empty groups',
   db.closeSync();
 });
 
+test('numeric projections read saved fields and sum selected keys with filters, repeats and omissions', async (base) => {
+  const db = await Chainson.open(base, { undoLimit: 2 });
+  await db.setMany({
+    a: { stats: { points: 2.5 }, active: true, team: 'a' },
+    b: { stats: { points: -1 }, active: true, team: 'b' },
+    c: { stats: { points: 3 }, active: false, team: 'a' },
+    d: { stats: { points: 4 }, active: true },
+    e: { stats: { points: '5' }, active: true, team: 'b' },
+  });
+  const points = await db.index('stats.points', { kind: 'number', where: { active: true }, groupBy: 'team' });
+  assert.equal(points.get('a'), 2.5);
+  for (const id of ['absent', 'c', 'd', 'e']) assert.equal(points.get(id), undefined);
+  const keys = ['a', 'b', 'c', 'd', 'e', 'absent', 'a'];
+  assert.equal(points.sum(keys), 4);
+  assert.equal(points.sum([]), 0);
+  assert.throws(() => points.sum('ab'), TypeError);
+  await db.setMany({ 'a.stats.points': 0, 'c.active': true, 'd.team': null });
+  assert.equal(points.get('a'), 0);
+  assert.equal(points.sum(keys), 6);
+  await db.delete('c');
+  assert.equal(points.sum(keys), 3);
+  await db.undo();
+  await db.reload();
+  assert.equal(points.sum(keys), 6);
+  points.dispose();
+  assert.throws(() => points.sum([]), /closed/);
+  assert.throws(() => points.get('a'), /closed/);
+  await db.close();
+});
+
 test('indexes follow saved values through direct mutation, forceStore, undo, reload and rollback', async (base) => {
   const db = new Chainson(base, { undoLimit: 2 });
   const row = { n: 1, items: ['a'] };
@@ -195,6 +225,10 @@ test('mixed grouped edits keep indexes equal to scans through compaction and reo
     }
     await Promise.all(pending);
     const live = Array.from(await db.full());
+    assert.equal(
+      scores.sum(live.map(([key]) => key)),
+      live.reduce((n, [, row]) => n + row.coins, 0),
+    );
     const sorted = live.sort(([a, x], [b, y]) => y.coins - x.coins || (a < b ? -1 : 1));
     assert.deepEqual(
       scores.top(10),

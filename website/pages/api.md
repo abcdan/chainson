@@ -127,11 +127,13 @@ Fields are dotted paths within each top-level record. They follow own properties
 | `kind: 'value'` (default) | Scalars | `count(value)`, `keys(value)` |
 | `kind: 'multi'` | Scalar array members, once per record | `count(value)`, `keys(value)` |
 | `kind: 'text'` | Strings and consecutive character pairs | `count(value)`, `keys(value)`, `countContaining(fragment)` |
-| `kind: 'number'` | Finite numbers | `top(limit, group?)`, `countAtLeast(minimum, group?)`, `totals()` |
+| `kind: 'number'` | Finite numbers | `get(key)`, `sum(keys)`, `top(limit, group?)`, `countAtLeast(minimum, group?)`, `totals()` |
 
 Text matching is case sensitive. An empty fragment counts all indexed strings. One character scans the strings. Longer searches use adjacent pairs to narrow the matches. `keys()` returns a new array of matching database keys. Match order can change as records change.
 
-Numeric indexes support `groupBy` with a scalar field. Records missing that field are excluded. Omit the query's group to search all groups. `top` returns keys in descending numeric order with ties broken by ascending key. `totals` returns pairs of group and sum. An ungrouped total uses `undefined` as its group.
+Numeric indexes keep the saved number for each matching key. `get(key)` returns that number or `undefined` when the record is missing or excluded. `sum(keys)` adds the numbers for an array of keys in order, counting repeats and skipping missing or excluded records.
+
+Use `groupBy` with a scalar field to split a numeric index into groups. Records missing that field are excluded. Omit the query's group to search all groups. `top` returns keys in descending numeric order with ties broken by ascending key. `totals` returns pairs of group and sum. An ungrouped total uses `undefined` as its group.
 
 **When results change.** A successful write updates the index. Pending changes and unsaved edits through `get` or `full` stay out until saved. Undo, `forceStore` and reload rebuild active indexes. A failed save leaves the previous committed results intact. Call `dispose()` to stop maintaining an index. Closing the database disposes all of them.
 
