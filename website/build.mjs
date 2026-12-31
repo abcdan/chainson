@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import ts from 'typescript';
 import MarkdownIt from 'markdown-it';
 import { layout, icon, copy, escape, highlight, origin, repo } from './ui.mjs';
+import { benchmarkPage } from './benchmarks.mjs';
 import { home, examples } from './home.mjs';
 
 const { version } = JSON.parse(fs.readFileSync('package.json'));
@@ -20,6 +21,7 @@ const pages = [
   ['Reference', 'API reference', '/api/', 'api'],
   ['Reference', 'Options', '/api/options/', 'options'],
   ['Resources', 'Examples', '/examples/', 'examples'],
+  ['Resources', 'Benchmarks', '/benchmarks/', 'benchmarks'],
   ['Resources', 'Changelog', '/changelog/', 'changelog'],
 ].map(([group, title, path, file]) => ({ group, title, path, file }));
 const search = [];
@@ -29,7 +31,7 @@ function write(file, contents) {
   fs.mkdirSync(dirname(name), { recursive: true });
   fs.writeFileSync(name, contents);
 }
-function runExample(code, mode = 'module') {
+function runExample(code, mode = 'module', filename = 'settings.json') {
   const dir = fs.mkdtempSync(join(os.tmpdir(), 'chainson-guide-'));
   try {
     const entry = resolve('lib/index.js');
@@ -39,14 +41,14 @@ function runExample(code, mode = 'module') {
       encoding: 'utf8',
       timeout: 15000,
     }).trim();
-    const file = join(dir, 'settings.json');
+    const file = join(dir, filename);
     return { output, json: fs.existsSync(file) ? JSON.stringify(JSON.parse(fs.readFileSync(file)), null, 2) : '' };
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 }
-const outputs = examples.map(([name, code, expected]) => {
-  const { output, json } = runExample(code);
+const outputs = examples.map(([name, code, expected, filename]) => {
+  const { output, json } = runExample(code, 'module', filename);
   assert.equal(output, expected, name);
   assert.ok(json);
   return json;
@@ -67,7 +69,8 @@ const slug = (s) =>
     .replace(/ +/g, '-');
 function build(page, index) {
   const { path, title, file, group } = page;
-  const text = fs.readFileSync('website/pages/' + file + '.md', 'utf8').trim();
+  const source = fs.readFileSync('website/pages/' + file + '.md', 'utf8').trim();
+  const text = file === 'benchmarks' ? benchmarkPage(source) : source;
   const description = text.split('\n')[0].replaceAll(String.fromCharCode(96), '');
   const outline = [];
   const tokens = md.parse(text, {});
@@ -102,6 +105,7 @@ function build(page, index) {
   write(path + 'index.html', layout({ path, title: title + ' · Chainson', description, content, version }));
 }
 fs.cpSync('website/static', join(root, 'static'), { recursive: true });
+write('benchmarks/results.json', fs.readFileSync('benchmarks/storage/results.json'));
 write('CNAME', 'chainson.js.org\n');
 write('.nojekyll', '');
 write(

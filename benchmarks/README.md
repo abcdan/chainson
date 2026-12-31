@@ -48,3 +48,27 @@ with ten warmup pairs followed by 100 measured pairs. The median awaited
 write took 4.24 ms on 0.0.15-a and 4.08 ms on 0.0.16-a
 ([samples](paired-writes.jsonl)). The slowdown did not repeat under
 interleaving. The inconsistent results do not establish a write speedup.
+
+## Local database comparison
+
+[Published charts and methodology](https://chainson.js.org/benchmarks/) compare
+Chainson, lowdb, SQLite and plain JSON. Run on Node.js 24 from the repository root.
+
+```sh
+npm ci
+npm run build
+npm ci --prefix benchmarks/storage
+node benchmarks/storage/run.js > /tmp/chainson-results.json
+```
+
+The lowdb dependency stays in the benchmark subdirectory. The script uses
+synchronous APIs, precomputed keys and integer values. It rotates the four
+implementations through each position three times in 12 timed rounds after
+three warmups. Each round measures 20,000 reads followed by 16 updates
+saved separately. It checks read totals and verifies all final values on
+reopen. The clock includes JavaScript loop overhead. Storage guarantees differ,
+especially SQLite's per-update transaction and plain JSON's direct overwrite.
+
+The site reads [the measured batches](storage/results.json) at build time.
+When refreshing them, review the environment and workload described in
+`website/pages/benchmarks.md` before committing a replacement.

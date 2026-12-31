@@ -16,6 +16,27 @@ await db.set('theme.dark', !dark);
 console.log(await db.get('theme.dark'));
 ```
 
+## Save a game checkpoint
+
+In a Node.js or Bun game, collect changes in memory while the player moves. At a checkpoint, save the level, score and inventory together in one write. Use a separate key for each save slot. This example needs a writable filesystem.
+
+```js demo
+import Chainson from 'chainson';
+
+const saves = await Chainson.open('save');
+const slot = 'slot1';
+const player = await saves.has(slot)
+  ? await saves.get(slot)
+  : { level: 1, score: 0, items: [] };
+
+player.level += 1;
+player.score += 100;
+await saves.set(slot, player);
+console.log(player.level);
+```
+
+Run it twice to resume from the previous level. See [save timings](/benchmarks/) for small and larger files.
+
 ## Count visits
 
 A single writer can read, increment and save a counter. The separate read and write are not a cross-process transaction.

@@ -37,6 +37,7 @@ const routes = [
   ['/docs/', 'Docs'],
   ['/api/', 'API reference'],
   ['/examples/', 'Examples'],
+  ['/benchmarks/', 'Benchmarks'],
   ['/changelog/', 'Changelog'],
 ];
 const nav = (path) =>

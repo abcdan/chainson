@@ -43,4 +43,4 @@ await db.set('heating', true);
 
 ## Performance
 
-The cost of a write grows with the file size. Use the [benchmark protocol and samples](https://github.com/abcdan/chainson/tree/master/benchmarks) to measure your own hardware. The comparison covers alpha releases 0.0.15-a and 0.0.16-a. Small-file write timings varied between runs.
+A larger file takes longer to rewrite. Compare [Chainson, lowdb, SQLite and plain JSON](/benchmarks/) for reads and saves, or inspect [earlier release benchmarks](https://github.com/abcdan/chainson/tree/master/benchmarks).
