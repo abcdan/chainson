@@ -68,4 +68,4 @@ To verify persistence, remove both `db.set` lines and rerun the script in the sa
 
 ## When to use Chainson
 
-Chainson works well for CLI preferences, small local datasets and prototypes. Each instance holds the entire database in memory and each write replaces the file. For concurrent writers or large, frequently updated data, consider a server database or SQLite. Read [storage and locking](/docs/storage/) before deploying.
+Chainson works well for CLI preferences, small local datasets and prototypes. Each instance holds the entire database in memory and the default JSON format replaces the file on each write. For repeated small saves by one process, consider [JSON Lines](/docs/storage/#json-lines). For concurrent writers or large, frequently updated data, consider a server database or SQLite. Read [storage and locking](/docs/storage/) before deploying.

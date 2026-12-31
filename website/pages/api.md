@@ -25,6 +25,14 @@ Open a blocking instance. Append `Sync` to each method below, for example `getSy
 
 Open synchronously, read and mutate in memory, and queue disk writes. The second argument also accepts the original output string. Use [flush](#flush) to wait for pending writes. See [choosing an API](/docs/modes/) for all three interfaces.
 
+## close
+
+Available from Chainson 1.2.
+
+`await db.close() → void`
+
+Wait for queued writes and release the JSONL lock, even if a pending write fails. A failed queue makes the promise reject. Call `closeSync()` on blocking instances. Closing twice is safe. After closing, in-memory reads still work but writes, verification and reload require a new instance. Closing a default JSON database is optional.
+
 ## set
 
 `await db.set(key, value) → void`

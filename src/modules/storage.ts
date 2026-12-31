@@ -30,13 +30,17 @@ export function storeToDisk(file: string, snapshot: string, expected: string, op
     } else {
       yield* archive(file, expected, owner, options.history);
     }
-    const temporary = file + '.' + owner + '.tmp';
-    yield* create(temporary, snapshot, stats.mode & 0o777);
-    try {
-      yield* rename(temporary, file);
-    } catch (error) {
-      yield* remove(temporary);
-      throw error;
-    }
+    yield* replace(file, snapshot, owner, stats.mode);
   });
+}
+
+export function* replace(file: string, snapshot: string, owner: string, mode: number) {
+  const temporary = file + '.' + owner + '.tmp';
+  yield* create(temporary, snapshot, mode & 0o777);
+  try {
+    yield* rename(temporary, file);
+  } catch (error) {
+    yield* remove(temporary);
+    throw error;
+  }
 }

@@ -7,6 +7,10 @@ export class SyncDatabase {
     private readonly db: Operations,
     private readonly queue: ChainQueue,
   ) {}
+  public closeSync() {
+    return this.queue.closeSync();
+  }
+
   public verifySync() {
     return this.queue.verifySync();
   }

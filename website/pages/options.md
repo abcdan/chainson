@@ -13,6 +13,12 @@ const db = await Chainson.open('cabin', {
 await db.set('cabin.name', 'Pine Ridge');
 ```
 
+## format
+
+`'json' | 'jsonl'` · Default `'json'`.
+
+Available from Chainson 1.2. Select a separate `.jsonl` file for small, frequent updates to a database with one open instance. Always [close](/api/#close) the instance. Switching formats never moves data. Read the [JSON Lines guide](/docs/storage/#json-lines) before choosing.
+
 ## paths
 
 `boolean` · Default determined by the file format.
@@ -29,7 +35,7 @@ Seed a newly initialized file with `chainsuccess: true`. Set false to begin with
 
 `boolean` · Default `true`.
 
-Initialize a zero-byte file. Set false to reject it. When automatic restoration is enabled, recovery takes priority for empty files.
+Initialize a zero-byte JSON file. JSONL always treats an empty file as damaged. Set false to reject it. When automatic restoration is enabled, recovery takes priority for empty files.
 
 ## repair
 
@@ -47,7 +53,7 @@ Archive the preceding revision on each write or at most once per positive intege
 
 `boolean | 'merge'` · Off by default.
 
-Look for a usable archive when the current file is missing or malformed. The merge setting also fills missing fields while repairing metadata. Review the [recovery guide](/docs/recovery/) before enabling it.
+Look for a usable archive when the current file is missing or malformed. JSONL accepts only a boolean and requires verified backups. For JSON, the merge setting also fills missing fields while repairing metadata. Review the [recovery guide](/docs/recovery/) before enabling it.
 
 ## undoLimit
 

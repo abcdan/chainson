@@ -25,7 +25,7 @@ export function recent(names: string[]) {
 }
 
 /** Archive the previous committed state, at most once per configured interval. */
-export function* archive(file: string, previous: string, owner: string, policy: Options['history']) {
+export function* archive(file: string, previous: string | (() => string), owner: string, policy: Options['history']) {
   if (policy === undefined) return;
   const dir = yield* checkedHistory(file, true);
   const now = Date.now();
@@ -35,5 +35,8 @@ export function* archive(file: string, previous: string, owner: string, policy: 
   }
   // A blocking writer can commit several times in one millisecond.
   const sequence = process.hrtime.bigint().toString().padStart(20, '0');
-  yield* create(join(dir, [now, sequence, owner].join('-') + '.json'), previous);
+  yield* create(
+    join(dir, [now, sequence, owner].join('-') + '.json'),
+    typeof previous === 'function' ? previous() : previous,
+  );
 }

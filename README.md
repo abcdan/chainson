@@ -52,16 +52,33 @@ See [choosing an API](https://chainson.js.org/docs/modes/) for complete examples
 
 ## Persistence and recovery
 
-Each instance keeps its data in memory and rewrites the file on each save. Chainson works best for small local datasets with one writer. Use a private, writable directory and pass a path without the `.json` suffix.
+Each instance keeps its data in memory. The default JSON format rewrites the file on each save. Chainson works best for small local datasets with one writer. Use a private, writable directory and pass a path without the `.json` suffix.
 
 - [Keys and values](https://chainson.js.org/docs/keys/) explains nested paths, literal dots and Map serialization.
 - [Storage and locking](https://chainson.js.org/docs/storage/) covers file permissions, concurrent writes and stale locks.
 - [Backups and recovery](https://chainson.js.org/docs/recovery/) explains how to restore a snapshot. History and undo can retain deleted data. Keep independent backups.
 - [Options](https://chainson.js.org/api/options/) lists the defaults for repairs, logging, history and undo.
 
-## Integrity and recovery in 1.1
+## Batch saves and JSON Lines in 1.2
 
-Chainson writes a SHA-256 checksum on every save. Existing files without a checksum stay readable. Upgrade all writers together. Older releases cannot open new 1.1 files and can leave stale checksums on older files.
+Use `setMany()` to group related changes into a single save and undo step in either format. For a long-running process with frequent small edits, try JSON Lines.
+
+```js
+import Chainson from 'chainson';
+
+const db = await Chainson.open('save', { format: 'jsonl' });
+try {
+  await db.setMany({ 'player.level': 4, 'player.coins': 120 });
+} finally {
+  await db.close();
+}
+```
+
+This uses a separate `save.jsonl` file. No data moves automatically. Only one instance can open it at a time. Always close it to release the lock. JSONL checks the whole previous file, writes changed keys and periodically compacts the log. An interrupted write can require restoring a backup. Read the [storage guide](https://chainson.js.org/docs/storage/#json-lines) for trade-offs.
+
+## Integrity and recovery
+
+Chainson writes a SHA-256 checksum on every save. Existing files without a checksum stay readable. Upgrade all writers together. Older releases may reject newly created files and can leave stale checksums on older files.
 
 ```js
 const db = await Chainson.open('settings', { history: 'change', autoRestore: true });

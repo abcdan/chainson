@@ -25,7 +25,7 @@ export class FileValidator {
     yield* this.checkAccess(constants.R_OK, NoReadPermissions);
     yield* this.checkAccess(constants.W_OK, NoWritePermissions);
     const text = yield* read(file);
-    if (text || this.options.autoRestore) return text;
+    if (text || this.options.autoRestore || this.options.format === 'jsonl') return text;
     if (this.options.initializeEmpty === false) throw new Error('Empty chainfile');
     const initial = createChainfile(this.options.includeSuccess);
     yield* storeToDisk(file, initial, text, this.options, true);

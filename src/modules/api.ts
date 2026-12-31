@@ -5,6 +5,10 @@ export class AsyncDatabase {
   /** @hidden */
   constructor(private readonly db: Operations) {}
 
+  public close() {
+    return this.db.close();
+  }
+
   public verify() {
     return this.db.verify();
   }
