@@ -1,0 +1,49 @@
+name: Share a project
+description: Show how you use Chainson and optionally offer it for the showcase.
+title: "[Showcase] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Share only information you can publish. Leave out personal data, credentials, private paths and database contents.
+  - type: input
+    id: project
+    attributes:
+      label: Project name
+      placeholder: My command line tool
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Public project or demo URL
+      description: A public repository, demo or write-up helps us try the project.
+      placeholder: https://github.com/owner/project
+  - type: textarea
+    id: use
+    attributes:
+      label: What does Chainson remember between runs?
+      description: Describe a real workflow. Include the runtime and storage format if you know them.
+    validations:
+      required: true
+  - type: dropdown
+    id: origin
+    attributes:
+      label: Which example helped you get started?
+      options:
+        - CLI settings
+        - Game saves
+        - Resumable scripts
+        - Comparing lowdb
+        - Something else
+        - No example
+  - type: dropdown
+    id: permission
+    attributes:
+      label: May we feature your project?
+      description: Your answer applies to the project name, a short description and your public link. Images and quotes require separate permission.
+      options:
+        - "No, keep this in the issue tracker"
+        - "Yes, you may feature it on chainson.js.org"
+    validations:
+      required: true

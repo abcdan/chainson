@@ -136,12 +136,18 @@ function link(demo, illustrate) {
 export function showcaseLinks() {
   return `<div class="more-demos">${demos.map((d) => link(d, false)).join('')}</div>`;
 }
+const share = `<section class="share-project">
+  <h2>What did you build?</h2>
+  <p>Tell us what your project remembers between runs. You decide whether we can feature it here.</p>
+  <a class="primary" href="${repo}/issues/new?template=showcase.yml">Share a project in a public GitHub issue ${icon('external')}</a>
+</section>`;
 function directory() {
   return `<div class="wrap showcases">
     <div class="show-lead"><h1>Chainson in use</h1>
     <p>Three small programs you can take apart. Each one saves something, quits, and reads it back on the next run.</p></div>
     ${demos.map((d) => link(d, true)).join('')}
     <div class="show-end"><a href="/examples/">More code examples ${icon('arrow')}</a><a href="/benchmarks/">Compare save times ${icon('arrow')}</a></div>
+    ${share}
   </div>`;
 }
 function showcase(d, code, runs) {
@@ -188,6 +194,7 @@ function showcase(d, code, runs) {
       .filter((x) => x !== d)
       .map((x) => link(x, false))
       .join('')}</div>
+    ${share}
   </div>`;
 }
 export function buildShowcases(write, search, version) {
