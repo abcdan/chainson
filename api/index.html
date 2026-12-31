@@ -112,12 +112,13 @@ console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class
 <tr>
 <td><code>kind: 'number'</code></td>
 <td>Finite numbers</td>
-<td><code>top(limit, group?)</code>, <code>countAtLeast(minimum, group?)</code>, <code>totals()</code></td>
+<td><code>get(key)</code>, <code>sum(keys)</code>, <code>top(limit, group?)</code>, <code>countAtLeast(minimum, group?)</code>, <code>totals()</code></td>
 </tr>
 </tbody>
 </table>
 <p>Text matching is case sensitive. An empty fragment counts all indexed strings. One character scans the strings. Longer searches use adjacent pairs to narrow the matches. <code>keys()</code> returns a new array of matching database keys. Match order can change as records change.</p>
-<p>Numeric indexes support <code>groupBy</code> with a scalar field. Records missing that field are excluded. Omit the query's group to search all groups. <code>top</code> returns keys in descending numeric order with ties broken by ascending key. <code>totals</code> returns pairs of group and sum. An ungrouped total uses <code>undefined</code> as its group.</p>
+<p>Numeric indexes keep the saved number for each matching key. <code>get(key)</code> returns that number or <code>undefined</code> when the record is missing or excluded. <code>sum(keys)</code> adds the numbers for an array of keys in order, counting repeats and skipping missing or excluded records.</p>
+<p>Use <code>groupBy</code> with a scalar field to split a numeric index into groups. Records missing that field are excluded. Omit the query's group to search all groups. <code>top</code> returns keys in descending numeric order with ties broken by ascending key. <code>totals</code> returns pairs of group and sum. An ungrouped total uses <code>undefined</code> as its group.</p>
 <p><strong>When results change.</strong> A successful write updates the index. Pending changes and unsaved edits through <code>get</code> or <code>full</code> stay out until saved. Undo, <code>forceStore</code> and reload rebuild active indexes. A failed save leaves the previous committed results intact. Call <code>dispose()</code> to stop maintaining an index. Closing the database disposes all of them.</p>
 <p><strong>Cost.</strong> The first index reads a detached copy of committed records from memory. Active indexes share it. Text indexes also store lists of keys for character pairs. Numeric indexes keep sorted arrays, so an update can shift many entries. Indexes add no files or bytes to the JSONL log. Recreate them after reopening. For an occasional search, <a href="/docs/search/">iterate over the records</a> instead.</p>
 <h2 id="full">full</h2>

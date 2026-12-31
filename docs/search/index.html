@@ -68,6 +68,8 @@ names.<span class="fn">countContaining</span>(<span class="str">'Mi'</span>); <s
   groupBy: <span class="str">'level'</span>,
 });
 
+coins.<span class="fn">get</span>(<span class="str">'p1'</span>);           <span class="comment">// 40</span>
+coins.<span class="fn">sum</span>([<span class="str">'p1'</span>, <span class="str">'p3'</span>]);   <span class="comment">// 60</span>
 coins.<span class="fn">top</span>(<span class="num">2</span>);              <span class="comment">// ['p2', 'p1']</span>
 coins.<span class="fn">countAtLeast</span>(<span class="num">30</span>);    <span class="comment">// 2</span>
 coins.<span class="fn">countAtLeast</span>(<span class="num">30</span>, <span class="num">8</span>); <span class="comment">// 1 player at level 8</span>
