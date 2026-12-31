@@ -1,3 +1,4 @@
+import { chart } from './benchmarks.mjs';
 import { copy, icon, highlight } from './ui.mjs';
 
 export const examples = [
@@ -13,16 +14,19 @@ console.log(await db.get('theme')); // dark`,
     'dark',
   ],
   [
-    'Nested keys',
+    'Game save',
     `import Chainson from 'chainson';
 
-const db = await Chainson.open('settings');
+const db = await Chainson.open('save');
 
-await db.set('editor.size', 14);
-await db.set('editor.wrap', true);
+await db.set('slot1.checkpoint', {
+  level: 4,
+  coins: 120
+});
 
-console.log(await db.get('editor.size')); // 14`,
-    '14',
+console.log(await db.get('slot1.checkpoint.level')); // 4`,
+    '4',
+    'save.json',
   ],
   [
     'Undo a write',
@@ -42,7 +46,7 @@ console.log(await db.get('theme')); // dark`,
 ];
 
 function pane(filename, programs) {
-  return `<section class="editor"><h2>${icon(filename === 'app.mjs' ? 'code' : 'file')}${filename}${copy}</h2>
+  return `<section class="editor"><h2>${icon(filename === 'app.mjs' ? 'code' : 'file')}${filename === 'app.mjs' ? filename : examples.map(([, , , file = 'settings.json'], i) => `<span data-panel="${i}" ${i ? 'hidden' : ''}>${file}</span>`).join('')}${copy}</h2>
  ${programs.map((program, i) => `<pre data-panel="${i}" ${i ? 'hidden' : ''}><code>${highlight(program)}</code></pre>`).join('')}</section>`;
 }
 
@@ -50,7 +54,7 @@ export function home(version, outputs, disks) {
   return `<div class="wrap">
  <section class="intro">
  <div><h1>Chainson</h1>
- <p>A JSON file database for Node.js and Bun.<br>Read and write keys with a Map-style API.</p>
+ <p>Simple JSON storage for Node.js and Bun.<br>For configs, game saves and small projects.</p>
  <div class="actions">
  <button class="install" data-command="npm install chainson" title="Copy install command"><span>$</span> npm install chainson ${icon('copy')}${icon('check')}</button>
  <a class="primary" href="/docs/">Getting started ${icon('arrow')}</a></div></div>
@@ -69,9 +73,9 @@ export function home(version, outputs, disks) {
  )}${pane('settings.json', outputs)}</div>
  <p class="note">Each example starts with an empty directory. Chainson adds <a href="/api/options/#includesuccess"><code>chainsuccess</code></a> to new files by default.</p>
  </section>
- <section class="fit"><h2>When to use Chainson</h2>
- <p>For a CLI config, a local cache or a small personal project, you can keep the whole database in one file. Chainson has no runtime dependencies.</p>
- <p>Every instance loads the file into memory and rewrites it on each save. If several processes need to write at once, read about <a href="/docs/storage/">locking and stale writes</a> before choosing Chainson.</p>
- <p>Using an alpha version? Check how <a href="/docs/migration/">v${version} handles dotted keys</a> before upgrading.</p></section>
+ <section class="fit"><div><h2>When to use Chainson</h2>
+ <p>Save a <a href="/examples/#save-a-game-checkpoint">game checkpoint</a>, remember a CLI preference or keep track of the last file your script processed. You get a Map-style API, one local JSON file and zero runtime dependencies.</p>
+ <p>Chainson prioritizes ease of use over high performance. It loads the file into memory and rewrites it on every save. Keep frame-by-frame updates in memory. For frequent writes, consider SQLite.</p>
+ <p>Using an alpha version? Check how <a href="/docs/migration/">v${version} handles dotted keys</a> before upgrading.</p></div>${chart()}</section>
  </div>`;
 }
