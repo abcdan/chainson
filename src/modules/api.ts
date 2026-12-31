@@ -34,6 +34,11 @@ export class AsyncDatabase {
     await this.flush();
   }
 
+  public async setMany(values: Map<string, unknown> | Record<string, unknown>) {
+    this.db.setMany(values);
+    await this.flush();
+  }
+
   public async update(key: string, value: any) {
     this.db.update(key, value);
     await this.flush();

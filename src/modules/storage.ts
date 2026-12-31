@@ -1,3 +1,4 @@
+import { removed } from './parser';
 import { seal } from './integrity';
 import { Chainfile } from '../models/chainfile';
 import { Options } from '../models/options';
@@ -6,10 +7,16 @@ import { archive } from './history';
 import { create, read, remove, rename, stat } from './io';
 import { locked } from './lock';
 
-export function serialize(data: Chainfile): string {
-  return seal(
-    stringify({ ...data, checksum: undefined, chain: Object.fromEntries(data.chain), updatedAt: new Date() }),
-  );
+export function serialize(data: Chainfile, patch?: Map<string, any>): string {
+  // Avoid cloning the whole Map before each write. Null prototypes keep "__proto__" a normal key.
+  const chain = Object.create(null);
+  for (const [key, value] of data.chain) chain[key] = value;
+  if (patch)
+    for (const [key, value] of patch) {
+      if (value === removed) delete chain[key];
+      else chain[key] = value;
+    }
+  return seal(stringify({ ...data, checksum: undefined, chain, updatedAt: new Date() }));
 }
 
 export function storeToDisk(file: string, snapshot: string, expected: string, options: Options, repair = false) {

@@ -75,12 +75,12 @@ export class ChainQueue {
     }
   }
 
-  public add(data: Chainfile) {
+  public add(data: Chainfile, patch?: Map<string, any>) {
     if (this.reloading) throw new Error('Reload in progress');
     if (this.failure) throw this.failure;
     let snapshot: string;
     try {
-      snapshot = serialize(data);
+      snapshot = serialize(data, patch);
       if (this.blocking) {
         runSync(storeToDisk(this.file, snapshot, this.revision, this.options));
         this.revision = snapshot;
