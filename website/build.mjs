@@ -142,7 +142,7 @@ function build(page, index) {
   write(path + 'index.html', layout({ path, title: title + ' · Chainson', description, content }));
 }
 fs.cpSync('website/static', join(root, 'static'), { recursive: true });
-for (const name of ['results', 'bursts', 'workloads'])
+for (const name of ['results', 'bursts', 'workloads', 'index-memory'])
   write('benchmarks/' + name + '.json', fs.readFileSync('benchmarks/storage/' + name + '.json'));
 write('CNAME', 'chainson.js.org\n');
 write('.nojekyll', '');
