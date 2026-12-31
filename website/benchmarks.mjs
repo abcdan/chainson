@@ -11,7 +11,7 @@ function median(samples, batches = settings.batches) {
   const mid = Math.floor(sorted.length / 2);
   return (sorted[mid] + sorted[sorted.length - 1 - mid]) / 2;
 }
-const names = ['2.0 JSONL', '1.2 JSON', 'lowdb', 'SQLite', 'Plain JSON'];
+const names = ['Chainson', 'lowdb', 'SQLite', 'Plain JSON'];
 const sizes = [100, 2000];
 const rows = names.map((name) => ({
   name,
@@ -31,16 +31,16 @@ export function chart() {
    .map(
      ({ name, times }) => `<div class="measurement"><span>${escape(name)}</span>
  <div aria-hidden="true"><i style="--small:${(100 * times[0].write) / max}%;--large:${(100 * times[1].write) / max}%"></i></div>
- ${times.map(({ write }) => `<b>${write.toFixed(2)} ms</b>`).join('')}</div>`,
+ ${times.map(({ write }) => `<b>${write.toFixed(3)} ms</b>`).join('')}</div>`,
    )
    .join('')}
- <p>Chainson 2.0 uses JSONL. The JSON row is the older 1.2 release. Median blocking save on Node.js, one writer. <a href="/benchmarks/">See results and method</a></p></figure>`;
+ <p>Median time for one blocking save on Node.js with a single writer. <a href="/benchmarks/">See results and method</a></p></figure>`;
 }
 function table(data, size, sync) {
   const selected = data.filter((row) => row.size === size);
   assert.deepEqual(
     selected.map((row) => row.name),
-    sync ? names : names.slice(0, 3),
+    sync ? names : names.slice(0, 2),
   );
   const ms = (samples) => (median(samples) / 1000).toFixed(3);
   const mean = (samples) => (samples.reduce((total, x) => total + x, 0) / samples.length / 1000).toFixed(3);
@@ -59,6 +59,26 @@ function table(data, size, sync) {
   ].join('\n');
 }
 
+function burstTable() {
+  const { settings, results } = JSON.parse(readFileSync('benchmarks/storage/bursts.json'));
+  const labels = {
+    serial: 'One await per key',
+    concurrent8: '8 queued saves',
+    concurrent16: '16 queued saves',
+    concurrent32: '32 queued saves',
+    setMany: '16 keys per setMany',
+  };
+  return [
+    '| How the 128 changes were saved | Median (ms) | Mean (ms) |',
+    '| --- | ---: | ---: |',
+    ...Object.entries(labels).map(([method, label]) => {
+      const row = results.find((item) => item.version === 'local' && item.method === method);
+      const mean = row.ms.reduce((sum, n) => sum + n, 0) / settings.rounds;
+      return '| ' + label + ' | ' + median(row.ms, settings.rounds).toFixed(2) + ' | ' + mean.toFixed(2) + ' |';
+    }),
+  ].join('\n');
+}
+
 export function benchmarkPage(text) {
   const tables = sizes
     .map((size) =>
@@ -71,8 +91,11 @@ export function benchmarkPage(text) {
       ].join('\n\n'),
     )
     .join('\n\n');
-  const environment = `Chainson ${report.chainson} and ${report.previous}, lowdb ${report.lowdb} and SQLite ${report.sqlite} on Node.js ${report.node}, ${report.platform}, ${report.cpu}. Recorded ${report.date.slice(0, 10)}.`;
-  return text.replace('{{results}}', tables).replace('{{environment}}', environment);
+  const environment = `Measured on Node.js ${report.node}, ${report.platform}, ${report.cpu}. Recorded ${report.date.slice(0, 10)}.`;
+  return text
+    .replace('{{results}}', tables)
+    .replace('{{bursts}}', burstTable())
+    .replace('{{environment}}', environment);
 }
 
 export function comparisonTable() {
@@ -85,7 +108,7 @@ export function comparisonTable() {
     '| --- | ---: | ---: | ---: |',
     ...sizes.flatMap((size) =>
       names
-        .slice(0, 3)
+        .slice(0, 2)
         .map(
           (name) =>
             `| ${name} | ${size.toLocaleString('en-US')} | ${values(report.results, size, name)} | ${values(report.asyncResults, size, name)} |`,

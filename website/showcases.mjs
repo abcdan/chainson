@@ -192,12 +192,12 @@ function showcase(d, code, runs) {
     ${share}
   </div>`;
 }
-export function buildShowcases(write, search, version) {
+export function buildShowcases(write, search) {
   const paths = [];
   function render(path, title, description, content, body) {
     paths.push(path);
     search.push({ title, url: path, group: 'Showcases', body: description + ' ' + body });
-    write(path + 'index.html', layout({ path, title: title + ' · Chainson', description, content, version }));
+    write(path + 'index.html', layout({ path, title: title + ' · Chainson', description, content }));
   }
   render(
     hub,

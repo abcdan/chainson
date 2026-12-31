@@ -6,7 +6,7 @@ If you want a plain JSON document that other tools can read and write, [lowdb](h
 
 Choose Chainson if you want to get and set keys, group changes into an undoable save, or verify a file before reading it. Chainson stores a snapshot and a log of changes linked by SHA-256 checksums. The file format is different. Pointing Chainson directly at a lowdb document won't convert it.
 
-| Task | lowdb 7 | Chainson 2.0 |
+| Task | lowdb | Chainson |
 | --- | --- | --- |
 | Read an optional key | `db.data.theme` | `has('theme')` then `get('theme')` |
 | Change several keys | Edit the object, then `write()` | `setMany(changes)` |
@@ -23,7 +23,7 @@ Both libraries keep data in memory. For several writers, transactions across rec
 
 Times are milliseconds per single-key save, measured on the same host with one writer. Each cell shows the median of 30 batch averages. The blocking and promise APIs ran separately. Setup, open and close are excluded.
 
-The 1.2 JSON row measures the previous release’s default writer. Chainson 2 uses JSONL exclusively. It holds a lock for the entire session, writes changed keys and periodically compacts. An interrupted append can require restoring a backup.
+Chainson saves data as JSON Lines. It holds a lock for the entire session, writes changed keys and periodically compacts. An interrupted append can require restoring a backup.
 
 Read the [full benchmark and averages](/benchmarks/) for grouped changes, differing guarantees, raw measurements and reproduction steps.
 

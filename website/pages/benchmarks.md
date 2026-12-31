@@ -1,21 +1,28 @@
-Chainson 2 uses JSON Lines for everything from a CLI setting to a game checkpoint. Save related changes together and keep frame-by-frame updates in memory.
+Compare local storage for small projects, from a single setting to a game checkpoint. Save related changes together and keep frame-by-frame updates in memory.
 
 ## How fast is a save?
 
-At 2,000 keys, a single blocking change took **0.130 ms with Chainson 2** and **0.846 ms with lowdb** in this run. That’s about 6.5× faster. Awaiting a save took 0.804 ms versus 1.973 ms, about 2.5× faster. The previous default in Chainson 1.2 took 1.783 ms blocking and 5.459 ms awaited.
+With 2,000 keys, the median blocking save took **0.055 ms with Chainson** and **0.695 ms with lowdb**. Awaiting a save took 0.210 ms and 1.054 ms respectively. The mean includes occasional full rewrites. File size, hardware and the guarantees a database provides all affect these numbers.
 
-These are medians of 30 batch averages on one machine. Occasional full rewrites make the **mean** especially useful. The mean blocking save for Chainson 2 was 0.235 ms versus 0.939 ms for lowdb at 2,000 keys. At 100 keys, lowdb had the lower mean for a blocking group of 16 edits.
-
-All save times are milliseconds. **Save** changes one integer. **16 keys** changes 16 integers in one save. Both columns show the median, followed by their mean. **Read** shows the median lookup in microseconds (µs). Lower is faster.
+All save times are milliseconds. **Save** changes one integer. **16 keys** changes 16 integers in one save. The tables show the median of 30 batch averages followed by their mean. **Read** shows the median lookup in microseconds (µs). Lower is faster.
 
 {{results}}
 
 [Comparing Chainson and lowdb? Try a verified copy of your data.](/compare/lowdb/)
 
+## Saving many changes
+
+When a game finishes a level, it may need to update dozens of counters. These rows measure the **total time for 128 updates** in a file with 2,000 keys. Each row makes the same edits.
+
+{{bursts}}
+
+Use `setMany` for one undoable save. Independent calls made with `Promise.all` can share a disk write and still keep separate undo steps. A shared write can fail for the whole group. If one change depends on a successful save, await that save first.
+
+This separate run used two warmups and 32 measured rounds. Each round of individual or queued calls includes a compaction. With `setMany`, the 32 rounds include two compactions in total. History and undo were off. [Download the burst measurements](/benchmarks/bursts.json).
+
 ## What each operation includes
 
-- **2.0 JSONL** is the current Chainson release. It keeps an exclusive lock for the open session. Each save checks the owner and previous file, then writes changed top-level keys and a linked checksum. Automatic compactions are included. Reopening requires replay. An interrupted append can require a backup.
-- **1.2 JSON** uses the separately installed 1.2.0 package for comparison. That writer locks on each save and checks the previous file. It serializes, checksums and replaces the whole file. Both releases use in-memory Maps, update existing keys and use [setMany](/api/#setmany) for groups. File history and undo are off.
+- **Chainson** holds an exclusive lock for the open session. Each write checks the owner and previous file, then saves changed top-level keys and a linked checksum. Automatic compactions are included. Reopening requires replay. An interrupted append can require a backup.
 - **lowdb** reads from a JavaScript object. Its JSONFile and JSONFileSync adapters write formatted JSON to a temporary file and rename it. A group uses Object.assign followed by one write.
 - **SQLite** uses Node’s DatabaseSync with prepared statements, a text primary key, DELETE journaling and FULL synchronization. It commits each individual update or group as one transaction. Reads include a SQL query.
 - **Plain JSON** reads from an object and overwrites the file with compact JSON using writeFileSync. It has no lock, checksum or atomic replacement.
@@ -34,7 +41,7 @@ Chainson keeps SHA-256 compatible with existing files. On a 109-byte test string
 
 One process, one writer and a separate temporary file per option on a Linux overlay filesystem. All use the same string keys and integer values. We exclude setup, first-open migration, opening, closing and seeding. Each round includes 20,000 lookups for blocking APIs, 16 individual saves and four grouped saves. Adapter order rotates. The promise run awaits each save in sequence. Three warm-up rounds precede 30 measured rounds. Each JSONL run includes five automatic compactions during measurement.
 
-The script checks every read sum and reopens every file to compare all final values. This run measures latency on one host. It doesn’t test concurrent writers, power loss or sustained throughput. The [earlier JSONL prototype](https://github.com/abcdan/chainson/blob/v1.2.0/benchmarks/storage/jsonl.js) used a different format and lacked compaction. These tables use the released code.
+The script checks every read sum and reopens every file to compare all final values. This run measures latency on one host. It doesn’t test concurrent writers, power loss or sustained throughput. The [earlier JSONL prototype](https://github.com/abcdan/chainson/blob/v1.2.0/benchmarks/storage/jsonl.js) used a different format and lacked compaction. The tables use the released storage engine.
 
 ## Run it yourself
 
@@ -45,6 +52,7 @@ npm ci
 npm run build
 npm ci --prefix benchmarks/storage
 node benchmarks/storage/run.js
+node benchmarks/storage/bursts.js
 ```
 
 [Download all measured batches](/benchmarks/results.json) or [inspect the source and lockfile](https://github.com/abcdan/chainson/tree/master/benchmarks/storage).

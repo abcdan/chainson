@@ -60,7 +60,7 @@ saved.closeSync();
 
 For CommonJS, use `const Chainson = require('chainson')` and wrap the awaited
 calls in an async function. TypeScript declarations are included.
-To pin a specific release, use a package specifier such as `chainson@2.0.0`.
+To pin a specific release, use a package specifier such as `chainson@2.0.1`.
 The `next` tag is reserved for prereleases and can point to an older version.
 
 - `await Chainson.open(path, options)` uses asynchronous file I/O. Await writes before relying on them. Reads reflect the in-memory state, which may include queued changes.
@@ -93,7 +93,9 @@ try {
 }
 ```
 
-This opens `save.jsonl`. Only one instance can open it at a time. Always close it to release the lock. JSONL checks the whole previous file, writes changed keys and periodically compacts the log. An interrupted write can require restoring a backup. Read the [storage guide](https://chainson.js.org/docs/storage/#json-lines) for trade-offs.
+Use `setMany` to save related changes with one undo step. For independent changes, queued calls can share a disk write and still keep separate undo steps. Calls that share a write also share its failure. Await each save separately if the next one depends on it. File history disables automatic grouping.
+
+The example opens `save.jsonl`. Only one instance can open it at a time. Always close it to release the lock. JSONL checks the whole previous file, writes changed keys and periodically compacts the log. An interrupted write can require restoring a backup. Read the [storage guide](https://chainson.js.org/docs/storage/#json-lines) for trade-offs.
 
 ## Integrity and recovery
 

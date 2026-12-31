@@ -1,4 +1,4 @@
-Chainson 2.0 uses JSON Lines for every database. Open the same base path to migrate a supported JSON file once. Existing 1.2 JSONL files open directly.
+Chainson uses JSON Lines for every database. Open the same base path to migrate a supported JSON file once. Existing 1.2 JSONL files open directly.
 
 ## Before upgrading
 

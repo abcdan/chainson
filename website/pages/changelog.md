@@ -1,5 +1,11 @@
 Release highlights and migration notes. Install the stable version with npm install chainson.
 
+## 2.0.1
+
+Queued writes can share one append. Each change keeps its checksum link and undo step. Chainson reuses committed bytes for file checks and compacts a log without rebuilding the in-memory Map. New files keep the 2.0.0 format. No data migration is needed from 2.0.0.
+
+[Write benchmarks](/benchmarks/#saving-many-changes) · [GitHub release](https://github.com/abcdan/chainson/releases/tag/v2.0.1)
+
 ## 2.0.0
 
 JSON Lines is now the only storage format. [First-open migration](/docs/migration/) imports recognized legacy JSON, checks the new log and keeps the original. Existing 1.2 JSONL logs open directly. Close the instance before opening the same file again. Remove JSON format selection, empty-file initialization and merge recovery. New history archives use JSONL.

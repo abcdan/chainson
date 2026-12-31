@@ -54,7 +54,7 @@ function pane(filename, programs) {
  ${programs.map((program, i) => `<pre data-panel="${i}" ${i ? 'hidden' : ''}><code>${highlight(program)}</code></pre>`).join('')}</section>`;
 }
 
-export function home(version, outputs, disks) {
+export function home(outputs, disks) {
   return `<div class="wrap">
  <section class="intro">
  <div><h1>Chainson</h1>
@@ -81,6 +81,6 @@ export function home(version, outputs, disks) {
  <section class="fit"><div><h2>When to use Chainson</h2>
  <p>Save a <a href="/showcases/game-saves/">game checkpoint</a>, remember a CLI preference or keep track of the last file your script processed. You get a Map-style API, one local JSON Lines file and zero runtime dependencies.</p>
  <p>Chainson prioritizes ease of use over high performance. Keep frame-by-frame updates in memory. Save checkpoints in <a href="/docs/storage/#json-lines">JSON Lines</a> from one process. For concurrent writers, consider SQLite.</p>
- <p>Coming from 1.x? See how <a href="/docs/migration/">v${version} migrates JSON files</a> on first open.</p></div>${chart()}</section>
+ <p>Have an older save? See how <a href="/docs/migration/">Chainson imports it</a> on first open.</p></div>${chart()}</section>
  </div>`;
 }

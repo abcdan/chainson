@@ -12,14 +12,13 @@ import { layout, icon, copy, escape, highlight, origin, repo } from './ui.mjs';
 import { benchmarkPage, comparisonTable } from './benchmarks.mjs';
 import { home, examples } from './home.mjs';
 
-const { version } = JSON.parse(fs.readFileSync('package.json'));
 const pages = [
   ['Start here', 'Getting started', '/docs/', 'start'],
   ['Start here', 'Keys and values', '/docs/keys/', 'keys'],
   ['Start here', 'Choosing an API', '/docs/modes/', 'modes'],
   ['Guides', 'Storage and locking', '/docs/storage/', 'storage'],
   ['Guides', 'Backups and recovery', '/docs/recovery/', 'recovery'],
-  ['Guides', 'Upgrading to 2.0', '/docs/migration/', 'migration'],
+  ['Guides', 'Migrating JSON files', '/docs/migration/', 'migration'],
   ['Reference', 'API reference', '/api/', 'api'],
   ['Reference', 'Options', '/api/options/', 'options'],
   ['Resources', 'Examples', '/examples/', 'examples'],
@@ -125,10 +124,11 @@ function build(page, index) {
  <a class="next" href="${next.path}">${next.title} ${icon('arrow')}</a></article>
  <aside class="outline"><strong>On this page</strong>${outline.map(({ label, id }) => `<a href="#${id}">${escape(label)}</a>`).join('')}
  <a class="edit" href="${repo}/edit/master/website/pages/${file}.md">Edit on GitHub ${icon('external')}</a></aside></div>`;
-  write(path + 'index.html', layout({ path, title: title + ' · Chainson', description, content, version }));
+  write(path + 'index.html', layout({ path, title: title + ' · Chainson', description, content }));
 }
 fs.cpSync('website/static', join(root, 'static'), { recursive: true });
-write('benchmarks/results.json', fs.readFileSync('benchmarks/storage/results.json'));
+for (const name of ['results', 'bursts'])
+  write('benchmarks/' + name + '.json', fs.readFileSync('benchmarks/storage/' + name + '.json'));
 write('CNAME', 'chainson.js.org\n');
 write('.nojekyll', '');
 write(
@@ -138,12 +138,11 @@ write(
     title: 'Chainson · A database in one JSON Lines file',
     description:
       'Save local data in a JSON Lines file with a Map API, automatic writes, backups and undo. Zero runtime dependencies for Node.js and Bun.',
-    version,
-    content: home(version, outputs, fs.readFileSync('website/static/disks.svg', 'utf8')),
+    content: home(outputs, fs.readFileSync('website/static/disks.svg', 'utf8')),
   }),
 );
 pages.forEach(build);
-const showcasePaths = buildShowcases(write, search, version);
+const showcasePaths = buildShowcases(write, search);
 
 // Keep the hand-written reference in sync with the public declarations.
 for (const name of ['index', 'modules/api', 'modules/sync-api', 'modules/operations', 'models/options']) {
@@ -174,7 +173,6 @@ write(
     path: '/404.html',
     title: 'Page not found · Chainson',
     description: 'Find your way back to Chainson.',
-    version,
     content: `<section class="intro wrap"><div><div class="label">404</div><h1>Page not found</h1><a class="primary" href="/docs/">Back to docs ${icon('arrow')}</a></div></section>`,
   }),
 );

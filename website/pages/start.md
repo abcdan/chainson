@@ -22,7 +22,7 @@ yarn add chainson
 
 With Yarn 4 Plug’n’Play, run `yarn config set pnpEnableEsmLoader true` before installing to enable Yarn’s experimental ES module loader. Skip this step if Yarn uses the node-modules linker.
 
-Upgrading an existing app? Stop all writers and back up the old files first. Chainson 2 automatically [migrates recognized JSON files](/docs/migration/) on the first open.
+Upgrading an existing app? Stop all writers and back up the old files first. Chainson automatically [migrates recognized JSON files](/docs/migration/) on the first open.
 
 ## Save a record
 
