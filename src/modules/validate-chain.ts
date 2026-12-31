@@ -1,3 +1,4 @@
+import { checkIntegrity } from './integrity';
 import { general } from '../configs/general';
 import { Chainfile } from '../models/chainfile';
 import { parse } from './codec';
@@ -12,7 +13,10 @@ function checkVersion(version: string) {
   // The supported alpha range must not depend on the stable package's patch number.
   if (
     typeof version === 'string' &&
-    (/^0\.0\.([1-9]|1[0-8])-a$/.test(version) || version === '1.0.0' || version === general.version)
+    (/^0\.0\.([1-9]|1[0-8])-a$/.test(version) ||
+      version === '1.0.0' ||
+      version === '1.1.0' ||
+      version === general.version)
   )
     return;
   throw new VersionError('Unsupported chainfile version: ' + version);
@@ -29,6 +33,7 @@ export function inspect(text: string) {
   if (envelope.version !== undefined) checkVersion(envelope.version);
   if (envelope.encoding !== undefined && envelope.encoding !== 'maps-v1')
     throw new VersionError('Unknown chainfile encoding');
+  const verified = checkIntegrity(envelope);
   if (envelope.paths !== undefined && typeof envelope.paths !== 'boolean') throw new Error('Invalid paths setting');
   const raw = parse(text, envelope);
   if (!record(raw)) throw new Error('Invalid chainfile');
@@ -50,5 +55,5 @@ export function inspect(text: string) {
     updatedAt: updated || created || new Date(),
     chain: new Map(Object.entries(raw.chain)),
   };
-  return { data, repaired: !created || !updated || !raw.version };
+  return { data, verified, repaired: !created || !updated || !raw.version };
 }

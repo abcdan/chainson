@@ -1,5 +1,37 @@
 Undo, file history and automatic recovery solve different problems. All three are opt-in.
 
+## Check file integrity
+
+Chainson 1.1 writes a SHA-256 checksum over the encoded JSON document, excluding the top-level `checksum` field. It covers values, nested Maps, metadata and undo history. Whitespace changes are harmless to the hash. Reordering keys can change it. A checksum detects accidental damage. Anyone with write access can recompute it.
+
+On open, Chainson checks the hash before decoding the data. A 1.1 file with a missing or incorrect checksum raises `CHAINSON_INTEGRITY` by default. With `autoRestore: true`, a checksum failure requires a backup with a valid checksum. Even in merge mode, Chainson replaces damaged data instead of combining it with a good snapshot. It keeps the original nonempty file as a sibling `.bak`. Without a valid backup the open fails.
+
+Earlier versions can lack a checksum. The next save adds one while preserving the original file version. You can explicitly save an older file with `await db.forceStore()` after checking its contents. A checksum added today cannot reveal earlier damage.
+
+## Refresh a running instance
+
+Use [verify](/api/#verify) to check the file without changing it. A stale result means a different revision is on disk. Call [reload](/api/#reload) to refresh the instance or apply the configured recovery policy. These checks happen on demand. Reads still use memory.
+
+```js demo
+import Chainson from 'chainson';
+
+const db = await Chainson.open('settings', {
+  history: 'change',
+  autoRestore: true
+});
+
+let refresh;
+try {
+  refresh = (await db.verify()) === 'stale';
+} catch (error) {
+  if (error.code !== 'CHAINSON_INTEGRITY') throw error;
+  refresh = true;
+}
+if (refresh) await db.reload();
+```
+
+If a write fails because another instance saved first, reload and inspect the new values before deciding whether to retry. Reload discards unsaved direct Map edits. Restoration can lose the latest write because history records the preceding revision.
+
 ## Undo an edit
 
 Set `undoLimit` on each open to keep recording previous states in the chainfile. `undo()` returns false when no snapshots remain. Undo does not create another undo entry.
@@ -31,7 +63,7 @@ This example archives at most once every five minutes during writes. There is no
 
 ## Repair metadata
 
-By default, Chainson fills missing version or timestamp metadata if the data is readable. It keeps the original nonempty file in a sibling `.bak` file. Set `repair: false` to reject repairs and automatic restoration. Use `initializeEmpty: false` to reject a zero-byte file when automatic restoration is off.
+For older files without a checksum, Chainson fills missing version or timestamp metadata if the data is readable. It keeps the original nonempty file in a sibling `.bak` file. Set `repair: false` to reject repairs and automatic restoration. Use `initializeEmpty: false` to reject a zero-byte file when automatic restoration is off.
 
 ## Restore a snapshot
 

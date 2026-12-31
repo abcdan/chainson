@@ -3,16 +3,26 @@ import { record } from './validate-chain';
 import { edit, lookup } from './parser';
 import { LinkAlreadyExists } from '../errors/chain/link-already-exists';
 import { NoLinkFound } from '../errors/chain/no-link';
-import { Chainfile } from '../models/chainfile';
 import { ChainQueue } from './queue';
 
 export class Operations {
   constructor(
-    private readonly data: Chainfile,
     private readonly queue: ChainQueue,
     private readonly undoLimit = 0,
-    private readonly paths = true,
   ) {}
+
+  private get data() {
+    return this.queue.live;
+  }
+  private get paths() {
+    return this.data.paths ?? true;
+  }
+  public verify() {
+    return this.queue.verify();
+  }
+  public reload() {
+    return this.queue.reload();
+  }
 
   public full(): Map<string, any> {
     return this.data.chain;

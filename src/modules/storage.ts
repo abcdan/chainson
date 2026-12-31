@@ -1,3 +1,4 @@
+import { seal } from './integrity';
 import { Chainfile } from '../models/chainfile';
 import { Options } from '../models/options';
 import { stringify } from './codec';
@@ -6,7 +7,9 @@ import { create, read, remove, rename, stat } from './io';
 import { locked } from './lock';
 
 export function serialize(data: Chainfile): string {
-  return stringify({ ...data, chain: Object.fromEntries(data.chain), updatedAt: new Date() });
+  return seal(
+    stringify({ ...data, checksum: undefined, chain: Object.fromEntries(data.chain), updatedAt: new Date() }),
+  );
 }
 
 export function storeToDisk(file: string, snapshot: string, expected: string, options: Options, repair = false) {

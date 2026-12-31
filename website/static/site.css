@@ -291,6 +291,10 @@ h2 {
 .editor {
   min-width: 0;
 }
+.editor pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .editor + .editor {
   border-left: 1px solid var(--line);
 }
