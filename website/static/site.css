@@ -202,7 +202,9 @@ h2 {
   align-items: center;
   padding: 46px 0 52px;
 }
-.intro img {
+.stack {
+  position: relative;
+  aspect-ratio: 460/320;
   width: 37%;
   height: auto;
   margin-right: 3%;
@@ -492,7 +494,7 @@ input:focus-visible {
     border: none;
     padding: 0;
   }
-  .intro img {
+  .stack {
     margin: 0;
     width: 33%;
   }
@@ -526,7 +528,7 @@ input:focus-visible {
   .intro h1 {
     font-size: min(13vw, 74px);
   }
-  .intro img {
+  .stack {
     position: absolute;
     width: min(25%, 130px);
     top: 22px;
@@ -859,5 +861,245 @@ td:first-child {
     padding: 14px;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+}
+
+.disks {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.playback {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 40px;
+  height: 40px;
+  color: var(--muted);
+}
+.playback svg {
+  width: 15px;
+  height: 15px;
+}
+.stack:not(.paused) .playback path:last-child,
+.paused .playback path:first-child {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro h1,
+  .intro p,
+  .actions {
+    animation: arrive 0.5s ease-out backwards;
+  }
+  .intro p {
+    animation-delay: 0.07s;
+  }
+  .actions {
+    animation-delay: 0.14s;
+  }
+  .layer {
+    transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.25, 1.25);
+  }
+  .layer .float {
+    animation:
+      assemble 0.75s var(--start) cubic-bezier(0.16, 0.76, 0.28, 1.13) backwards,
+      hover-disk 4.8s calc(0.75s + var(--start)) ease-in-out infinite;
+  }
+  .base {
+    --start: 0s;
+    --lift: -3px;
+  }
+  .middle {
+    --start: 0.12s;
+    --lift: -12px;
+  }
+  .top {
+    --start: 0.24s;
+    --lift: -23px;
+  }
+  .ground {
+    animation: shadow 4.8s 0.75s ease-in-out infinite;
+  }
+  .guides {
+    animation: arrive 0.4s 0.85s backwards;
+  }
+  .signal {
+    animation: transfer 4.8s 1.15s linear infinite;
+  }
+  .shutter {
+    animation: read-disk 4.8s 1.15s ease-in-out infinite;
+    animation-play-state: var(--disk-state, running);
+  }
+  .paused,
+  .offscreen {
+    --disk-state: paused;
+  }
+  .paused *,
+  .offscreen * {
+    animation-play-state: paused !important;
+  }
+  .editor pre {
+    position: relative;
+    animation: arrive 0.28s ease-out backwards;
+  }
+  .editor + .editor pre {
+    animation-delay: 0.1s;
+  }
+  .editor pre::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: #ff5725;
+    transform-origin: left;
+    animation: write 0.65s ease-out both;
+  }
+  .editor + .editor pre::before {
+    animation-delay: 0.3s;
+  }
+  .primary svg,
+  .choices a svg,
+  .next svg,
+  .brand img {
+    transition: transform 0.25s ease-out;
+  }
+  :is(.primary, .choices a, .next):is(:hover, :focus-visible) svg {
+    transform: translateX(5px);
+  }
+  .brand:hover img {
+    transform: rotate(-9deg);
+  }
+  .done svg:last-child path {
+    stroke-dasharray: 25;
+    animation: tick 0.35s ease-out;
+  }
+  dialog[open] {
+    animation: arrive 0.18s ease-out;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .stack:not(.paused):hover .top {
+    transform: translate(14px, -14px);
+  }
+  .stack:not(.paused):hover .middle {
+    transform: translate(-18px, -8px);
+  }
+}
+@media (max-width: 800px) {
+  .playback {
+    right: -14px;
+    bottom: -12px;
+    width: 32px;
+    height: 32px;
+  }
+  .playback svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+  .playback {
+    display: none;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes assemble {
+  from {
+    opacity: 0;
+    transform: translateY(-56px);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(4px);
+  }
+}
+@keyframes hover-disk {
+  50% {
+    transform: translateY(var(--lift));
+  }
+}
+@keyframes shadow {
+  50% {
+    opacity: 0.68;
+  }
+}
+@keyframes transfer {
+  0%,
+  38% {
+    opacity: 0;
+    stroke-dashoffset: 10;
+  }
+  42%,
+  55% {
+    opacity: 1;
+  }
+  60%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -60;
+  }
+}
+@keyframes read-disk {
+  0%,
+  24%,
+  60%,
+  100% {
+    transform: translateX(0);
+  }
+  34%,
+  50% {
+    transform: translateX(-20px);
+  }
+}
+@keyframes write {
+  0% {
+    transform: scaleX(0);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes tick {
+  from {
+    stroke-dashoffset: 25;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reader header::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 2px;
+      background: #ff5725;
+      transform-origin: left;
+      animation: reading linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+@keyframes reading {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }

@@ -25,9 +25,65 @@ for (const button of all('.copy, .install')) {
     notice = setTimeout(() => (status.textContent = ''), 2100);
   };
 }
+const stack = $('.stack');
+const playback = $('.playback');
+const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+
+if (stack) {
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => stack.classList.toggle('offscreen', !entry.isIntersecting));
+    observer.observe(stack);
+  }
+  const syncMotion = () => {
+    playback.hidden = !motion.matches;
+    if (!motion.matches) for (const animation of stack.getAnimations({ subtree: true })) animation.cancel();
+  };
+  syncMotion();
+  motion.addEventListener?.('change', syncMotion);
+  playback.onclick = () => {
+    const paused = stack.classList.toggle('paused');
+    const label = paused ? 'Play disk animation' : 'Pause disk animation';
+    playback.setAttribute('aria-label', label);
+    playback.title = label;
+    for (const animation of stack.getAnimations({ subtree: true })) {
+      // CSS controls the loop. Pause only the one-shot Web Animations here.
+      if (animation.id !== 'save') continue;
+      if (paused) animation.pause();
+      else animation.play();
+    }
+  };
+}
+
+function saveMotion() {
+  if (!motion.matches || stack.classList.contains('paused') || stack.getBoundingClientRect().bottom <= 0) return;
+  for (const animation of stack.getAnimations({ subtree: true })) {
+    if (animation.id === 'save') animation.cancel();
+  }
+  const guides = $('.guides');
+  guides.animate([{ opacity: 1 }, { opacity: 0, offset: 0.22 }, { opacity: 0, offset: 0.48 }, { opacity: 1 }], {
+    id: 'save',
+    duration: 480,
+  });
+  // The top disk reaches the middle one before the base takes the impact.
+  all('.press', stack).forEach((part, i) => {
+    const distance = [3, 9, 38][i];
+    part.animate(
+      [
+        { transform: 'translateY(0)' },
+        { transform: 'translateY(' + distance + 'px)', offset: 0.34 },
+        { transform: 'translateY(' + -distance * 0.16 + 'px)', offset: 0.69 },
+        { transform: 'translateY(0)' },
+      ],
+      { id: 'save', duration: 570, delay: (2 - i) * 64, easing: 'ease-in-out' },
+    );
+  });
+}
+
 const choices = all('[data-example]');
 for (const button of choices) {
   button.onclick = () => {
+    if (button.getAttribute('aria-pressed') === 'true') return;
+    saveMotion();
     for (const choice of choices) choice.setAttribute('aria-pressed', String(choice === button));
     for (const panel of all('[data-panel]')) panel.hidden = panel.dataset.panel !== button.dataset.example;
   };
