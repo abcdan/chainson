@@ -5,7 +5,7 @@ const { execFileSync } = require('node:child_process');
 const test = require('./setup');
 const Chainson = require('../lib');
 const { replay } = require('../lib/modules/records');
-const { version } = require('../package.json');
+const version = '2.0.0';
 
 const fixture = (file) => fs.readFileSync(join(__dirname, 'fixtures', file), 'utf8');
 const read = (base) => fs.readFileSync(base + '.jsonl', 'utf8');

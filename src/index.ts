@@ -27,7 +27,7 @@ function* initialize(location: string, options: Options, blocking = false) {
     const { data, text, journal } = yield* Journal.open(file, options);
     if (options.paths !== undefined) data.paths = options.paths;
     log(options, file, 'open');
-    return [new ChainQueue(file, text, options, data, blocking, journal), options.undoLimit] as const;
+    return [new ChainQueue(file, Buffer.from(text), options, data, blocking, journal), options.undoLimit] as const;
   } catch (error) {
     log(options, file, 'open', error);
     throw error;
@@ -41,7 +41,8 @@ class Chainson extends Operations {
   }
 
   public static async open(location = 'chainfile', options: Options = {}) {
-    return new AsyncDatabase(new Operations(...(await run(initialize(location, { ...options })))));
+    const args = await run(initialize(location, { ...options }));
+    return new AsyncDatabase(new Operations(...args), args[0]);
   }
 
   public static openSync(location = 'chainfile', options: Options = {}) {

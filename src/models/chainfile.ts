@@ -1,5 +1,5 @@
 export interface Chainfile {
-  // What version of chainson the chain uses (for possible future compatability issues)
+  // Snapshot format, independent of the installed package patch version.
   version: string;
   paths?: boolean;
   encoding?: 'maps-v1';
@@ -12,3 +12,5 @@ export interface Chainfile {
   // The transactions that happened within the chain for undoing
   history?: string[];
 }
+
+export type ChainDocument = Omit<Chainfile, 'chain'> & { chain: Record<string, unknown> };

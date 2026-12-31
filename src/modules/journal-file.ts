@@ -75,7 +75,9 @@ export class JournalFile {
       entry.ino === this.identity.ino &&
       entry.size === expected.length &&
       count === expected.length &&
-      expected.equals(this.buffer.subarray(0, count));
+      expected.equals(this.buffer.subarray(0, count))
+        ? entry
+        : undefined;
     return {
       sync: () => matches(fs.lstatSync(this.file), fs.readSync(this.fd, this.buffer, 0, expected.length, 0)),
       async: async () => {
