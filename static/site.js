@@ -189,3 +189,55 @@ for (const demo of all('.experiment')) {
     };
   }
 }
+
+const workloads = $('.workloads');
+if (workloads) {
+  const operation = $('#workload', workloads);
+  const sizes = all('input[name=players]', workloads);
+  const stats = all('input[name=stat]', workloads);
+  const url = new URL(location.href);
+  for (const [name, options] of [
+    ['players', sizes],
+    ['stat', stats],
+  ]) {
+    const active = options.find((item) => item.value === url.searchParams.get(name));
+    if (active) active.checked = true;
+  }
+  const task = url.searchParams.get('task');
+  if (Array.from(operation.options).some((option) => option.value === task)) operation.value = task;
+  function showWorkload() {
+    const option = operation.selectedOptions[0];
+    const samples = JSON.parse(option.dataset.samples);
+    const index = sizes.findIndex((input) => input.checked);
+    const single = samples[index].length === 1;
+    const column = stats[0].checked ? 1 : 2;
+    const rows = single
+      ? samples.map(([point], i) => [sizes[i].nextElementSibling.textContent + ' players', ...point.slice(1)])
+      : samples[index];
+    const max = Math.max(...rows.map((row) => row[column]));
+    const divisor = max >= 1000 ? 1000 : 1;
+    const unit = divisor === 1000 ? ' ms' : ' µs';
+    $('[data-sizes]', workloads).hidden = single;
+    $('[data-one]', workloads).hidden = !single;
+    workloads.classList.toggle('single', single);
+    all('.measurement', workloads).forEach((el, i) => {
+      el.hidden = !rows[i];
+      if (el.hidden) return;
+      const time = rows[i][column];
+      $('span', el).textContent = rows[i][0];
+      $('b', el).textContent = (time / divisor).toFixed(time / divisor < 1 ? 3 : 2) + unit;
+      $('i', el).style.setProperty('--small', (100 * time) / max + '%');
+    });
+    $('figcaption', workloads).textContent = option.dataset.note;
+  }
+  workloads.addEventListener('change', () => {
+    showWorkload();
+    url.searchParams.set('task', operation.value);
+    url.searchParams.set('players', sizes.find((input) => input.checked).value);
+    url.searchParams.set('stat', stats.find((input) => input.checked).value);
+    url.hash = '';
+    history.replaceState(null, '', url);
+  });
+  showWorkload();
+  workloads.hidden = false;
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Searching records · Chainson</title><meta name="description" content="Use a key when you know a player’s ID. To find matches by name, inventory or score, iterate over the saved values. Chainson keeps them in a Map while the file is open.">
+<link rel="canonical" href="https://chainson.js.org/docs/search/"><link rel="icon" href="/static/mark.svg">
+<meta property="og:url" content="https://chainson.js.org/docs/search/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://chainson.js.org/static/social.png"><meta property="og:title" content="Searching records · Chainson"><meta property="og:description" content="Use a key when you know a player’s ID. To find matches by name, inventory or score, iterate over the saved values. Chainson keeps them in a Map while the file is open.">
+<meta name="theme-color" content="#faf9f4">
+<link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/site.css"><script defer src="/static/site.js"></script></head>
+<body class="reader"><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><nav aria-label="Main"><a href="/docs/" aria-current="page">Docs</a><a href="/api/">API reference</a><a href="/showcases/">Showcases</a><a href="/examples/">Examples</a><a href="/benchmarks/">Benchmarks</a></nav>
+<div class="tools"><button class="search" aria-label="Search documentation"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><span>Search docs</span><kbd>⌘ K</kbd></button>
+<a class="github" href="https://github.com/abcdan/chainson" aria-label="GitHub repository"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7A11.55 11.55 0 0 0 8.35 23.2c.58.1.79-.25.79-.56v-2.15c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.26.45-2.3 1.19-3.11-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.79.12 3.08.74.81 1.18 1.85 1.18 3.11 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.15v3.19c0 .31.21.67.8.56A11.55 11.55 0 0 0 12 .7Z"/></svg></a>
+<button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="mobile"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 17h18"/></svg></button></div></div>
+<nav id="mobile" hidden><a href="/docs/" aria-current="page">Docs</a><a href="/api/">API reference</a><a href="/showcases/">Showcases</a><a href="/examples/">Examples</a><a href="/benchmarks/">Benchmarks</a></nav></header>
+<main id="main"><div class="wrap guide"><aside class="sidebar"><strong>Start here</strong><a href="/docs/">Getting started</a><a href="/docs/keys/">Keys and values</a><a href="/docs/modes/">Choosing an API</a><strong>Guides</strong><a href="/docs/search/" aria-current="page">Searching records</a><a href="/docs/storage/">Storage and locking</a><a href="/docs/recovery/">Backups and recovery</a><a href="/docs/migration/">Migrating JSON files</a><strong>Reference</strong><a href="/api/">API reference</a><a href="/api/options/">Options</a><strong>Resources</strong><a href="/examples/">Examples</a><a href="/benchmarks/">Benchmarks</a><a href="/compare/lowdb/">Chainson vs lowdb</a><a href="/changelog/">Changelog</a></aside>
+ <article><details class="contents"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg> Browse documentation</summary><strong>Start here</strong><a href="/docs/">Getting started</a><a href="/docs/keys/">Keys and values</a><a href="/docs/modes/">Choosing an API</a><strong>Guides</strong><a href="/docs/search/" aria-current="page">Searching records</a><a href="/docs/storage/">Storage and locking</a><a href="/docs/recovery/">Backups and recovery</a><a href="/docs/migration/">Migrating JSON files</a><strong>Reference</strong><a href="/api/">API reference</a><a href="/api/options/">Options</a><strong>Resources</strong><a href="/examples/">Examples</a><a href="/benchmarks/">Benchmarks</a><a href="/compare/lowdb/">Chainson vs lowdb</a><a href="/changelog/">Changelog</a></details>
+ <h1>Searching records</h1>
+ <p>Use a key when you know a player’s ID. To find matches by name, inventory or score, iterate over the saved values. Chainson keeps them in a Map while the file is open.</p>
+<p><a href="/docs/search/player-search.mjs">Download the complete example</a> and run it in a fresh directory with Chainson installed. Use <code>node player-search.mjs</code> or <code>bun player-search.mjs</code>. The script saves three players in <code>players.jsonl</code>.</p>
+<h2 id="read-one-value">Read one value</h2>
+<p>Dotted paths let you read one property. Call <code>has</code> first if the player might be missing. Set <code>includeSuccess: false</code> for a new file to keep the default success flag out of a collection of players.</p>
+<p>The three code blocks on this page form one program.</p>
+<div class="snippet"><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button><pre><code><span class="kw">import</span> <span class="type">Chainson</span> <span class="kw">from</span> <span class="str">'chainson'</span>;
+
+<span class="kw">const</span> db = <span class="kw">await</span> <span class="type">Chainson</span>.<span class="fn">open</span>(<span class="str">'players'</span>, { includeSuccess: <span class="num">false</span> });
+<span class="kw">try</span> {
+  <span class="kw">if</span> ((<span class="kw">await</span> db.<span class="fn">full</span>()).size) <span class="kw">throw</span> <span class="kw">new</span> <span class="type">Error</span>(<span class="str">'Run this demo in a fresh directory.'</span>);
+  <span class="kw">await</span> db.<span class="fn">setMany</span>({
+    p1: { name: <span class="str">'Mira'</span>, level: <span class="num">8</span>, coins: <span class="num">40</span>, items: [<span class="str">'torch'</span>] },
+    p2: { name: <span class="str">'Sam'</span>, level: <span class="num">5</span>, coins: <span class="num">65</span>, items: [<span class="str">'map'</span>] },
+    p3: { name: <span class="str">'Mina'</span>, level: <span class="num">9</span>, coins: <span class="num">20</span>, items: [<span class="str">'map'</span>, <span class="str">'torch'</span>] },
+  });
+  <span class="kw">if</span> (<span class="kw">await</span> db.<span class="fn">has</span>(<span class="str">'p1.coins'</span>)) console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class="fn">get</span>(<span class="str">'p1.coins'</span>)); <span class="comment">// 40</span>
+
+  <span class="kw">const</span> players = <span class="kw">await</span> db.<span class="fn">full</span>();
+  console.<span class="fn">log</span>(<span class="fn">search</span>(players, <span class="str">'mi'</span>, <span class="num">6</span>, <span class="str">'torch'</span>)); <span class="comment">// ['p1', 'p3']</span>
+  console.<span class="fn">log</span>(<span class="fn">leaderboard</span>(players)); <span class="comment">// ['p2', 'p1', 'p3']</span>
+} finally {
+  <span class="kw">await</span> db.<span class="fn">close</span>();
+}</code></pre></div><h2 id="search-and-filter">Search and filter</h2>
+<p>Get the live Map once with <code>await db.full()</code>. This function ignores case, checks a minimum level and looks inside each inventory. Searching for “mi” at level six or higher with a torch finds Mira and Mina. Return the first matching ID inside the loop if you only need one.</p>
+<div class="snippet"><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button><pre><code><span class="kw">function</span> <span class="fn">search</span>(players, text, level, item) {
+  <span class="kw">const</span> matches = [];
+  <span class="kw">const</span> query = text.<span class="fn">toLowerCase</span>();
+  for (<span class="kw">const</span> [id, player] of players) {
+    <span class="kw">if</span> (player.level &gt;= level &amp;&amp; player.name.<span class="fn">toLowerCase</span>().<span class="fn">includes</span>(query) &amp;&amp; player.items.<span class="fn">includes</span>(item)) {
+      matches.<span class="fn">push</span>(id);
+    }
+  }
+  <span class="kw">return</span> matches;
+}</code></pre></div><h2 id="rank-a-leaderboard">Rank a leaderboard</h2>
+<p>Copy the entries before sorting. The objects in this array still refer to the live values. Use <code>update</code> to persist a change.</p>
+<div class="snippet"><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button><pre><code><span class="kw">function</span> <span class="fn">leaderboard</span>(players) {
+  <span class="kw">return</span> [...players.<span class="fn">entries</span>()]
+    .<span class="fn">sort</span>((a, b) =&gt; b[<span class="num">1</span>].coins - a[<span class="num">1</span>].coins || a[<span class="num">0</span>].<span class="fn">localeCompare</span>(b[<span class="num">0</span>]))
+    .<span class="fn">slice</span>(<span class="num">0</span>, <span class="num">10</span>)
+    .<span class="fn">map</span>(([id]) =&gt; id);
+}</code></pre></div><h2 id="repeated-searches">Repeated searches</h2>
+<p>An exact lookup by key uses the in-memory Map. A scan can visit every player. Sorting all the players takes more work even when you only keep ten. If your app runs the same filter every frame, cache the result and rebuild it after changes, undo or reload. For multiple indexes or concurrent writers, consider SQLite.</p>
+<p><a href="/benchmarks/">Compare lookup, filter and ranking times</a> · <a href="/showcases/game-saves/">Save a game checkpoint</a></p>
+
+ <a class="next" href="/docs/storage/">Storage and locking <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></article>
+ <aside class="outline"><strong>On this page</strong><a href="#read-one-value">Read one value</a><a href="#search-and-filter">Search and filter</a><a href="#rank-a-leaderboard">Rank a leaderboard</a><a href="#repeated-searches">Repeated searches</a>
+ <a class="edit" href="https://github.com/abcdan/chainson/edit/master/website/pages/search.md">Edit on GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></aside></div></main>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span><a href="/changelog/">Changelog</a> · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
+<dialog aria-label="Search docs"><div class="query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div class="results"></div></dialog>
+<div id="status" role="status"></div>
+</body></html>
