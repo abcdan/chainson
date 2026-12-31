@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Storage and locking · Chainson</title><meta name="description" content="Chainson loads a file into memory when you open it. Reads use that snapshot, and writes replace the whole file.">
+<title>Storage and locking · Chainson</title><meta name="description" content="Chainson loads a file into memory when you open it. Reads use that snapshot. The default JSON format replaces the file on every save. Optional JSON Lines records just the changed keys between snapshots.">
 <link rel="canonical" href="https://chainson.js.org/docs/storage/"><link rel="icon" href="/static/mark.svg">
-<meta property="og:image" content="https://chainson.js.org/static/social.png"><meta property="og:title" content="Storage and locking · Chainson"><meta property="og:description" content="Chainson loads a file into memory when you open it. Reads use that snapshot, and writes replace the whole file.">
+<meta property="og:image" content="https://chainson.js.org/static/social.png"><meta property="og:title" content="Storage and locking · Chainson"><meta property="og:description" content="Chainson loads a file into memory when you open it. Reads use that snapshot. The default JSON format replaces the file on every save. Optional JSON Lines records just the changed keys between snapshots.">
 <meta name="theme-color" content="#faf9f4">
 <link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/site.css"><script defer src="/static/site.js"></script></head>
@@ -15,11 +15,11 @@
 <main id="main"><div class="wrap guide"><aside class="sidebar"><strong>Start here</strong><a href="/docs/">Getting started</a><a href="/docs/keys/">Keys and values</a><a href="/docs/modes/">Choosing an API</a><strong>Guides</strong><a href="/docs/storage/" aria-current="page">Storage and locking</a><a href="/docs/recovery/">Backups and recovery</a><a href="/docs/migration/">Upgrading to 1.1</a><strong>Reference</strong><a href="/api/">API reference</a><a href="/api/options/">Options</a><strong>Resources</strong><a href="/examples/">Examples</a><a href="/benchmarks/">Benchmarks</a><a href="/changelog/">Changelog</a></aside>
  <article><details class="contents"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg> Browse documentation</summary><strong>Start here</strong><a href="/docs/">Getting started</a><a href="/docs/keys/">Keys and values</a><a href="/docs/modes/">Choosing an API</a><strong>Guides</strong><a href="/docs/storage/" aria-current="page">Storage and locking</a><a href="/docs/recovery/">Backups and recovery</a><a href="/docs/migration/">Upgrading to 1.1</a><strong>Reference</strong><a href="/api/">API reference</a><a href="/api/options/">Options</a><strong>Resources</strong><a href="/examples/">Examples</a><a href="/benchmarks/">Benchmarks</a><a href="/changelog/">Changelog</a></details>
  <h1>Storage and locking</h1>
- <p>Chainson loads a file into memory when you open it. Reads use that snapshot, and writes replace the whole file.</p>
+ <p>Chainson loads a file into memory when you open it. Reads use that snapshot. The default JSON format replaces the file on every save. Optional JSON Lines records just the changed keys between snapshots.</p>
 <h2 id="file-location">File location</h2>
 <p>Pass a base path without <code>.json</code>. The default is <code>chainfile</code>. Create the parent directory first and grant the application permission to read and write the file and create sibling files. The primary file must be a regular file.</p>
 <p>Keep the directory private to the application account. Use separate directories for different tenants. Other users must not be able to replace entries during file operations. History storage rejects symlinked directories and skips non-regular recovery candidates.</p>
-<h2 id="write-sequence">Write sequence</h2>
+<h2 id="json-write-sequence">JSON write sequence</h2>
 <ol>
 <li>Chainson serializes the change before queuing it.</li>
 <li>The writer creates a sibling <code>.json.lock</code> file with an owner ID.</li>
@@ -28,6 +28,21 @@
 <li>The writer checks the owner ID before removing the lock.</li>
 </ol>
 <p>Atomic replacement protects against partially written JSON during ordinary writes. It does not guarantee persistence through a power failure.</p>
+<h2 id="json-lines">JSON Lines</h2>
+<p>Available from Chainson 1.2. Keep the default JSON format for settings that change occasionally. Try JSONL when one long-lived process makes many small edits, such as a game saving progress at checkpoints.</p>
+<div class="snippet"><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button><pre><code><span class="kw">import</span> <span class="type">Chainson</span> <span class="kw">from</span> <span class="str">'chainson'</span>;
+
+<span class="kw">const</span> db = <span class="kw">await</span> <span class="type">Chainson</span>.<span class="fn">open</span>(<span class="str">'save'</span>, { format: <span class="str">'jsonl'</span> });
+<span class="kw">try</span> {
+  <span class="kw">await</span> db.<span class="fn">setMany</span>({ <span class="str">'player.level'</span>: <span class="num">4</span>, <span class="str">'player.coins'</span>: <span class="num">120</span> });
+  <span class="kw">await</span> db.<span class="fn">update</span>(<span class="str">'player.coins'</span>, <span class="num">125</span>);
+  console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class="fn">verify</span>()); <span class="comment">// verified</span>
+} finally {
+  <span class="kw">await</span> db.<span class="fn">close</span>();
+}</code></pre></div><p>This opens <code>save.jsonl</code>. A separate <code>save.json</code> stays untouched. Use the same format on every open. Only one instance can open a log at a time, including readers. The <code>.jsonl.lock</code> file stays in place until <code>await db.close()</code> or <code>db.closeSync()</code>. Flushing alone leaves it locked.</p>
+<p><strong>What a save does.</strong> Chainson checks the lock and compares the entire file with its last revision. It replaces the final marker with a record of changed top-level keys and a new marker. A change to <code>player.coins</code> records the whole <code>player</code> object. Direct edits through <code>full()</code> require <code>forceStore()</code>.</p>
+<p><strong>Compaction.</strong> On the 128th change, or sooner if the log grows quickly, Chainson replaces the log with a new snapshot. Undo and <code>forceStore()</code> also write snapshots. Old values can remain until compaction. File history and undo can retain them longer and add work to saves.</p>
+<p><strong>Recovery.</strong> A SHA-256 digest links each record to the previous one. On open, reload and verification, Chainson checks the snapshot, every link and the final marker. Don't reformat the file. A torn write or missing final record can make a log unreadable. There is no power-loss guarantee. Keep backups. To restore the preceding verified snapshot automatically, enable <a href="/docs/recovery/">history and recovery</a> before making changes. A restore can lose recent changes.</p>
 <h2 id="concurrent-writers">Concurrent writers</h2>
 <p>Prefer one writer per file. A lock conflict can produce <code>EEXIST</code>. If another instance committed a change after you opened the database, a stale write fails with <code>Chainfile changed on disk</code>. Instances do not automatically refresh each other.</p>
 <p>On a queued failure the in-memory Map rolls back to the last committed revision. Reopen, inspect the current values and decide whether the operation still applies before retrying. Do not retry increments blindly.</p>
@@ -49,7 +64,7 @@
 <p>A larger file takes longer to rewrite. Compare <a href="/benchmarks/">Chainson, lowdb, SQLite and plain JSON</a> for reads and saves, or inspect <a href="https://github.com/abcdan/chainson/tree/master/benchmarks">earlier release benchmarks</a>.</p>
 
  <a class="next" href="/docs/recovery/">Backups and recovery <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></article>
- <aside class="outline"><strong>On this page</strong><a href="#file-location">File location</a><a href="#write-sequence">Write sequence</a><a href="#concurrent-writers">Concurrent writers</a><a href="#logging">Logging</a><a href="#performance">Performance</a>
+ <aside class="outline"><strong>On this page</strong><a href="#file-location">File location</a><a href="#json-write-sequence">JSON write sequence</a><a href="#json-lines">JSON Lines</a><a href="#concurrent-writers">Concurrent writers</a><a href="#logging">Logging</a><a href="#performance">Performance</a>
  <a class="edit" href="https://github.com/abcdan/chainson/edit/master/website/pages/storage.md">Edit on GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></aside></div></main>
 <footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span>v1.1.0 · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
 <dialog aria-label="Search docs"><div class="query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div class="results"></div></dialog>

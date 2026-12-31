@@ -25,7 +25,10 @@
   undoLimit: <span class="num">5</span>
 });
 
-<span class="kw">await</span> db.<span class="fn">set</span>(<span class="str">'cabin.name'</span>, <span class="str">'Pine Ridge'</span>);</code></pre></div><h2 id="paths">paths</h2>
+<span class="kw">await</span> db.<span class="fn">set</span>(<span class="str">'cabin.name'</span>, <span class="str">'Pine Ridge'</span>);</code></pre></div><h2 id="format">format</h2>
+<p><code>'json' | 'jsonl'</code> · Default <code>'json'</code>.</p>
+<p>Available from Chainson 1.2. Select a separate <code>.jsonl</code> file for small, frequent updates to a database with one open instance. Always <a href="/api/#close">close</a> the instance. Switching formats never moves data. Read the <a href="/docs/storage/#json-lines">JSON Lines guide</a> before choosing.</p>
+<h2 id="paths">paths</h2>
 <p><code>boolean</code> · Default determined by the file format.</p>
 <p>Use true for nested paths or false for literal dots. An explicit value persists on the next write. <a href="/docs/migration/">Migration rules</a> describe how older files are recognized.</p>
 <h2 id="includesuccess">includeSuccess</h2>
@@ -33,7 +36,7 @@
 <p>Seed a newly initialized file with <code>chainsuccess: true</code>. Set false to begin with an empty Map. It does not remove existing keys.</p>
 <h2 id="initializeempty">initializeEmpty</h2>
 <p><code>boolean</code> · Default <code>true</code>.</p>
-<p>Initialize a zero-byte file. Set false to reject it. When automatic restoration is enabled, recovery takes priority for empty files.</p>
+<p>Initialize a zero-byte JSON file. JSONL always treats an empty file as damaged. Set false to reject it. When automatic restoration is enabled, recovery takes priority for empty files.</p>
 <h2 id="repair">repair</h2>
 <p><code>boolean</code> · Default <code>true</code>.</p>
 <p>Fill missing version or timestamp metadata. Set false to reject repairs and automatic restoration of damaged data. Control initialization of empty files separately.</p>
@@ -42,7 +45,7 @@
 <p>Archive the preceding revision on each write or at most once per positive integer interval in milliseconds. Use <code>300000</code> for five minutes. History stays on disk until you rotate it.</p>
 <h2 id="autorestore">autoRestore</h2>
 <p><code>boolean | 'merge'</code> · Off by default.</p>
-<p>Look for a usable archive when the current file is missing or malformed. The merge setting also fills missing fields while repairing metadata. Review the <a href="/docs/recovery/">recovery guide</a> before enabling it.</p>
+<p>Look for a usable archive when the current file is missing or malformed. JSONL accepts only a boolean and requires verified backups. For JSON, the merge setting also fills missing fields while repairing metadata. Review the <a href="/docs/recovery/">recovery guide</a> before enabling it.</p>
 <h2 id="undolimit">undoLimit</h2>
 <p><code>number</code> · Default <code>0</code>.</p>
 <p>Keep a bounded number of previous states in the file. Supply a nonnegative safe integer. Reapply this setting on each open to keep recording. Ordinary mutations with zero undo limit discard the saved undo stack.</p>
@@ -83,7 +86,7 @@
 <p>See <a href="/docs/storage/#logging">logging</a> for an example.</p>
 
  <a class="next" href="/examples/">Examples <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></article>
- <aside class="outline"><strong>On this page</strong><a href="#paths">paths</a><a href="#includesuccess">includeSuccess</a><a href="#initializeempty">initializeEmpty</a><a href="#repair">repair</a><a href="#history">history</a><a href="#autorestore">autoRestore</a><a href="#undolimit">undoLimit</a><a href="#logger">logger</a><a href="#logentry">LogEntry</a>
+ <aside class="outline"><strong>On this page</strong><a href="#format">format</a><a href="#paths">paths</a><a href="#includesuccess">includeSuccess</a><a href="#initializeempty">initializeEmpty</a><a href="#repair">repair</a><a href="#history">history</a><a href="#autorestore">autoRestore</a><a href="#undolimit">undoLimit</a><a href="#logger">logger</a><a href="#logentry">LogEntry</a>
  <a class="edit" href="https://github.com/abcdan/chainson/edit/master/website/pages/options.md">Edit on GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></aside></div></main>
 <footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span>v1.1.0 · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
 <dialog aria-label="Search docs"><div class="query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div class="results"></div></dialog>

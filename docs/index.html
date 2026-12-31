@@ -73,7 +73,7 @@ console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class
   }
 }</code></pre></div><p>To verify persistence, remove both <code>db.set</code> lines and rerun the script in the same directory. It will still print the booking. There’s no connection to close. Each awaited write finishes its file operation before returning.</p>
 <h2 id="when-to-use-chainson">When to use Chainson</h2>
-<p>Chainson works well for CLI preferences, small local datasets and prototypes. Each instance holds the entire database in memory and each write replaces the file. For concurrent writers or large, frequently updated data, consider a server database or SQLite. Read <a href="/docs/storage/">storage and locking</a> before deploying.</p>
+<p>Chainson works well for CLI preferences, small local datasets and prototypes. Each instance holds the entire database in memory and the default JSON format replaces the file on each write. For repeated small saves by one process, consider <a href="/docs/storage/#json-lines">JSON Lines</a>. For concurrent writers or large, frequently updated data, consider a server database or SQLite. Read <a href="/docs/storage/">storage and locking</a> before deploying.</p>
 
  <a class="next" href="/docs/keys/">Keys and values <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></article>
  <aside class="outline"><strong>On this page</strong><a href="#install">Install</a><a href="#save-a-record">Save a record</a><a href="#run-the-script">Run the script</a><a href="#check-the-file">Check the file</a><a href="#when-to-use-chainson">When to use Chainson</a>
