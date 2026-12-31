@@ -1,0 +1,134 @@
+const $ = (selector, root = document) => root.querySelector(selector);
+const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+const menu = $('.menu');
+const mobile = $('#mobile');
+function toggleMenu(show) {
+  mobile.hidden = !show;
+  menu.setAttribute('aria-expanded', String(show));
+}
+menu.onclick = () => toggleMenu(mobile.hidden);
+
+let notice;
+for (const button of all('.copy, .install')) {
+  button.onclick = async () => {
+    const text = button.dataset.command ?? $('pre:not([hidden]) code', button.closest('.editor,.snippet')).textContent;
+    const status = $('#status');
+    try {
+      await navigator.clipboard.writeText(text);
+      button.classList.add('done');
+      setTimeout(() => button.classList.remove('done'), 1800);
+      status.textContent = 'Copied to clipboard';
+    } catch {
+      status.textContent = 'Copy unavailable. Select the text to copy.';
+    }
+    clearTimeout(notice);
+    notice = setTimeout(() => (status.textContent = ''), 2100);
+  };
+}
+let example = '0',
+  view = 'code';
+function updateEditor() {
+  for (const item of all('[data-example]')) item.setAttribute('aria-pressed', String(item.dataset.example === example));
+  for (const item of all('[data-view]')) item.setAttribute('aria-pressed', String(item.dataset.view === view));
+  for (const panel of all('[data-panel]')) panel.hidden = panel.dataset.panel !== example + '-' + view;
+}
+for (const button of all('[data-example]'))
+  button.onclick = () => {
+    example = button.dataset.example;
+    updateEditor();
+  };
+for (const button of all('[data-view]'))
+  button.onclick = () => {
+    view = button.dataset.view;
+    updateEditor();
+  };
+
+const dialog = $('dialog'),
+  input = $('input', dialog),
+  results = $('.results');
+let index, selected;
+function renderResults() {
+  const terms = input.value.toLowerCase().trim().split(/\s+/);
+  const hits = index
+    .map((item) => {
+      const title = item.title.toLowerCase(),
+        body = item.body.toLowerCase();
+      const matches = terms.map((term) =>
+        title === term ? 10 : title.includes(term) ? 4 : body.includes(term) ? 1 : 0,
+      );
+      return { ...item, score: matches.every(Boolean) ? matches.reduce((a, b) => a + b, 0) : 0 };
+    })
+    .filter((item) => item.score)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 12);
+  results.replaceChildren();
+  selected = 0;
+  if (!hits.length) results.textContent = 'No matches. Try “paths”, “undo” or “open”.';
+  for (const { title, url, group } of hits) {
+    const link = document.createElement('a');
+    link.href = url;
+    link.textContent = title;
+    const label = document.createElement('small');
+    label.textContent = group;
+    link.append(label);
+    link.onclick = () => dialog.close();
+    results.append(link);
+  }
+  results.firstElementChild?.classList.add('selected');
+  results.scrollTop = 0;
+}
+async function search() {
+  toggleMenu(false);
+  if (!dialog.open) dialog.showModal();
+  input.select();
+  if (!index) {
+    results.textContent = 'Loading…';
+    try {
+      index = await (await fetch('/search.json')).json();
+    } catch {
+      results.textContent = 'Search could not load. Close and try again.';
+      return;
+    }
+  }
+  renderResults();
+}
+$('.search').onclick = search;
+if (!/Mac|iPad|iPhone/.test(navigator.platform)) $('kbd').textContent = 'Ctrl K';
+$('.query button').onclick = () => dialog.close();
+dialog.onclick = (e) => {
+  if (e.target === dialog) dialog.close();
+};
+input.oninput = () => {
+  if (index) renderResults();
+};
+input.onkeydown = (e) => {
+  const links = all('a', results);
+  if (!links.length) return;
+  if (e.key === 'Enter') {
+    links[selected].click();
+    return;
+  }
+  if (!['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  e.preventDefault();
+  links[selected].classList.remove('selected');
+  selected = (selected + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
+  links[selected].classList.add('selected');
+  links[selected].scrollIntoView({ block: 'nearest' });
+};
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') toggleMenu(false);
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    search();
+  }
+});
+const outline = all('.outline a[href^="#"]');
+if (outline.length) {
+  const sections = outline.map((a) => document.getElementById(a.hash.slice(1)));
+  function mark() {
+    const active = sections.filter((s) => s.getBoundingClientRect().top <= 135).pop() || sections[0];
+    outline.forEach((link, i) => link.classList.toggle('active', sections[i] === active));
+  }
+  addEventListener('scroll', mark, { passive: true });
+  mark();
+}

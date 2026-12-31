@@ -1,0 +1,40 @@
+Chainson 1.0 reads earlier alpha files and preserves their version. Existing keys stay in place.
+
+## Before upgrading
+
+Stop writers and back up your JSON file and history directory. Install `chainson@1.0.0` to reproduce the first stable release. Use the default `chainson` package for the latest stable version. The `next` tag targets prereleases and can point to an older version.
+
+## How dots are interpreted
+
+New 1.0 files use nested paths. Original files through 0.0.13-a use literal keys. The path-aware alphas from 0.0.14-a through 0.0.18-a already used nested paths. Some upgraded files retain an earlier version and carry the `maps-v1` marker. Chainson recognizes that combination.
+
+For `db.set('user.name', 'Ada')`, the resulting `chain` data depends on the mode.
+
+```js
+// Literal keys
+{ "user.name": "Ada" }
+
+// Nested paths
+{ "user": { "name": "Ada" } }
+```
+
+An exact literal key takes priority even when a nested value also exists. Existing keys are never split automatically.
+
+## Keep literal keys
+
+If your original app creates new files and uses dots in keys, pass `paths: false`. Set `paths: true` to enable path handling in a legacy file. Your choice is recorded on the next write.
+
+```js demo
+import Chainson from 'chainson';
+
+const db = new Chainson('accounts', { paths: false });
+db.set('ada@example.org', 'Ada');
+await db.flush();
+```
+
+## Check your integration
+
+- The original constructor and aliases remain available. Await `flush()` to catch queued write failures.
+- Catch initialization errors when opening the file. Check permissions on its parent directory too.
+- Verify representative reads, make a test write on a copy, then reopen it.
+- Older clients cannot decode newly introduced Map values. Roll back using your original backup if necessary.
