@@ -19,7 +19,53 @@
  <div class="actions">
  <button class="install" data-command="npm install chainson" title="Copy install command"><span>$</span> npm install chainson <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button>
  <a class="primary" href="/docs/">Getting started <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></div>
- <img src="/static/disks.svg" width="460" height="320" alt="">
+ <div class="stack">
+ <svg class="disks" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 320" stroke="#1b1b18" stroke-linejoin="round" stroke-width="2.4">
+ <defs>
+  <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" stroke="none" fill="#242420"/></pattern>
+  <pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V4" stroke-width="1.5"/></pattern>
+  <g id="disk">
+   <path fill="#20201e" d="M50 86L230 174 410 86V101L230 189 50 101Z"/>
+   <path fill="currentColor" d="M50 86L230 174V189L50 101Z"/>
+   <path fill="url(#lines)" d="M50 86L230 174V189L50 101Z"/>
+   <g transform="matrix(1 .49 -1 .49 230 -2)" fill="currentColor">
+    <path d="M0 0H161L180 19V180H0Z"/>
+    <path d="M32 0H147V60Q147 66 141 66H38Q32 66 32 60Z" fill="#292925"/>
+    <g class="shutter">
+    <path d="M53 0H147V58Q147 64 141 64H59Q53 64 53 58Z" fill="#dedfd9"/>
+    <path d="M114 9H132V53H114Z" fill="#22221e"/>
+    <path d="M64 8V55M70 8V55" stroke="#fff" stroke-width="3"/>
+    </g>
+    <path d="M21 179V88Q21 82 27 82H153Q159 82 159 88V179Z" fill="#fffdf3"/>
+    <path fill="#22221e" d="M21 163H159V179H21ZM7 161H14V170H7ZM166 161H173V170H166Z"/>
+    <path d="M30 98H66M30 110H57M30 122H62M30 134H57M30 146H66M114 98H150M123 110H150M118 122H150M123 134H150M114 146H150" stroke-width="1.5"/>
+    <path d="M83 96Q72 96 72 105V114Q72 122 63 122Q72 122 72 130V139Q72 148 83 148M97 96Q108 96 108 105V114Q108 122 117 122Q108 122 108 130V139Q108 148 97 148" fill="none" stroke-width="6"/>
+    <path d="M7 25L12 14 17 25Z" fill="#242420"/>
+    <path d="M7 35V133M173 36V133" stroke="#fff" opacity=".6"/>
+   </g>
+  </g>
+ </defs>
+ <path class="ground" fill="url(#dots)" stroke="none" d="M26 207L225 111 447 215 247 314Z"/>
+ <g class="layer base">
+  <g class="press"><g class="float"><use href="#disk" x="8" y="106" color="#dedcd1"/></g></g>
+ </g>
+ <g class="layer middle">
+  <g class="press"><g class="float"><use href="#disk" x="-14" y="77" color="#fffdf6"/></g></g>
+ </g>
+ <g class="layer top">
+  <g class="press"><g class="float">
+   <g class="guides" stroke-width="1.5">
+    <path d="M53 114V170M233 202V252M413 114V170" stroke-dasharray="3 5"/>
+    <path class="signal" d="M53 114V170M233 202V252M413 114V170" stroke="#ff5725" stroke-width="4" stroke-dasharray="9 90" opacity="0"/>
+   </g>
+   <use href="#disk" x="3" y="16" color="#ff5725"/></g></g>
+ </g>
+</svg>
+
+ <button hidden class="playback" aria-label="Pause disk animation" title="Pause disk animation">
+ <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M4 3h3v10H4zm5 0h3v10H9z"/><path d="M4 2l10 6-10 6z"/></svg>
+ </button>
+ </div>
  </section>
  <section id="tour" aria-label="Example programs and saved files">
  <div class="choices"><button data-example="0" aria-pressed="true">Save a setting</button><button data-example="1" aria-pressed="false">Nested keys</button><button data-example="2" aria-pressed="false">Undo a write</button><a href="/examples/">More examples <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
@@ -50,18 +96,18 @@ console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class
 console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class="fn">get</span>(<span class="str">'theme'</span>)); <span class="comment">// dark</span></code></pre></section><section class="editor"><h2><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H6q-2 0-2 2v4l-2 3 2 3v4q0 2 2 2h3M15 3h3q2 0 2 2v4l2 3-2 3v4q0 2-2 2h-3"/></svg>settings.json<button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button></h2>
  <pre data-panel="0" ><code>{
   <span class="str">&quot;version&quot;</span>: <span class="str">&quot;1.1.0&quot;</span>,
-  <span class="str">&quot;createdAt&quot;</span>: <span class="str">&quot;2026-12-31T09:32:31.596Z&quot;</span>,
-  <span class="str">&quot;updatedAt&quot;</span>: <span class="str">&quot;2026-12-31T09:32:31.599Z&quot;</span>,
+  <span class="str">&quot;createdAt&quot;</span>: <span class="str">&quot;2026-12-31T09:47:00.461Z&quot;</span>,
+  <span class="str">&quot;updatedAt&quot;</span>: <span class="str">&quot;2026-12-31T09:47:00.464Z&quot;</span>,
   <span class="str">&quot;chain&quot;</span>: {
     <span class="str">&quot;chainsuccess&quot;</span>: <span class="num">true</span>,
     <span class="str">&quot;theme&quot;</span>: <span class="str">&quot;dark&quot;</span>
   },
   <span class="str">&quot;encoding&quot;</span>: <span class="str">&quot;maps-v1&quot;</span>,
-  <span class="str">&quot;checksum&quot;</span>: <span class="str">&quot;sha256:56af5109f65d07357cf9d1d2c2a66680b14cfb8b2f333ceaf17ce36eb48c3179&quot;</span>
+  <span class="str">&quot;checksum&quot;</span>: <span class="str">&quot;sha256:76de26b2c0af0d7731d1a7ad2a4ef071e722e85b2593d09270034eb8fdc9d1e2&quot;</span>
 }</code></pre><pre data-panel="1" hidden><code>{
   <span class="str">&quot;version&quot;</span>: <span class="str">&quot;1.1.0&quot;</span>,
-  <span class="str">&quot;createdAt&quot;</span>: <span class="str">&quot;2026-12-31T09:32:31.637Z&quot;</span>,
-  <span class="str">&quot;updatedAt&quot;</span>: <span class="str">&quot;2026-12-31T09:32:31.641Z&quot;</span>,
+  <span class="str">&quot;createdAt&quot;</span>: <span class="str">&quot;2026-12-31T09:47:00.503Z&quot;</span>,
+  <span class="str">&quot;updatedAt&quot;</span>: <span class="str">&quot;2026-12-31T09:47:00.507Z&quot;</span>,
   <span class="str">&quot;chain&quot;</span>: {
     <span class="str">&quot;chainsuccess&quot;</span>: <span class="num">true</span>,
     <span class="str">&quot;editor&quot;</span>: {
@@ -70,11 +116,11 @@ console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class
     }
   },
   <span class="str">&quot;encoding&quot;</span>: <span class="str">&quot;maps-v1&quot;</span>,
-  <span class="str">&quot;checksum&quot;</span>: <span class="str">&quot;sha256:acd8918d2f8258073c40e24ffaafab27786327ab920c915f10cbf656aa5e8210&quot;</span>
+  <span class="str">&quot;checksum&quot;</span>: <span class="str">&quot;sha256:6586c2de6eeeec84adcd058038b93470c1ea89aa6be5a243c12a837200d65b3a&quot;</span>
 }</code></pre><pre data-panel="2" hidden><code>{
   <span class="str">&quot;version&quot;</span>: <span class="str">&quot;1.1.0&quot;</span>,
-  <span class="str">&quot;createdAt&quot;</span>: <span class="str">&quot;2026-12-31T09:32:31.680Z&quot;</span>,
-  <span class="str">&quot;updatedAt&quot;</span>: <span class="str">&quot;2026-12-31T09:32:31.685Z&quot;</span>,
+  <span class="str">&quot;createdAt&quot;</span>: <span class="str">&quot;2026-12-31T09:47:00.547Z&quot;</span>,
+  <span class="str">&quot;updatedAt&quot;</span>: <span class="str">&quot;2026-12-31T09:47:00.556Z&quot;</span>,
   <span class="str">&quot;chain&quot;</span>: {
     <span class="str">&quot;chainsuccess&quot;</span>: <span class="num">true</span>,
     <span class="str">&quot;theme&quot;</span>: <span class="str">&quot;dark&quot;</span>
@@ -83,7 +129,7 @@ console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class
     <span class="str">&quot;{\&quot;chain\&quot;:{\&quot;chainsuccess\&quot;:true},\&quot;encoding\&quot;:\&quot;maps-v1\&quot;}&quot;</span>
   ],
   <span class="str">&quot;encoding&quot;</span>: <span class="str">&quot;maps-v1&quot;</span>,
-  <span class="str">&quot;checksum&quot;</span>: <span class="str">&quot;sha256:eb4f3351dce9cdd63891246dfe9132ea89285ca420caacce5a9c7149fb6a6bc7&quot;</span>
+  <span class="str">&quot;checksum&quot;</span>: <span class="str">&quot;sha256:537e3e55893616caf0408e634f7029c831341df666009180594e07b6f8853fa2&quot;</span>
 }</code></pre></section></div>
  <p class="note">Each example starts with an empty directory. Chainson adds <a href="/api/options/#includesuccess"><code>chainsuccess</code></a> to new files by default.</p>
  </section>
