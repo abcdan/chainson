@@ -95,6 +95,48 @@ Remove an existing key. A missing key throws `NoLinkFound`. Nested deletion leav
 
 `await db.remove(key) → void` is an alias for [delete](#delete).
 
+## index
+
+`await db.index(field, options?) → index`
+
+Create an in-memory index for repeated searches of saved records. Use `db.indexSync` with the blocking API. The original constructor returns the index directly. Await `db.flush()` first to include pending changes. Query methods on an index are synchronous for all three APIs.
+
+```js demo
+import Chainson from 'chainson';
+
+const db = await Chainson.open('players', { includeSuccess: false });
+try {
+  await db.setMany({
+    a: { inventory: ['map', 'torch'], stats: { coins: 5 } },
+    b: { inventory: ['map'], stats: { coins: 9 } },
+  });
+  const items = await db.index('inventory', { kind: 'multi' });
+  console.log(items.count('torch')); // 1
+  await db.update('b.inventory', ['map', 'torch']);
+  console.log(items.keys('torch')); // ['a', 'b']
+  items.dispose();
+} finally {
+  await db.close();
+}
+```
+
+Fields are dotted paths within each top-level record. They follow own properties of plain objects, independently of the database's key path setting. Use `where` with a set of field/value pairs to index only records matching every condition. Missing fields are ignored. Scalars are strings, finite numbers, booleans and null.
+
+| Option | Indexed values | Query methods |
+| --- | --- | --- |
+| `kind: 'value'` (default) | Scalars | `count(value)`, `keys(value)` |
+| `kind: 'multi'` | Scalar array members, once per record | `count(value)`, `keys(value)` |
+| `kind: 'text'` | Strings and consecutive character pairs | `count(value)`, `keys(value)`, `countContaining(fragment)` |
+| `kind: 'number'` | Finite numbers | `top(limit, group?)`, `countAtLeast(minimum, group?)`, `totals()` |
+
+Text matching is case sensitive. An empty fragment counts all indexed strings. One character scans the strings. Longer searches use adjacent pairs to narrow the matches. `keys()` returns a new array of matching database keys. Match order can change as records change.
+
+Numeric indexes support `groupBy` with a scalar field. Records missing that field are excluded. Omit the query's group to search all groups. `top` returns keys in descending numeric order with ties broken by ascending key. `totals` returns pairs of group and sum. An ungrouped total uses `undefined` as its group.
+
+**When results change.** A successful write updates the index. Pending changes and unsaved edits through `get` or `full` stay out until saved. Undo, `forceStore` and reload rebuild active indexes. A failed save leaves the previous committed results intact. Call `dispose()` to stop maintaining an index. Closing the database disposes all of them.
+
+**Cost.** The first index reads a detached copy of committed records from memory. Active indexes share it. Text indexes also store lists of keys for character pairs. Numeric indexes keep sorted arrays, so an update can shift many entries. Indexes add no files or bytes to the JSONL log. Recreate them after reopening. For an occasional search, [iterate over the records](/docs/search/) instead.
+
 ## full
 
 `await db.full() → Map<string, any>`

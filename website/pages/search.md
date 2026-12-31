@@ -24,6 +24,32 @@ Copy the entries before sorting. The objects in this array still refer to the li
 
 ## Repeated searches
 
-An exact lookup by key uses the in-memory Map. A scan can visit every player. Sorting all the players takes more work even when you only keep ten. If your app runs the same filter every frame, cache the result and rebuild it after changes, undo or reload. For multiple indexes or concurrent writers, consider SQLite.
+For one query, scanning the Map avoids setup. If a game checks inventories each turn, create an index once and keep it for the open session. Every matching player counts once, even if they carry two torches.
 
-[Compare lookup, filter and ranking times](/benchmarks/) · [Save a game checkpoint](/showcases/game-saves/)
+```js
+const items = await db.index('items', { kind: 'multi' });
+const names = await db.index('name', { kind: 'text' });
+
+items.count('torch');       // 2
+items.keys('map');          // ['p2', 'p3']
+names.countContaining('Mi'); // 2, case sensitive
+```
+
+A numeric index can keep a leaderboard up to date. It returns player IDs, so you only need to fetch the winners. Here the index groups players by level.
+
+```js
+const coins = await db.index('coins', {
+  kind: 'number',
+  groupBy: 'level',
+});
+
+coins.top(2);              // ['p2', 'p1']
+coins.countAtLeast(30);    // 2
+coins.countAtLeast(30, 8); // 1 player at level 8
+await db.update('p3.coins', 80);
+coins.top(2);              // ['p3', 'p2']
+```
+
+Run these snippets with the three players above while the database is open. Indexes follow saved changes. Creating them uses memory and adds work to writes, so keep only the ones you use. Dispose of an individual index with `items.dispose()` or close the database to release them all.
+
+[Read the index reference](/api/#index) · [Compare lookup, filter and ranking times](/benchmarks/) · [Save a game checkpoint](/showcases/game-saves/)

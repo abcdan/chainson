@@ -1,3 +1,5 @@
+import { IndexOptions } from '../models/indexes';
+import { Indexes } from './indexes';
 import { Journal } from './journal';
 import { delta, replay } from './records';
 import { readBytes, stat, run, runSync } from './io';
@@ -16,6 +18,7 @@ export class ChainQueue {
   private reloading = false;
   private closed = false;
   private closing?: Promise<void>;
+  private indexes?: Indexes;
   private group?: { changes: string[]; chars: number };
 
   constructor(
@@ -31,10 +34,17 @@ export class ChainQueue {
     if (this.closed) throw new Error('Database is closed');
   }
 
+  public index<O extends IndexOptions>(path: string, options?: O) {
+    this.ensureOpen();
+    this.indexes ??= new Indexes();
+    return this.indexes.create(this.revision, path, options);
+  }
+
   public closeSync() {
     if (this.closed) return;
     if (this.reloading) throw new Error('Reload in progress');
     this.closed = true;
+    this.indexes?.close();
     runSync(this.journal.close());
   }
 
@@ -42,7 +52,10 @@ export class ChainQueue {
     if (this.closing) return this.closing;
     if (this.reloading) return Promise.reject(new Error('Reload in progress'));
     this.closed = true;
-    this.closing = this.pending.finally(() => run(this.journal.close()));
+    this.closing = this.pending.finally(() => {
+      this.indexes?.close();
+      return run(this.journal.close());
+    });
     return this.closing;
   }
 
@@ -75,6 +88,7 @@ export class ChainQueue {
     data.chain.forEach((value, key) => chain.set(key, value));
     this.live = { ...data, chain };
     this.revision = Buffer.from(text);
+    this.indexes?.reset(this.revision);
     this.validated = true;
     this.failure = undefined;
     this.pending = Promise.resolve();
@@ -114,7 +128,9 @@ export class ChainQueue {
     try {
       snapshot = patch ? delta(data, patch) : serialize(data);
       if (this.blocking) {
-        this.revision = runSync(this.journal.save(this.revision, patch ? [snapshot] : snapshot));
+        const work = patch ? [snapshot] : snapshot;
+        this.revision = runSync(this.journal.save(this.revision, work));
+        this.indexes?.commit(this.revision, work);
         this.validated = false;
         log(this.options, this.file, 'write');
         return;
@@ -139,6 +155,7 @@ export class ChainQueue {
       if (this.group === group) this.group = undefined;
       try {
         this.revision = await run(this.journal.save(this.revision, work));
+        this.indexes?.commit(this.revision, work);
         this.validated = false;
         if (this.options.logger) {
           const count = group?.changes.length ?? 1;

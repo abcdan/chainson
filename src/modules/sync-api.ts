@@ -1,3 +1,4 @@
+import { IndexOptions } from '../models/indexes';
 import { ChainQueue } from './queue';
 import { Operations } from './operations';
 /** Blocking API for scripts that need all disk operations completed before returning. */
@@ -27,6 +28,11 @@ export class SyncDatabase {
   public containsSync(key: string) {
     return this.db.contains(key);
   }
+  /** Build a maintained index over saved records. Dispose it when no longer needed. */
+  public indexSync<O extends IndexOptions = {}>(path: string, options?: O) {
+    return this.db.index(path, options);
+  }
+
   public fullSync() {
     return this.db.full();
   }
