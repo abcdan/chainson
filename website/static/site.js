@@ -25,23 +25,13 @@ for (const button of all('.copy, .install')) {
     notice = setTimeout(() => (status.textContent = ''), 2100);
   };
 }
-let example = '0',
-  view = 'code';
-function updateEditor() {
-  for (const item of all('[data-example]')) item.setAttribute('aria-pressed', String(item.dataset.example === example));
-  for (const item of all('[data-view]')) item.setAttribute('aria-pressed', String(item.dataset.view === view));
-  for (const panel of all('[data-panel]')) panel.hidden = panel.dataset.panel !== example + '-' + view;
+const choices = all('[data-example]');
+for (const button of choices) {
+  button.onclick = () => {
+    for (const choice of choices) choice.setAttribute('aria-pressed', String(choice === button));
+    for (const panel of all('[data-panel]')) panel.hidden = panel.dataset.panel !== button.dataset.example;
+  };
 }
-for (const button of all('[data-example]'))
-  button.onclick = () => {
-    example = button.dataset.example;
-    updateEditor();
-  };
-for (const button of all('[data-view]'))
-  button.onclick = () => {
-    view = button.dataset.view;
-    updateEditor();
-  };
 
 const dialog = $('dialog'),
   input = $('input', dialog),

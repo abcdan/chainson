@@ -2,94 +2,71 @@ import { copy, icon, highlight } from './ui.mjs';
 
 export const examples = [
   [
-    'database',
-    'Write and read',
+    'Save a setting',
     `import Chainson from 'chainson';
 
-const db = await Chainson.open('cabin');
+const db = await Chainson.open('settings');
 
-await db.set('name', 'Pine Ridge');
-await db.set('guests', 4);
+await db.set('theme', 'dark');
 
-console.log(await db.get('name'));
-// Pine Ridge`,
-    'Pine Ridge',
+console.log(await db.get('theme')); // dark`,
+    'dark',
   ],
   [
-    'branch',
-    'Use nested keys',
+    'Nested keys',
     `import Chainson from 'chainson';
 
-const db = await Chainson.open('cabin');
+const db = await Chainson.open('settings');
 
-await db.set('location.country', 'Norway');
-await db.set('location.elevation', 820);
+await db.set('editor.size', 14);
+await db.set('editor.wrap', true);
 
-console.log(await db.get('location.country'));
-// Norway`,
-    'Norway',
+console.log(await db.get('editor.size')); // 14`,
+    '14',
   ],
   [
-    'undo',
-    'Undo a change',
+    'Undo a write',
     `import Chainson from 'chainson';
 
-const db = await Chainson.open('cabin', {
-  undoLimit: 5
+const db = await Chainson.open('settings', {
+  undoLimit: 2
 });
 
-await db.set('guests', 2);
-await db.update('guests', 4);
+await db.set('theme', 'dark');
+await db.update('theme', 'light');
 await db.undo();
 
-console.log(await db.get('guests'));
-// 2`,
-    '2',
+console.log(await db.get('theme')); // dark`,
+    'dark',
   ],
 ];
-export function tour(outputs) {
-  return `<section class="wrap tour" id="tour">
- <div class="tour-intro"><div class="label">${icon('star')} Quick tour</div>
- <h2>See it in action.</h2><p>Choose an example, then switch to <code>cabin.json</code> to see what Chainson saves.</p>
- <div class="choices">${examples.map(([symbol, name], i) => `<button data-example="${i}" aria-pressed="${!i}">${icon(symbol)}${name}${icon('right')}</button>`).join('')}</div>
- </div>
- <div class="editor"><div class="editorbar"><button aria-pressed="true" data-view="code"><b>JS</b>app.mjs</button><button aria-pressed="false" data-view="file">${icon('file')}cabin.json</button>${copy}</div>
- ${examples
-   .map(([, name, code], i) =>
-     ['code', 'file']
-       .map(
-         (view, j) =>
-           `<pre data-panel="${i}-${view}" aria-label="${name} ${view}" ${i || j ? 'hidden' : ''}><code>${highlight(
-             j ? outputs[i] : code,
-           )
-             .split('\n')
-             .map((line) => `<span class="line">${line}</span>`)
-             .join('\n')}</code></pre>`,
-       )
-       .join(''),
-   )
-   .join('')}</div>
- </section>`;
+
+function pane(filename, programs) {
+  return `<section class="editor"><h2>${icon(filename === 'app.mjs' ? 'code' : 'file')}${filename}${copy}</h2>
+ ${programs.map((program, i) => `<pre data-panel="${i}" ${i ? 'hidden' : ''}><code>${highlight(program)}</code></pre>`).join('')}</section>`;
 }
+
 export function home(version, outputs) {
-  return `<section class="hero"><div class="wrap">
- <a class="version" href="/changelog/"><span></span>Chainson v${version} ${icon('right')}</a>
- <h1>A database in<br><em>one JSON file.</em></h1>
- <p>A lightweight, local database for Node.js and Bun.<br class="wide"> A familiar Map API, automatic saves, zero dependencies.</p>
- <div class="actions"><a class="primary" href="/docs/">Get started ${icon('arrow')}</a>
- <button class="install" data-command="npm install chainson" title="Copy install command"><span>$</span>npm install chainson ${icon('copy')}${icon('check')}</button></div>
- </div></section>
- ${tour(outputs)}
- <section class="wrap further"><h2>Explore the docs.</h2>
- <div>${[
-   ['book', 'Getting started', 'Install Chainson and save your first record.', '/docs/'],
-   ['code', 'API reference', 'Check method signatures, return values and options.', '/api/'],
-   ['undo', 'Backups and recovery', 'Set up snapshots and recover a damaged file.', '/docs/recovery/'],
- ]
-   .map(
-     ([symbol, title, body, url]) =>
-       `<a href="${url}">${icon(symbol)}<h3>${title} ${icon('arrow')}</h3><p>${body}</p></a>`,
-   )
-   .join('')}</div>
- </section>`;
+  return `<div class="wrap">
+ <section class="intro">
+ <div><h1>Chainson</h1>
+ <p>A JSON file database for Node.js and Bun.<br>Read and write keys with a Map-style API.</p>
+ <div class="actions">
+ <button class="install" data-command="npm install chainson" title="Copy install command"><span>$</span> npm install chainson ${icon('copy')}${icon('check')}</button>
+ <a class="primary" href="/docs/">Getting started ${icon('arrow')}</a></div></div>
+ <img src="/static/disks.svg" width="460" height="320" alt="">
+ </section>
+ <section id="tour" aria-label="Example programs and saved files">
+ <div class="choices">${examples.map(([name], i) => `<button data-example="${i}" aria-pressed="${!i}">${name}</button>`).join('')}<a href="/examples/">More examples ${icon('arrow')}</a></div>
+ <div class="pair">${pane(
+   'app.mjs',
+   examples.map(([, code]) => code),
+ )}${pane('settings.json', outputs)}</div>
+ <p class="note">Each example starts with an empty directory. Chainson adds <a href="/api/options/#includesuccess"><code>chainsuccess</code></a> to new files by default.</p>
+ </section>
+ <section class="fit"><h2>When to use Chainson</h2>
+ <p>For a CLI config, a local cache or a small personal project, you can keep the whole database in one file. Chainson has no runtime dependencies.</p>
+ <p>Every instance loads the file into memory and rewrites it on each save. If several processes need to write at once, read about <a href="/docs/storage/">locking and stale writes</a> before choosing Chainson.</p>
+ <p>Using an alpha version? Check how <a href="/docs/migration/">v${version} handles dotted keys</a> before upgrading.</p></section>
+ </div>`;
 }
