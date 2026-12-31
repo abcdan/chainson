@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chainson vs lowdb · Chainson</title><meta name="description" content="Compare two local JSON databases for Node.js. See how each saves data, measure a small update and try a verified copy of a lowdb file.">
+<link rel="canonical" href="https://chainson.js.org/compare/lowdb/"><link rel="icon" href="/static/mark.svg">
+<meta property="og:url" content="https://chainson.js.org/compare/lowdb/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://chainson.js.org/static/social.png"><meta property="og:title" content="Chainson vs lowdb · Chainson"><meta property="og:description" content="Compare two local JSON databases for Node.js. See how each saves data, measure a small update and try a verified copy of a lowdb file.">
+<meta name="theme-color" content="#faf9f4">
+<link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/site.css"><script defer src="/static/site.js"></script></head>
+<body class="reader"><a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><nav aria-label="Main"><a href="/docs/">Docs</a><a href="/api/">API reference</a><a href="/showcases/">Showcases</a><a href="/examples/">Examples</a><a href="/benchmarks/">Benchmarks</a></nav>
+<div class="tools"><button class="search" aria-label="Search documentation"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><span>Search docs</span><kbd>⌘ K</kbd></button>
+<a class="github" href="https://github.com/abcdan/chainson" aria-label="GitHub repository"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7A11.55 11.55 0 0 0 8.35 23.2c.58.1.79-.25.79-.56v-2.15c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.26.45-2.3 1.19-3.11-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.79.12 3.08.74.81 1.18 1.85 1.18 3.11 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.15v3.19c0 .31.21.67.8.56A11.55 11.55 0 0 0 12 .7Z"/></svg></a>
+<button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="mobile"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 17h18"/></svg></button></div></div>
+<nav id="mobile" hidden><a href="/docs/">Docs</a><a href="/api/">API reference</a><a href="/showcases/">Showcases</a><a href="/examples/">Examples</a><a href="/benchmarks/">Benchmarks</a></nav></header>
+<main id="main"><div class="wrap guide"><aside class="sidebar"><strong>Start here</strong><a href="/docs/">Getting started</a><a href="/docs/keys/">Keys and values</a><a href="/docs/modes/">Choosing an API</a><strong>Guides</strong><a href="/docs/storage/">Storage and locking</a><a href="/docs/recovery/">Backups and recovery</a><a href="/docs/migration/">Upgrading to 1.2</a><strong>Reference</strong><a href="/api/">API reference</a><a href="/api/options/">Options</a><strong>Resources</strong><a href="/examples/">Examples</a><a href="/benchmarks/">Benchmarks</a><a href="/compare/lowdb/" aria-current="page">Chainson vs lowdb</a><a href="/changelog/">Changelog</a></aside>
+ <article><details class="contents"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg> Browse documentation</summary><strong>Start here</strong><a href="/docs/">Getting started</a><a href="/docs/keys/">Keys and values</a><a href="/docs/modes/">Choosing an API</a><strong>Guides</strong><a href="/docs/storage/">Storage and locking</a><a href="/docs/recovery/">Backups and recovery</a><a href="/docs/migration/">Upgrading to 1.2</a><strong>Reference</strong><a href="/api/">API reference</a><a href="/api/options/">Options</a><strong>Resources</strong><a href="/examples/">Examples</a><a href="/benchmarks/">Benchmarks</a><a href="/compare/lowdb/" aria-current="page">Chainson vs lowdb</a><a href="/changelog/">Changelog</a></details>
+ <h1>Chainson vs lowdb</h1>
+ <p>Compare two local JSON databases for Node.js. See how each saves data, measure a small update and try a verified copy of a lowdb file.</p>
+<h2 id="which-fits-your-project">Which fits your project?</h2>
+<p>If you want a plain JSON document that other tools can read and write, <a href="https://github.com/typicode/lowdb/tree/v7.0.1">lowdb</a> is a good fit. It exposes the document as <code>db.data</code>. Use normal object and array methods and call <code>write()</code>, or use <code>update()</code> to write after a callback.</p>
+<p>Choose Chainson if you want to get and set keys, group changes into an undoable save, or verify a file before reading it. Chainson stores your keys under <code>chain</code> alongside a version, timestamps and a checksum. The file format is different. Pointing Chainson directly at a lowdb document won't convert it.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>lowdb 7</th>
+<th>Chainson 1.2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read an optional key</td>
+<td><code>db.data.theme</code></td>
+<td><code>has('theme')</code> then <code>get('theme')</code></td>
+</tr>
+<tr>
+<td>Change several keys</td>
+<td>Edit the object, then <code>write()</code></td>
+<td><code>setMany(changes)</code></td>
+</tr>
+<tr>
+<td>Access an array</td>
+<td><code>db.data.posts</code></td>
+<td><code>get('posts')</code></td>
+</tr>
+<tr>
+<td>Save an array edit</td>
+<td><code>write()</code></td>
+<td><code>set('posts', posts)</code></td>
+</tr>
+<tr>
+<td>Undo a saved change</td>
+<td>Keep a prior copy in your application</td>
+<td>Set <code>undoLimit</code>, then call <code>undo()</code></td>
+</tr>
+<tr>
+<td>Store a file</td>
+<td>JSONFile or a custom adapter</td>
+<td>JSON or an opt-in JSON Lines log</td>
+</tr>
+</tbody>
+</table>
+<p>Both libraries keep data in memory. For several writers, transactions across records or indexed queries, consider SQLite.</p>
+<h2 id="comparing-save-times">Comparing save times</h2>
+<table>
+<thead>
+<tr>
+<th>Storage</th>
+<th style="text-align:right">Keys</th>
+<th style="text-align:right">Blocking</th>
+<th style="text-align:right">Awaited</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chainson JSONL</td>
+<td style="text-align:right">100</td>
+<td style="text-align:right">0.074</td>
+<td style="text-align:right">0.258</td>
+</tr>
+<tr>
+<td>Chainson JSON</td>
+<td style="text-align:right">100</td>
+<td style="text-align:right">0.483</td>
+<td style="text-align:right">1.507</td>
+</tr>
+<tr>
+<td>lowdb</td>
+<td style="text-align:right">100</td>
+<td style="text-align:right">0.141</td>
+<td style="text-align:right">0.489</td>
+</tr>
+<tr>
+<td>Chainson JSONL</td>
+<td style="text-align:right">2,000</td>
+<td style="text-align:right">0.109</td>
+<td style="text-align:right">0.289</td>
+</tr>
+<tr>
+<td>Chainson JSON</td>
+<td style="text-align:right">2,000</td>
+<td style="text-align:right">1.325</td>
+<td style="text-align:right">2.416</td>
+</tr>
+<tr>
+<td>lowdb</td>
+<td style="text-align:right">2,000</td>
+<td style="text-align:right">0.665</td>
+<td style="text-align:right">1.006</td>
+</tr>
+</tbody>
+</table>
+<p>Times are milliseconds per single-key save, measured on the same host with one writer. Each cell shows the median of 30 batch averages. The blocking and promise APIs ran separately. Setup, open and close are excluded.</p>
+<p>The default Chainson JSON writer took longer than lowdb in all four cases. It checks for stale data and hashes the snapshot before replacing it. The optional JSONL writer holds a lock for the entire session, writes changed keys and periodically compacts. This helped at 2,000 keys. An interrupted append can require restoring a backup.</p>
+<p>Read the <a href="/benchmarks/">full benchmark and averages</a> for grouped changes, differing guarantees, raw measurements and reproduction steps.</p>
+<h2 id="try-a-copy">Try a copy</h2>
+<p>This example accepts a regular lowdb JSON document with an object at the root, including arrays inside it. If you have an array at the root, choose a key such as <code>posts</code> and wrap the array in a new object first. Export custom adapters to plain JSON before copying.</p>
+<ol>
+<li>Stop other writers and keep a backup. Put a copy of your input in a new, writable directory.</li>
+<li>Save <a href="/compare/lowdb/copy-lowdb.mjs">copy-lowdb.mjs</a> in that directory, or copy the code below. Run the following commands there, replacing <code>db.json</code> with your input filename.</li>
+<li>Check the printed location and inspect the new file before changing your application.</li>
+</ol>
+<div class="snippet"><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button><pre><code>npm install chainson
+node copy-lowdb.mjs db.json</code></pre></div><div class="snippet"><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button><pre><code><span class="kw">import</span> assert <span class="kw">from</span> <span class="str">'node:assert/strict'</span>;
+<span class="kw">import</span> { mkdtempSync, readFileSync } <span class="kw">from</span> <span class="str">'node:fs'</span>;
+<span class="kw">import</span> { join } <span class="kw">from</span> <span class="str">'node:path'</span>;
+<span class="kw">import</span> <span class="type">Chainson</span> <span class="kw">from</span> <span class="str">'chainson'</span>;
+
+<span class="kw">const</span> source = process.argv[<span class="num">2</span>] ?? <span class="str">'db.json'</span>;
+<span class="kw">const</span> contents = <span class="fn">readFileSync</span>(source, <span class="str">'utf8'</span>);
+<span class="kw">const</span> data = <span class="type">JSON</span>.<span class="fn">parse</span>(contents);
+<span class="kw">if</span> (data === <span class="num">null</span> || typeof data !== <span class="str">'object'</span> || Array.<span class="fn">isArray</span>(data)) {
+  <span class="kw">throw</span> <span class="kw">new</span> <span class="fn">TypeError</span>(<span class="str">'Expected a JSON object at the root'</span>);
+}
+
+<span class="kw">const</span> directory = <span class="fn">mkdtempSync</span>(<span class="str">'chainson-copy-'</span>);
+<span class="kw">const</span> base = <span class="fn">join</span>(directory, <span class="str">'store'</span>);
+<span class="kw">const</span> db = <span class="type">Chainson</span>.<span class="fn">openSync</span>(base, {
+  includeSuccess: <span class="num">false</span>,
+  paths: <span class="num">false</span>,
+});
+db.<span class="fn">setManySync</span>(data);
+<span class="kw">if</span> (db.<span class="fn">fullSync</span>().size === <span class="num">0</span>) db.<span class="fn">forceStoreSync</span>();
+db.<span class="fn">closeSync</span>();
+
+<span class="kw">const</span> saved = <span class="type">Chainson</span>.<span class="fn">openSync</span>(base);
+assert.<span class="fn">equal</span>(saved.<span class="fn">verifySync</span>(), <span class="str">'verified'</span>);
+assert.<span class="fn">deepEqual</span>(Object.<span class="fn">fromEntries</span>(saved.<span class="fn">fullSync</span>()), data);
+assert.<span class="fn">equal</span>(<span class="fn">readFileSync</span>(source, <span class="str">'utf8'</span>), contents);
+saved.<span class="fn">closeSync</span>();
+console.<span class="fn">log</span>(<span class="str">'Verified copy in'</span>, base + <span class="str">'.json'</span>);</code></pre></div><p>The script creates a new directory each time. It preserves keys containing literal dots with <code>paths: false</code>, verifies the checksum, reopens and compares every value, then checks that the original file stayed unchanged. Review <a href="/docs/keys/">path handling</a> before changing that setting.</p>
+<h2 id="after-copying">After copying</h2>
+<p>Use the printed path without the final <code>.json</code> when you call <code>Chainson.open()</code>. Replace reads of <code>db.data</code> and explicit writes with <a href="/api/">Chainson methods</a>. Verify the behavior of missing keys and array updates in your own tests. Keep the lowdb file until you are satisfied with the new application.</p>
+<p>For a new project, try <a href="/showcases/cli-config/">the CLI settings example</a> or <a href="/showcases/resumable-scripts/">a resumable JSONL import</a>.</p>
+
+ <a class="next" href="/changelog/">Changelog <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></article>
+ <aside class="outline"><strong>On this page</strong><a href="#which-fits-your-project">Which fits your project?</a><a href="#comparing-save-times">Comparing save times</a><a href="#try-a-copy">Try a copy</a><a href="#after-copying">After copying</a>
+ <a class="edit" href="https://github.com/abcdan/chainson/edit/master/website/pages/lowdb.md">Edit on GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></aside></div></main>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span><a href="/changelog/">v1.2.0</a> · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
+<dialog aria-label="Search docs"><div class="query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div class="results"></div></dialog>
+<div id="status" role="status"></div>
+</body></html>
