@@ -129,24 +129,22 @@ console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class
  <section class="fit"><div><h2>When to use Chainson</h2>
  <p>Save a <a href="/showcases/game-saves/">game checkpoint</a>, remember a CLI preference or keep track of the last file your script processed. You get a Map-style API, one local JSON Lines file and zero runtime dependencies.</p>
  <p>Chainson prioritizes ease of use over high performance. Keep frame-by-frame updates in memory. Save checkpoints in <a href="/docs/storage/#json-lines">JSON Lines</a> from one process. For concurrent writers, consider SQLite.</p>
- <p>Coming from 1.x? See how <a href="/docs/migration/">v2.0.0 migrates JSON files</a> on first open.</p></div><figure class="comparison">
+ <p>Have an older save? See how <a href="/docs/migration/">Chainson imports it</a> on first open.</p></div><figure class="comparison">
  <figcaption>Time to save one change</figcaption>
  <div class="scale"><span>Shorter is faster</span>
  <div role="group" aria-label="Database size"><label><input type="radio" name="size" value="100" checked><span>100 keys</span></label><label><input type="radio" name="size" value="2000" ><span>2,000 keys</span></label></div></div>
- <div class="measurement"><span>2.0 JSONL</span>
- <div aria-hidden="true"><i style="--small:2.58299381493843%;--large:3.2964771592492674%"></i></div>
- <b>0.10 ms</b><b>0.13 ms</b></div><div class="measurement"><span>1.2 JSON</span>
- <div aria-hidden="true"><i style="--small:21.804922551381516%;--large:45.07338307886629%"></i></div>
- <b>0.86 ms</b><b>1.78 ms</b></div><div class="measurement"><span>lowdb</span>
- <div aria-hidden="true"><i style="--small:8.175561676163408%;--large:21.389461824139747%"></i></div>
- <b>0.32 ms</b><b>0.85 ms</b></div><div class="measurement"><span>SQLite</span>
- <div aria-hidden="true"><i style="--small:100%;--large:82.76833689449369%"></i></div>
- <b>3.96 ms</b><b>3.27 ms</b></div><div class="measurement"><span>Plain JSON</span>
- <div aria-hidden="true"><i style="--small:9.55829760644887%;--large:22.848511236561365%"></i></div>
- <b>0.38 ms</b><b>0.90 ms</b></div>
- <p>Chainson 2.0 uses JSONL. The JSON row is the older 1.2 release. Median blocking save on Node.js, one writer. <a href="/benchmarks/">See results and method</a></p></figure></section>
+ <div class="measurement"><span>Chainson</span>
+ <div aria-hidden="true"><i style="--small:2.9046142162402058%;--large:2.7910388552367325%"></i></div>
+ <b>0.057 ms</b><b>0.055 ms</b></div><div class="measurement"><span>lowdb</span>
+ <div aria-hidden="true"><i style="--small:10.50626449113656%;--large:35.44939909681148%"></i></div>
+ <b>0.206 ms</b><b>0.695 ms</b></div><div class="measurement"><span>SQLite</span>
+ <div aria-hidden="true"><i style="--small:92.88754666714466%;--large:100%"></i></div>
+ <b>1.821 ms</b><b>1.960 ms</b></div><div class="measurement"><span>Plain JSON</span>
+ <div aria-hidden="true"><i style="--small:10.630879199962683%;--large:29.099564635220855%"></i></div>
+ <b>0.208 ms</b><b>0.570 ms</b></div>
+ <p>Median time for one blocking save on Node.js with a single writer. <a href="/benchmarks/">See results and method</a></p></figure></section>
  </div></main>
-<footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span><a href="/changelog/">v2.0.0</a> · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span><a href="/changelog/">Changelog</a> · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
 <dialog aria-label="Search docs"><div class="query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div class="results"></div></dialog>
 <div id="status" role="status"></div>
 </body></html>

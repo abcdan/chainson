@@ -1220,7 +1220,7 @@ td:first-child {
 }
 @media (max-width: 480px) {
   .measurement {
-    grid-template-columns: 114px 1fr 62px;
+    grid-template-columns: 94px 1fr 70px;
     gap: 8px;
     font-size: 14px;
   }
