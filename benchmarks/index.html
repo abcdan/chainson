@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Benchmarks · Chainson</title><meta name="description" content="Chainson prioritizes ease of use over write speed. A setting or a game checkpoint fits in one JSON file. The default format rewrites that whole file.">
+<title>Benchmarks · Chainson</title><meta name="description" content="For a config you save twice a day, start with JSON. For frequent small updates from one process, try [JSON Lines](/docs/storage/#json-lines). Chainson is built for ease of use. Keep game frames in memory and save at checkpoints.">
 <link rel="canonical" href="https://chainson.js.org/benchmarks/"><link rel="icon" href="/static/mark.svg">
-<meta property="og:image" content="https://chainson.js.org/static/social.png"><meta property="og:title" content="Benchmarks · Chainson"><meta property="og:description" content="Chainson prioritizes ease of use over write speed. A setting or a game checkpoint fits in one JSON file. The default format rewrites that whole file.">
+<meta property="og:image" content="https://chainson.js.org/static/social.png"><meta property="og:title" content="Benchmarks · Chainson"><meta property="og:description" content="For a config you save twice a day, start with JSON. For frequent small updates from one process, try [JSON Lines](/docs/storage/#json-lines). Chainson is built for ease of use. Keep game frames in memory and save at checkpoints.">
 <meta name="theme-color" content="#faf9f4">
 <link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/site.css"><script defer src="/static/site.js"></script></head>
@@ -12,149 +12,223 @@
 <a class="github" href="https://github.com/abcdan/chainson" aria-label="GitHub repository"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7A11.55 11.55 0 0 0 8.35 23.2c.58.1.79-.25.79-.56v-2.15c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.26.45-2.3 1.19-3.11-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.79.12 3.08.74.81 1.18 1.85 1.18 3.11 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.15v3.19c0 .31.21.67.8.56A11.55 11.55 0 0 0 12 .7Z"/></svg></a>
 <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="mobile"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 17h18"/></svg></button></div></div>
 <nav id="mobile" hidden><a href="/docs/">Docs</a><a href="/api/">API reference</a><a href="/examples/">Examples</a><a href="/benchmarks/" aria-current="page">Benchmarks</a><a href="/changelog/">Changelog</a></nav></header>
-<main id="main"><div class="wrap guide"><aside class="sidebar"><strong>Start here</strong><a href="/docs/">Getting started</a><a href="/docs/keys/">Keys and values</a><a href="/docs/modes/">Choosing an API</a><strong>Guides</strong><a href="/docs/storage/">Storage and locking</a><a href="/docs/recovery/">Backups and recovery</a><a href="/docs/migration/">Upgrading to 1.1</a><strong>Reference</strong><a href="/api/">API reference</a><a href="/api/options/">Options</a><strong>Resources</strong><a href="/examples/">Examples</a><a href="/benchmarks/" aria-current="page">Benchmarks</a><a href="/changelog/">Changelog</a></aside>
- <article><details class="contents"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg> Browse documentation</summary><strong>Start here</strong><a href="/docs/">Getting started</a><a href="/docs/keys/">Keys and values</a><a href="/docs/modes/">Choosing an API</a><strong>Guides</strong><a href="/docs/storage/">Storage and locking</a><a href="/docs/recovery/">Backups and recovery</a><a href="/docs/migration/">Upgrading to 1.1</a><strong>Reference</strong><a href="/api/">API reference</a><a href="/api/options/">Options</a><strong>Resources</strong><a href="/examples/">Examples</a><a href="/benchmarks/" aria-current="page">Benchmarks</a><a href="/changelog/">Changelog</a></details>
+<main id="main"><div class="wrap guide"><aside class="sidebar"><strong>Start here</strong><a href="/docs/">Getting started</a><a href="/docs/keys/">Keys and values</a><a href="/docs/modes/">Choosing an API</a><strong>Guides</strong><a href="/docs/storage/">Storage and locking</a><a href="/docs/recovery/">Backups and recovery</a><a href="/docs/migration/">Upgrading to 1.2</a><strong>Reference</strong><a href="/api/">API reference</a><a href="/api/options/">Options</a><strong>Resources</strong><a href="/examples/">Examples</a><a href="/benchmarks/" aria-current="page">Benchmarks</a><a href="/changelog/">Changelog</a></aside>
+ <article><details class="contents"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg> Browse documentation</summary><strong>Start here</strong><a href="/docs/">Getting started</a><a href="/docs/keys/">Keys and values</a><a href="/docs/modes/">Choosing an API</a><strong>Guides</strong><a href="/docs/storage/">Storage and locking</a><a href="/docs/recovery/">Backups and recovery</a><a href="/docs/migration/">Upgrading to 1.2</a><strong>Reference</strong><a href="/api/">API reference</a><a href="/api/options/">Options</a><strong>Resources</strong><a href="/examples/">Examples</a><a href="/benchmarks/" aria-current="page">Benchmarks</a><a href="/changelog/">Changelog</a></details>
  <h1>Benchmarks</h1>
- <p>Chainson prioritizes ease of use over write speed. A setting or a game checkpoint fits in one JSON file. The default format rewrites that whole file.</p>
+ <p>For a config you save twice a day, start with JSON. For frequent small updates from one process, try <a href="/docs/storage/#json-lines">JSON Lines</a>. Chainson is built for ease of use. Keep game frames in memory and save at checkpoints.</p>
+<h2 id="how-fast-is-a-save">How fast is a save?</h2>
+<p>At 2,000 keys, a single blocking change took <strong>0.109 ms with Chainson JSONL</strong> and <strong>0.665 ms with lowdb</strong> in this run. That’s about 6.1× faster. Awaiting a save took 0.289 ms versus 1.006 ms, about 3.5× faster. Chainson’s default JSON mode was slower than lowdb in both tests.</p>
+<p>These are medians of 30 batch averages on one machine. Occasional full rewrites make the <strong>mean</strong> especially useful. The mean blocking save for JSONL was 0.149 ms versus 0.691 ms for lowdb at 2,000 keys. A small file can give a different result. At 100 keys, lowdb had the lower mean for a blocking group of 16 edits.</p>
+<p>All save times are milliseconds. <strong>Save</strong> changes one integer. <strong>16 keys</strong> changes 16 integers in one save. Both columns show the median, followed by their mean. <strong>Read</strong> shows the median lookup in microseconds (µs). Lower is faster.</p>
 <h2 id="100-keys">100 keys</h2>
+<p>Blocking API</p>
 <table>
 <thead>
 <tr>
 <th>Storage</th>
 <th style="text-align:right">Read (µs)</th>
-<th style="text-align:right">Save (ms)</th>
+<th style="text-align:right">Save</th>
+<th style="text-align:right">Mean save</th>
+<th style="text-align:right">16 keys</th>
+<th style="text-align:right">Mean 16</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Chainson</td>
-<td style="text-align:right">0.035</td>
-<td style="text-align:right">0.538</td>
+<td>Chainson JSONL</td>
+<td style="text-align:right">0.033</td>
+<td style="text-align:right">0.074</td>
+<td style="text-align:right">0.093</td>
+<td style="text-align:right">0.093</td>
+<td style="text-align:right">0.149</td>
+</tr>
+<tr>
+<td>Chainson JSON</td>
+<td style="text-align:right">0.039</td>
+<td style="text-align:right">0.483</td>
+<td style="text-align:right">0.506</td>
+<td style="text-align:right">0.459</td>
+<td style="text-align:right">0.474</td>
 </tr>
 <tr>
 <td>lowdb</td>
-<td style="text-align:right">0.044</td>
-<td style="text-align:right">0.238</td>
+<td style="text-align:right">0.040</td>
+<td style="text-align:right">0.141</td>
+<td style="text-align:right">0.155</td>
+<td style="text-align:right">0.123</td>
+<td style="text-align:right">0.140</td>
 </tr>
 <tr>
 <td>SQLite</td>
-<td style="text-align:right">4.877</td>
-<td style="text-align:right">1.651</td>
+<td style="text-align:right">4.798</td>
+<td style="text-align:right">1.322</td>
+<td style="text-align:right">1.485</td>
+<td style="text-align:right">1.275</td>
+<td style="text-align:right">1.342</td>
 </tr>
 <tr>
 <td>Plain JSON</td>
-<td style="text-align:right">0.033</td>
-<td style="text-align:right">0.225</td>
+<td style="text-align:right">0.034</td>
+<td style="text-align:right">0.136</td>
+<td style="text-align:right">0.154</td>
+<td style="text-align:right">0.121</td>
+<td style="text-align:right">0.160</td>
+</tr>
+</tbody>
+</table>
+<p>Promise API, one save awaited at a time</p>
+<table>
+<thead>
+<tr>
+<th>Storage</th>
+<th style="text-align:right">Save</th>
+<th style="text-align:right">Mean save</th>
+<th style="text-align:right">16 keys</th>
+<th style="text-align:right">Mean 16</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chainson JSONL</td>
+<td style="text-align:right">0.258</td>
+<td style="text-align:right">0.311</td>
+<td style="text-align:right">0.254</td>
+<td style="text-align:right">0.331</td>
+</tr>
+<tr>
+<td>Chainson JSON</td>
+<td style="text-align:right">1.507</td>
+<td style="text-align:right">1.634</td>
+<td style="text-align:right">1.478</td>
+<td style="text-align:right">1.688</td>
+</tr>
+<tr>
+<td>lowdb</td>
+<td style="text-align:right">0.489</td>
+<td style="text-align:right">0.515</td>
+<td style="text-align:right">0.484</td>
+<td style="text-align:right">0.542</td>
 </tr>
 </tbody>
 </table>
 <h2 id="2000-keys">2,000 keys</h2>
+<p>Blocking API</p>
 <table>
 <thead>
 <tr>
 <th>Storage</th>
 <th style="text-align:right">Read (µs)</th>
-<th style="text-align:right">Save (ms)</th>
+<th style="text-align:right">Save</th>
+<th style="text-align:right">Mean save</th>
+<th style="text-align:right">16 keys</th>
+<th style="text-align:right">Mean 16</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Chainson</td>
-<td style="text-align:right">0.057</td>
-<td style="text-align:right">2.226</td>
+<td>Chainson JSONL</td>
+<td style="text-align:right">0.046</td>
+<td style="text-align:right">0.109</td>
+<td style="text-align:right">0.149</td>
+<td style="text-align:right">0.112</td>
+<td style="text-align:right">0.154</td>
+</tr>
+<tr>
+<td>Chainson JSON</td>
+<td style="text-align:right">0.040</td>
+<td style="text-align:right">1.325</td>
+<td style="text-align:right">1.438</td>
+<td style="text-align:right">1.280</td>
+<td style="text-align:right">1.385</td>
 </tr>
 <tr>
 <td>lowdb</td>
-<td style="text-align:right">0.032</td>
-<td style="text-align:right">0.624</td>
+<td style="text-align:right">0.028</td>
+<td style="text-align:right">0.665</td>
+<td style="text-align:right">0.691</td>
+<td style="text-align:right">0.606</td>
+<td style="text-align:right">0.662</td>
 </tr>
 <tr>
 <td>SQLite</td>
-<td style="text-align:right">5.238</td>
-<td style="text-align:right">1.506</td>
+<td style="text-align:right">5.084</td>
+<td style="text-align:right">2.087</td>
+<td style="text-align:right">2.103</td>
+<td style="text-align:right">2.085</td>
+<td style="text-align:right">2.338</td>
 </tr>
 <tr>
 <td>Plain JSON</td>
-<td style="text-align:right">0.031</td>
-<td style="text-align:right">0.610</td>
+<td style="text-align:right">0.027</td>
+<td style="text-align:right">0.585</td>
+<td style="text-align:right">0.600</td>
+<td style="text-align:right">0.578</td>
+<td style="text-align:right">0.587</td>
 </tr>
 </tbody>
 </table>
-<p>Each number is the median of 12 batch averages. Lower is faster. Reads are in microseconds (µs) and saves in milliseconds (ms). One millisecond is 1,000 microseconds.</p>
-<h2 id="what-changes-as-the-file-grows">What changes as the file grows?</h2>
-<p>For Chainson, changing a single integer means serializing the database, computing its checksum, locking the file, checking for a conflicting write and replacing the file. Going from 100 to 2,000 keys made that save take about four times as long in this run.</p>
-<p>If you’re building a game, keep player movement in memory. <a href="/examples/#save-a-game-checkpoint">Save a checkpoint</a> when the player reaches a new area. For frequent updates or indexed queries, try SQLite and measure with your own data. A busy multiplayer server may need a server database.</p>
+<p>Promise API, one save awaited at a time</p>
+<table>
+<thead>
+<tr>
+<th>Storage</th>
+<th style="text-align:right">Save</th>
+<th style="text-align:right">Mean save</th>
+<th style="text-align:right">16 keys</th>
+<th style="text-align:right">Mean 16</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chainson JSONL</td>
+<td style="text-align:right">0.289</td>
+<td style="text-align:right">0.354</td>
+<td style="text-align:right">0.287</td>
+<td style="text-align:right">0.357</td>
+</tr>
+<tr>
+<td>Chainson JSON</td>
+<td style="text-align:right">2.416</td>
+<td style="text-align:right">2.757</td>
+<td style="text-align:right">2.436</td>
+<td style="text-align:right">2.549</td>
+</tr>
+<tr>
+<td>lowdb</td>
+<td style="text-align:right">1.006</td>
+<td style="text-align:right">1.229</td>
+<td style="text-align:right">1.004</td>
+<td style="text-align:right">1.084</td>
+</tr>
+</tbody>
+</table>
 <h2 id="what-each-operation-includes">What each operation includes</h2>
 <ul>
-<li><strong>Chainson</strong> reads from its in-memory Map and saves with <code>updateSync</code>. Undo and file history are off. Checksums and stale-write checks are on.</li>
-<li><strong>lowdb</strong> reads from a JavaScript object. Its <code>JSONFileSync</code> adapter writes formatted JSON to a temporary file and renames it.</li>
-<li><strong>SQLite</strong> uses Node’s <code>DatabaseSync</code> with prepared statements and a text primary key. Each update commits separately with a DELETE journal and FULL synchronization. Reads include a SQL query against the open database.</li>
-<li><strong>Plain JSON</strong> reads from a JavaScript object and overwrites the file directly with compact JSON using <code>writeFileSync</code>. It has no lock, checksum or atomic replacement.</li>
+<li><strong>Chainson JSONL</strong> keeps an exclusive lock for the open session. Each save checks the owner and previous file, then writes changed top-level keys and a linked checksum. Automatic compactions are included. Reopening requires replay. An interrupted append can require a backup.</li>
+<li><strong>Chainson JSON</strong> locks on each save and checks the previous file. It serializes, checksums and replaces the whole file. Both modes use in-memory Maps, update existing keys and use <a href="/api/#setmany">setMany</a> for groups. File history and undo are off.</li>
+<li><strong>lowdb</strong> reads from a JavaScript object. Its JSONFile and JSONFileSync adapters write formatted JSON to a temporary file and rename it. A group uses Object.assign followed by one write.</li>
+<li><strong>SQLite</strong> uses Node’s DatabaseSync with prepared statements, a text primary key, DELETE journaling and FULL synchronization. It commits each individual update or group as one transaction. Reads include a SQL query.</li>
+<li><strong>Plain JSON</strong> reads from an object and overwrites the file with compact JSON using writeFileSync. It has no lock, checksum or atomic replacement.</li>
 </ul>
-<p>These options provide different durability guarantees. SQLite pays for a transaction on every update here. Grouping updates into one transaction can change the results considerably. The three JSON methods serve reads from memory and don’t request a disk flush on every save.</p>
+<p>The file-based JSON options do not request a disk flush on every save. SQLite provides different transaction and durability guarantees. For concurrent access or indexed queries, start with SQLite and measure your workload.</p>
+<h2 id="would-a-faster-hash-help">Would a faster hash help?</h2>
+<p>On a 27,908-byte JSON string, WebAssembly xxHash64 took 3.61 µs and Node’s one-shot SHA-256 took 24.58 µs. That gap is about 0.021 ms per save. The winner changed for large, pre-encoded buffers. xxHash is a non-cryptographic checksum.</p>
+<p>Chainson keeps SHA-256 compatible with existing files. On a 109-byte test string, Node’s one-shot API took 0.43 µs versus 1.29 µs with createHash. JSONL reduces the amount hashed between compactions. <a href="https://github.com/abcdan/chainson/tree/master/benchmarks/hashing">Compare all nine implementations and reproduce the test</a>.</p>
 <h2 id="how-we-measured">How we measured</h2>
-<p>Chainson 1.1.0, lowdb 7.0.1 and SQLite 3.54.1 on Node.js v24.22.3, linux x64, INTEL(R) XEON(R) PLATINUM 8573C. Recorded 2026-12-31.</p>
-<p>One process, one writer and a separate temporary file for each option on a Linux overlay filesystem. All use the same string keys and integer values. We exclude setup, opening and seeding. Each round runs 20,000 lookups and 16 individual synchronous saves per option, rotating the order. Three warm-up rounds precede the 12 measured rounds.</p>
-<p>The script checks every batch’s read sum and reopens every file to compare all final values. This run measures latency on one machine. It doesn’t test concurrency, power loss or sustained throughput.</p>
+<p>Chainson 1.2.0, lowdb 7.0.1 and SQLite 3.54.1 on Node.js v24.22.3, linux x64, INTEL(R) XEON(R) PLATINUM 8573C. Recorded 2026-12-31.</p>
+<p>One process, one writer and a separate temporary file per option on a Linux overlay filesystem. All use the same string keys and integer values. We exclude setup, opening and seeding. Each round includes 20,000 lookups for blocking APIs, 16 individual saves and four grouped saves. Adapter order rotates. The promise run awaits each save in sequence. Three warm-up rounds precede 30 measured rounds. Each JSONL run includes five automatic compactions during measurement.</p>
+<p>The script checks every read sum and reopens every file to compare all final values. This run measures latency on one host. It doesn’t test concurrent writers, power loss or sustained throughput. The <a href="https://github.com/abcdan/chainson/blob/master/benchmarks/storage/jsonl.js">earlier JSONL prototype</a> used a different format and lacked compaction. These tables use the released code.</p>
 <h2 id="run-it-yourself">Run it yourself</h2>
 <p>From the repository root on Node 24, install the comparison dependencies separately and run the <a href="https://github.com/abcdan/chainson/blob/master/benchmarks/storage/run.js">benchmark script</a>.</p>
 <div class="snippet"><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button><pre><code>npm ci
 npm run build
 npm ci --prefix benchmarks/storage
 node benchmarks/storage/run.js</code></pre></div><p><a href="/benchmarks/results.json">Download all measured batches</a> or <a href="https://github.com/abcdan/chainson/tree/master/benchmarks/storage">inspect the source and lockfile</a>.</p>
-<h2 id="json-lines-experiment">JSON Lines experiment</h2>
-<p>Could Chainson append one change per line instead of rewriting everything? We tried this in a <strong>benchmark-only prototype</strong>. These results predate the <a href="/docs/storage/#json-lines">JSONL option in Chainson 1.2</a>.</p>
-<table>
-<thead>
-<tr>
-<th style="text-align:right">Keys</th>
-<th>Format</th>
-<th style="text-align:right">Save</th>
-<th style="text-align:right">Open</th>
-<th style="text-align:right">Bytes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align:right">100</td>
-<td>Chainson</td>
-<td style="text-align:right">0.84</td>
-<td style="text-align:right">0.12</td>
-<td style="text-align:right">1,403</td>
-</tr>
-<tr>
-<td style="text-align:right">100</td>
-<td>JSONL prototype</td>
-<td style="text-align:right">0.22</td>
-<td style="text-align:right">1.01</td>
-<td style="text-align:right">36,475</td>
-</tr>
-<tr>
-<td style="text-align:right">2,000</td>
-<td>Chainson</td>
-<td style="text-align:right">2.42</td>
-<td style="text-align:right">1.61</td>
-<td style="text-align:right">28,160</td>
-</tr>
-<tr>
-<td style="text-align:right">2,000</td>
-<td>JSONL prototype</td>
-<td style="text-align:right">0.17</td>
-<td style="text-align:right">2.28</td>
-<td style="text-align:right">63,901</td>
-</tr>
-</tbody>
-</table>
-<p>This separate run compares a single JSON file with a JSONL snapshot followed by 288 updates. Times are milliseconds per operation. File sizes are bytes after all updates. Each pair alternated order on the same host. We measured ten batches after two warm-ups, with 24 updates per batch. We then timed five reopens per batch on the completed files. Compare rows within this run, since filesystem timings vary.</p>
-<p>Appending made these small writes faster. Opening took longer because the reader had to validate and replay every line. For a config that you read on every launch and rarely edit, a compact JSON file is a good fit.</p>
-<p>Both writers locked the file and checked the previous revision. The prototype verified a checksum and sequence number per line. It rejected a partial write and a missing middle record. Removing the entire last line, though, left a valid older state.</p>
-<p>A production log would need a way to detect missing commits, recover interrupted appends and periodically replace the log with a fresh snapshot. Old values can linger until then. We’d also need to preserve undo history across that replacement and test nested values and migration. This experiment only updated flat integer keys.</p>
-<p><a href="https://github.com/abcdan/chainson/blob/master/benchmarks/storage/jsonl.js">Read the experiment</a> · <a href="https://github.com/abcdan/chainson/blob/master/benchmarks/storage/jsonl-results.json">Raw JSONL comparison data</a></p>
 
  <a class="next" href="/changelog/">Changelog <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></article>
- <aside class="outline"><strong>On this page</strong><a href="#100-keys">100 keys</a><a href="#2000-keys">2,000 keys</a><a href="#what-changes-as-the-file-grows">What changes as the file grows?</a><a href="#what-each-operation-includes">What each operation includes</a><a href="#how-we-measured">How we measured</a><a href="#run-it-yourself">Run it yourself</a><a href="#json-lines-experiment">JSON Lines experiment</a>
+ <aside class="outline"><strong>On this page</strong><a href="#how-fast-is-a-save">How fast is a save?</a><a href="#100-keys">100 keys</a><a href="#2000-keys">2,000 keys</a><a href="#what-each-operation-includes">What each operation includes</a><a href="#would-a-faster-hash-help">Would a faster hash help?</a><a href="#how-we-measured">How we measured</a><a href="#run-it-yourself">Run it yourself</a>
  <a class="edit" href="https://github.com/abcdan/chainson/edit/master/website/pages/benchmarks.md">Edit on GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></aside></div></main>
-<footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span>v1.1.0 · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
+<footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span>v1.2.0 · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
 <dialog aria-label="Search docs"><div class="query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div class="results"></div></dialog>
 <div id="status" role="status"></div>
 </body></html>
