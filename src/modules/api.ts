@@ -1,3 +1,4 @@
+import { IndexOptions } from '../models/indexes';
 import { ChainQueue } from './queue';
 import { Operations } from './operations';
 
@@ -28,6 +29,12 @@ export class AsyncDatabase {
   public async contains(key: string) {
     return this.db.contains(key);
   }
+  /** Build a maintained index over saved records. Dispose it when no longer needed. */
+  public async index<O extends IndexOptions = {}>(path: string, options?: O) {
+    await this.flush();
+    return this.db.index(path, options);
+  }
+
   public async full() {
     return this.db.full();
   }

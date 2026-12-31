@@ -1,3 +1,4 @@
+import { IndexOptions } from '../models/indexes';
 import { parse, stringify } from './codec';
 import { record } from './validate-chain';
 import { apply, edit, missing, prepareMany, Reader } from './parser';
@@ -27,6 +28,11 @@ export class Operations {
   }
   public reload() {
     return this.queue.reload();
+  }
+
+  /** Build a maintained index over saved records. Dispose it when no longer needed. */
+  public index<O extends IndexOptions = {}>(path: string, options?: O) {
+    return this.queue.index(path, options);
   }
 
   public full(): Map<string, any> {

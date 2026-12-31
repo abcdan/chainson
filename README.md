@@ -97,6 +97,19 @@ Use `setMany` to save related changes with one undo step. For independent change
 
 The example opens `save.jsonl`. Only one instance can open it at a time. Always close it to release the lock. JSONL checks the whole previous file, writes changed keys and periodically compacts the log. An interrupted write can require restoring a backup. Read the [storage guide](https://chainson.js.org/docs/storage/#json-lines) for trade-offs.
 
+## Repeated searches
+
+Build an optional in-memory index once for a collection you search often. For example, count players carrying a torch without scanning every inventory.
+
+```js
+const items = await db.index('inventory', { kind: 'multi' });
+console.log(items.count('torch'));
+console.log(items.keys('torch'));
+items.dispose();
+```
+
+Indexes follow saved changes, including undo and reload. They use extra memory and add work to writes. The JSONL file format stays the same. See [search examples](https://chainson.js.org/docs/search/) and [index methods](https://chainson.js.org/api/#index).
+
 ## Integrity and recovery
 
 Chainson writes a SHA-256 checksum on every save. The log links changes and includes a final commit marker. Upgrade all clients together.
