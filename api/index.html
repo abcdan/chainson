@@ -66,6 +66,60 @@ console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class
 <p>Remove an existing key. A missing key throws <code>NoLinkFound</code>. Nested deletion leaves the parent object intact.</p>
 <h2 id="remove">remove</h2>
 <p><code>await db.remove(key) → void</code> is an alias for <a href="#delete">delete</a>.</p>
+<h2 id="index">index</h2>
+<p><code>await db.index(field, options?) → index</code></p>
+<p>Create an in-memory index for repeated searches of saved records. Use <code>db.indexSync</code> with the blocking API. The original constructor returns the index directly. Await <code>db.flush()</code> first to include pending changes. Query methods on an index are synchronous for all three APIs.</p>
+<div class="snippet"><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button><pre><code><span class="kw">import</span> <span class="type">Chainson</span> <span class="kw">from</span> <span class="str">'chainson'</span>;
+
+<span class="kw">const</span> db = <span class="kw">await</span> <span class="type">Chainson</span>.<span class="fn">open</span>(<span class="str">'players'</span>, { includeSuccess: <span class="num">false</span> });
+<span class="kw">try</span> {
+  <span class="kw">await</span> db.<span class="fn">setMany</span>({
+    a: { inventory: [<span class="str">'map'</span>, <span class="str">'torch'</span>], stats: { coins: <span class="num">5</span> } },
+    b: { inventory: [<span class="str">'map'</span>], stats: { coins: <span class="num">9</span> } },
+  });
+  <span class="kw">const</span> items = <span class="kw">await</span> db.<span class="fn">index</span>(<span class="str">'inventory'</span>, { kind: <span class="str">'multi'</span> });
+  console.<span class="fn">log</span>(items.<span class="fn">count</span>(<span class="str">'torch'</span>)); <span class="comment">// 1</span>
+  <span class="kw">await</span> db.<span class="fn">update</span>(<span class="str">'b.inventory'</span>, [<span class="str">'map'</span>, <span class="str">'torch'</span>]);
+  console.<span class="fn">log</span>(items.<span class="fn">keys</span>(<span class="str">'torch'</span>)); <span class="comment">// ['a', 'b']</span>
+  items.<span class="fn">dispose</span>();
+} finally {
+  <span class="kw">await</span> db.<span class="fn">close</span>();
+}</code></pre></div><p>Fields are dotted paths within each top-level record. They follow own properties of plain objects, independently of the database's key path setting. Use <code>where</code> with a set of field/value pairs to index only records matching every condition. Missing fields are ignored. Scalars are strings, finite numbers, booleans and null.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Indexed values</th>
+<th>Query methods</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kind: 'value'</code> (default)</td>
+<td>Scalars</td>
+<td><code>count(value)</code>, <code>keys(value)</code></td>
+</tr>
+<tr>
+<td><code>kind: 'multi'</code></td>
+<td>Scalar array members, once per record</td>
+<td><code>count(value)</code>, <code>keys(value)</code></td>
+</tr>
+<tr>
+<td><code>kind: 'text'</code></td>
+<td>Strings and consecutive character pairs</td>
+<td><code>count(value)</code>, <code>keys(value)</code>, <code>countContaining(fragment)</code></td>
+</tr>
+<tr>
+<td><code>kind: 'number'</code></td>
+<td>Finite numbers</td>
+<td><code>top(limit, group?)</code>, <code>countAtLeast(minimum, group?)</code>, <code>totals()</code></td>
+</tr>
+</tbody>
+</table>
+<p>Text matching is case sensitive. An empty fragment counts all indexed strings. One character scans the strings. Longer searches use adjacent pairs to narrow the matches. <code>keys()</code> returns a new array of matching database keys. Match order can change as records change.</p>
+<p>Numeric indexes support <code>groupBy</code> with a scalar field. Records missing that field are excluded. Omit the query's group to search all groups. <code>top</code> returns keys in descending numeric order with ties broken by ascending key. <code>totals</code> returns pairs of group and sum. An ungrouped total uses <code>undefined</code> as its group.</p>
+<p><strong>When results change.</strong> A successful write updates the index. Pending changes and unsaved edits through <code>get</code> or <code>full</code> stay out until saved. Undo, <code>forceStore</code> and reload rebuild active indexes. A failed save leaves the previous committed results intact. Call <code>dispose()</code> to stop maintaining an index. Closing the database disposes all of them.</p>
+<p><strong>Cost.</strong> The first index reads a detached copy of committed records from memory. Active indexes share it. Text indexes also store lists of keys for character pairs. Numeric indexes keep sorted arrays, so an update can shift many entries. Indexes add no files or bytes to the JSONL log. Recreate them after reopening. For an occasional search, <a href="/docs/search/">iterate over the records</a> instead.</p>
 <h2 id="full">full</h2>
 <p><code>await db.full() → Map&lt;string, any&gt;</code></p>
 <p>Return the live top-level Map. Direct edits bypass path parsing and undo tracking. Call <code>forceStore</code> after editing it directly.</p>
@@ -89,7 +143,7 @@ console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class
 <p>A pending write that fails during reload rejects the call. After handling a failed write, a successful reload clears the queue error. Chainson never replays failed operations. A missing or empty file requires a usable backup and enabled restoration to reload.</p>
 
  <a class="next" href="/api/options/">Options <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></article>
- <aside class="outline"><strong>On this page</strong><a href="#open">open</a><a href="#opensync">openSync</a><a href="#constructor">Constructor</a><a href="#close">close</a><a href="#set">set</a><a href="#setmany">setMany</a><a href="#add">add</a><a href="#get">get</a><a href="#has">has</a><a href="#contains">contains</a><a href="#update">update</a><a href="#delete">delete</a><a href="#remove">remove</a><a href="#full">full</a><a href="#forcestore">forceStore</a><a href="#flush">flush</a><a href="#undo">undo</a><a href="#verify">verify</a><a href="#reload">reload</a>
+ <aside class="outline"><strong>On this page</strong><a href="#open">open</a><a href="#opensync">openSync</a><a href="#constructor">Constructor</a><a href="#close">close</a><a href="#set">set</a><a href="#setmany">setMany</a><a href="#add">add</a><a href="#get">get</a><a href="#has">has</a><a href="#contains">contains</a><a href="#update">update</a><a href="#delete">delete</a><a href="#remove">remove</a><a href="#index">index</a><a href="#full">full</a><a href="#forcestore">forceStore</a><a href="#flush">flush</a><a href="#undo">undo</a><a href="#verify">verify</a><a href="#reload">reload</a>
  <a class="edit" href="https://github.com/abcdan/chainson/edit/master/website/pages/api.md">Edit on GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></aside></div></main>
 <footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span><a href="/changelog/">Changelog</a> · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
 <dialog aria-label="Search docs"><div class="query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div class="results"></div></dialog>

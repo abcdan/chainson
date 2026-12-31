@@ -56,8 +56,24 @@
     .<span class="fn">slice</span>(<span class="num">0</span>, <span class="num">10</span>)
     .<span class="fn">map</span>(([id]) =&gt; id);
 }</code></pre></div><h2 id="repeated-searches">Repeated searches</h2>
-<p>An exact lookup by key uses the in-memory Map. A scan can visit every player. Sorting all the players takes more work even when you only keep ten. If your app runs the same filter every frame, cache the result and rebuild it after changes, undo or reload. For multiple indexes or concurrent writers, consider SQLite.</p>
-<p><a href="/benchmarks/">Compare lookup, filter and ranking times</a> · <a href="/showcases/game-saves/">Save a game checkpoint</a></p>
+<p>For one query, scanning the Map avoids setup. If a game checks inventories each turn, create an index once and keep it for the open session. Every matching player counts once, even if they carry two torches.</p>
+<div class="snippet"><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button><pre><code><span class="kw">const</span> items = <span class="kw">await</span> db.<span class="fn">index</span>(<span class="str">'items'</span>, { kind: <span class="str">'multi'</span> });
+<span class="kw">const</span> names = <span class="kw">await</span> db.<span class="fn">index</span>(<span class="str">'name'</span>, { kind: <span class="str">'text'</span> });
+
+items.<span class="fn">count</span>(<span class="str">'torch'</span>);       <span class="comment">// 2</span>
+items.<span class="fn">keys</span>(<span class="str">'map'</span>);          <span class="comment">// ['p2', 'p3']</span>
+names.<span class="fn">countContaining</span>(<span class="str">'Mi'</span>); <span class="comment">// 2, case sensitive</span></code></pre></div><p>A numeric index can keep a leaderboard up to date. It returns player IDs, so you only need to fetch the winners. Here the index groups players by level.</p>
+<div class="snippet"><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button><pre><code><span class="kw">const</span> coins = <span class="kw">await</span> db.<span class="fn">index</span>(<span class="str">'coins'</span>, {
+  kind: <span class="str">'number'</span>,
+  groupBy: <span class="str">'level'</span>,
+});
+
+coins.<span class="fn">top</span>(<span class="num">2</span>);              <span class="comment">// ['p2', 'p1']</span>
+coins.<span class="fn">countAtLeast</span>(<span class="num">30</span>);    <span class="comment">// 2</span>
+coins.<span class="fn">countAtLeast</span>(<span class="num">30</span>, <span class="num">8</span>); <span class="comment">// 1 player at level 8</span>
+<span class="kw">await</span> db.<span class="fn">update</span>(<span class="str">'p3.coins'</span>, <span class="num">80</span>);
+coins.<span class="fn">top</span>(<span class="num">2</span>);              <span class="comment">// ['p3', 'p2']</span></code></pre></div><p>Run these snippets with the three players above while the database is open. Indexes follow saved changes. Creating them uses memory and adds work to writes, so keep only the ones you use. Dispose of an individual index with <code>items.dispose()</code> or close the database to release them all.</p>
+<p><a href="/api/#index">Read the index reference</a> · <a href="/benchmarks/">Compare lookup, filter and ranking times</a> · <a href="/showcases/game-saves/">Save a game checkpoint</a></p>
 
  <a class="next" href="/docs/storage/">Storage and locking <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></article>
  <aside class="outline"><strong>On this page</strong><a href="#read-one-value">Read one value</a><a href="#search-and-filter">Search and filter</a><a href="#rank-a-leaderboard">Rank a leaderboard</a><a href="#repeated-searches">Repeated searches</a>
