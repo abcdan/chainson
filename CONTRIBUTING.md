@@ -2,6 +2,10 @@
 
 Use Node.js 22 and run `npm ci`. Run `npm run prepare-for-release` to format, lint, compile and test. Run `npm run bench -- --quick` for the CI benchmark smoke test. See the [benchmark guide](benchmarks/) for full runs.
 
+## Coverage
+
+Run `npm run build && npm run test:coverage` on Node.js 24. CI runs the normal suite on Node.js 22 and checks coverage on 24. The built-in test runner measures the compiled library in `lib/`. The minimums are 99% lines, 95% branches and 99% functions. Look at the uncovered branches and add assertions for the behavior a user would observe. Keep file operations inside each test's temporary directory.
+
 ## Documentation
 
 Edit the guides and reference in `website/pages/`, the landing page in `website/home.mjs` and shared navigation in `website/ui.mjs`. Fonts, artwork, CSS and client-side JavaScript live in `website/static/`.

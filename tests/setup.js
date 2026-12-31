@@ -6,5 +6,5 @@ module.exports = (name, callback) =>
   test(name, (t) => {
     const dir = fs.mkdtempSync(path.join(__dirname, '.chain-'));
     t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-    return callback(path.join(dir, 'testchain'));
+    return callback(path.join(dir, 'testchain'), t);
   });
