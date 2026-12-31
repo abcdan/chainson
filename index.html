@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chainson · A database in one JSON file</title><meta name="description" content="Save local data in a JSON file with a Map API, automatic writes, backups and undo. Zero runtime dependencies for Node.js and Bun.">
 <link rel="canonical" href="https://chainson.js.org/"><link rel="icon" href="/static/mark.svg">
-<meta property="og:image" content="https://chainson.js.org/static/alpine.webp"><meta property="og:title" content="Chainson · A database in one JSON file"><meta property="og:description" content="Save local data in a JSON file with a Map API, automatic writes, backups and undo. Zero runtime dependencies for Node.js and Bun.">
-<meta name="theme-color" content="#070e20">
+<meta property="og:image" content="https://chainson.js.org/static/social.png"><meta property="og:title" content="Chainson · A database in one JSON file"><meta property="og:description" content="Save local data in a JSON file with a Map API, automatic writes, backups and undo. Zero runtime dependencies for Node.js and Bun.">
+<meta name="theme-color" content="#faf9f4">
 <link rel="preload" href="/static/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/site.css"><script defer src="/static/site.js"></script></head>
 <body class="home"><a class="skip" href="#main">Skip to content</a>
@@ -12,85 +12,83 @@
 <a class="github" href="https://github.com/abcdan/chainson" aria-label="GitHub repository"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7A11.55 11.55 0 0 0 8.35 23.2c.58.1.79-.25.79-.56v-2.15c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.26.45-2.3 1.19-3.11-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.79.12 3.08.74.81 1.18 1.85 1.18 3.11 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.15v3.19c0 .31.21.67.8.56A11.55 11.55 0 0 0 12 .7Z"/></svg></a>
 <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="mobile"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 17h18"/></svg></button></div></div>
 <nav id="mobile" hidden><a href="/docs/">Docs</a><a href="/api/">API reference</a><a href="/examples/">Examples</a><a href="/changelog/">Changelog</a></nav></header>
-<main id="main"><section class="hero"><div class="wrap">
- <a class="version" href="/changelog/"><span></span>Chainson v1.0.0 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
- <h1>A database in<br><em>one JSON file.</em></h1>
- <p>A lightweight, local database for Node.js and Bun.<br class="wide"> A familiar Map API, automatic saves, zero dependencies.</p>
- <div class="actions"><a class="primary" href="/docs/">Get started <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
- <button class="install" data-command="npm install chainson" title="Copy install command"><span>$</span>npm install chainson <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button></div>
- </div></section>
- <section class="wrap tour" id="tour">
- <div class="tour-intro"><div class="label"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1C13.5 9 15 10.5 23 12 15 13.5 13.5 15 12 23 10.5 15 9 13.5 1 12 9 10.5 10.5 9 12 1Z"/></svg> Quick tour</div>
- <h2>See it in action.</h2><p>Choose an example, then switch to <code>cabin.json</code> to see what Chainson saves.</p>
- <div class="choices"><button data-example="0" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6a8 3 0 1 1-16 0 8 3 0 1 1 16 0ZM4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"/></svg>Write and read<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button data-example="1" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12m3 3a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm12-12a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM18 9q0 9-9 9"/></svg>Use nested keys<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><button data-example="2" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7M12 7v5l3 2"/></svg>Undo a change<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div>
- </div>
- <div class="editor"><div class="editorbar"><button aria-pressed="true" data-view="code"><b>JS</b>app.mjs</button><button aria-pressed="false" data-view="file"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H6q-2 0-2 2v4l-2 3 2 3v4q0 2 2 2h3M15 3h3q2 0 2 2v4l2 3-2 3v4q0 2-2 2h-3"/></svg>cabin.json</button><button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button></div>
- <pre data-panel="0-code" aria-label="Write and read code" ><code><span class="line"><span class="kw">import</span> <span class="type">Chainson</span> <span class="kw">from</span> <span class="str">'chainson'</span>;</span>
-<span class="line"></span>
-<span class="line"><span class="kw">const</span> db = <span class="kw">await</span> <span class="type">Chainson</span>.<span class="fn">open</span>(<span class="str">'cabin'</span>);</span>
-<span class="line"></span>
-<span class="line"><span class="kw">await</span> db.<span class="fn">set</span>(<span class="str">'name'</span>, <span class="str">'Pine Ridge'</span>);</span>
-<span class="line"><span class="kw">await</span> db.<span class="fn">set</span>(<span class="str">'guests'</span>, <span class="num">4</span>);</span>
-<span class="line"></span>
-<span class="line">console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class="fn">get</span>(<span class="str">'name'</span>));</span>
-<span class="line"><span class="comment">// Pine Ridge</span></span></code></pre><pre data-panel="0-file" aria-label="Write and read file" hidden><code><span class="line">{</span>
-<span class="line">  <span class="str">&quot;version&quot;</span>: <span class="str">&quot;1.0.0&quot;</span>,</span>
-<span class="line">  <span class="str">&quot;createdAt&quot;</span>: <span class="str">&quot;2026-12-31T09:00:03.527Z&quot;</span>,</span>
-<span class="line">  <span class="str">&quot;updatedAt&quot;</span>: <span class="str">&quot;2026-12-31T09:00:03.531Z&quot;</span>,</span>
-<span class="line">  <span class="str">&quot;chain&quot;</span>: {</span>
-<span class="line">    <span class="str">&quot;chainsuccess&quot;</span>: <span class="num">true</span>,</span>
-<span class="line">    <span class="str">&quot;name&quot;</span>: <span class="str">&quot;Pine Ridge&quot;</span>,</span>
-<span class="line">    <span class="str">&quot;guests&quot;</span>: <span class="num">4</span></span>
-<span class="line">  },</span>
-<span class="line">  <span class="str">&quot;encoding&quot;</span>: <span class="str">&quot;maps-v1&quot;</span></span>
-<span class="line">}</span></code></pre><pre data-panel="1-code" aria-label="Use nested keys code" hidden><code><span class="line"><span class="kw">import</span> <span class="type">Chainson</span> <span class="kw">from</span> <span class="str">'chainson'</span>;</span>
-<span class="line"></span>
-<span class="line"><span class="kw">const</span> db = <span class="kw">await</span> <span class="type">Chainson</span>.<span class="fn">open</span>(<span class="str">'cabin'</span>);</span>
-<span class="line"></span>
-<span class="line"><span class="kw">await</span> db.<span class="fn">set</span>(<span class="str">'location.country'</span>, <span class="str">'Norway'</span>);</span>
-<span class="line"><span class="kw">await</span> db.<span class="fn">set</span>(<span class="str">'location.elevation'</span>, <span class="num">820</span>);</span>
-<span class="line"></span>
-<span class="line">console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class="fn">get</span>(<span class="str">'location.country'</span>));</span>
-<span class="line"><span class="comment">// Norway</span></span></code></pre><pre data-panel="1-file" aria-label="Use nested keys file" hidden><code><span class="line">{</span>
-<span class="line">  <span class="str">&quot;version&quot;</span>: <span class="str">&quot;1.0.0&quot;</span>,</span>
-<span class="line">  <span class="str">&quot;createdAt&quot;</span>: <span class="str">&quot;2026-12-31T09:00:03.579Z&quot;</span>,</span>
-<span class="line">  <span class="str">&quot;updatedAt&quot;</span>: <span class="str">&quot;2026-12-31T09:00:03.583Z&quot;</span>,</span>
-<span class="line">  <span class="str">&quot;chain&quot;</span>: {</span>
-<span class="line">    <span class="str">&quot;chainsuccess&quot;</span>: <span class="num">true</span>,</span>
-<span class="line">    <span class="str">&quot;location&quot;</span>: {</span>
-<span class="line">      <span class="str">&quot;country&quot;</span>: <span class="str">&quot;Norway&quot;</span>,</span>
-<span class="line">      <span class="str">&quot;elevation&quot;</span>: <span class="num">820</span></span>
-<span class="line">    }</span>
-<span class="line">  },</span>
-<span class="line">  <span class="str">&quot;encoding&quot;</span>: <span class="str">&quot;maps-v1&quot;</span></span>
-<span class="line">}</span></code></pre><pre data-panel="2-code" aria-label="Undo a change code" hidden><code><span class="line"><span class="kw">import</span> <span class="type">Chainson</span> <span class="kw">from</span> <span class="str">'chainson'</span>;</span>
-<span class="line"></span>
-<span class="line"><span class="kw">const</span> db = <span class="kw">await</span> <span class="type">Chainson</span>.<span class="fn">open</span>(<span class="str">'cabin'</span>, {</span>
-<span class="line">  undoLimit: <span class="num">5</span></span>
-<span class="line">});</span>
-<span class="line"></span>
-<span class="line"><span class="kw">await</span> db.<span class="fn">set</span>(<span class="str">'guests'</span>, <span class="num">2</span>);</span>
-<span class="line"><span class="kw">await</span> db.<span class="fn">update</span>(<span class="str">'guests'</span>, <span class="num">4</span>);</span>
-<span class="line"><span class="kw">await</span> db.<span class="fn">undo</span>();</span>
-<span class="line"></span>
-<span class="line">console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class="fn">get</span>(<span class="str">'guests'</span>));</span>
-<span class="line"><span class="comment">// 2</span></span></code></pre><pre data-panel="2-file" aria-label="Undo a change file" hidden><code><span class="line">{</span>
-<span class="line">  <span class="str">&quot;version&quot;</span>: <span class="str">&quot;1.0.0&quot;</span>,</span>
-<span class="line">  <span class="str">&quot;createdAt&quot;</span>: <span class="str">&quot;2026-12-31T09:00:03.627Z&quot;</span>,</span>
-<span class="line">  <span class="str">&quot;updatedAt&quot;</span>: <span class="str">&quot;2026-12-31T09:00:03.632Z&quot;</span>,</span>
-<span class="line">  <span class="str">&quot;chain&quot;</span>: {</span>
-<span class="line">    <span class="str">&quot;chainsuccess&quot;</span>: <span class="num">true</span>,</span>
-<span class="line">    <span class="str">&quot;guests&quot;</span>: <span class="num">2</span></span>
-<span class="line">  },</span>
-<span class="line">  <span class="str">&quot;history&quot;</span>: [</span>
-<span class="line">    <span class="str">&quot;{\&quot;chain\&quot;:{\&quot;chainsuccess\&quot;:true},\&quot;encoding\&quot;:\&quot;maps-v1\&quot;}&quot;</span></span>
-<span class="line">  ],</span>
-<span class="line">  <span class="str">&quot;encoding&quot;</span>: <span class="str">&quot;maps-v1&quot;</span></span>
-<span class="line">}</span></code></pre></div>
+<main id="main"><div class="wrap">
+ <section class="intro">
+ <div><h1>Chainson</h1>
+ <p>A JSON file database for Node.js and Bun.<br>Read and write keys with a Map-style API.</p>
+ <div class="actions">
+ <button class="install" data-command="npm install chainson" title="Copy install command"><span>$</span> npm install chainson <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button>
+ <a class="primary" href="/docs/">Getting started <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div></div>
+ <img src="/static/disks.svg" width="460" height="320" alt="">
  </section>
- <section class="wrap further"><h2>Explore the docs.</h2>
- <div><a href="/docs/"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><h3>Getting started <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>Install Chainson and save your first record.</p></a><a href="/api/"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></svg><h3>API reference <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>Check method signatures, return values and options.</p></a><a href="/docs/recovery/"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7M12 7v5l3 2"/></svg><h3>Backups and recovery <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></h3><p>Set up snapshots and recover a damaged file.</p></a></div>
- </section></main>
+ <section id="tour" aria-label="Example programs and saved files">
+ <div class="choices"><button data-example="0" aria-pressed="true">Save a setting</button><button data-example="1" aria-pressed="false">Nested keys</button><button data-example="2" aria-pressed="false">Undo a write</button><a href="/examples/">More examples <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+ <div class="pair"><section class="editor"><h2><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></svg>app.mjs<button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button></h2>
+ <pre data-panel="0" ><code><span class="kw">import</span> <span class="type">Chainson</span> <span class="kw">from</span> <span class="str">'chainson'</span>;
+
+<span class="kw">const</span> db = <span class="kw">await</span> <span class="type">Chainson</span>.<span class="fn">open</span>(<span class="str">'settings'</span>);
+
+<span class="kw">await</span> db.<span class="fn">set</span>(<span class="str">'theme'</span>, <span class="str">'dark'</span>);
+
+console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class="fn">get</span>(<span class="str">'theme'</span>)); <span class="comment">// dark</span></code></pre><pre data-panel="1" hidden><code><span class="kw">import</span> <span class="type">Chainson</span> <span class="kw">from</span> <span class="str">'chainson'</span>;
+
+<span class="kw">const</span> db = <span class="kw">await</span> <span class="type">Chainson</span>.<span class="fn">open</span>(<span class="str">'settings'</span>);
+
+<span class="kw">await</span> db.<span class="fn">set</span>(<span class="str">'editor.size'</span>, <span class="num">14</span>);
+<span class="kw">await</span> db.<span class="fn">set</span>(<span class="str">'editor.wrap'</span>, <span class="num">true</span>);
+
+console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class="fn">get</span>(<span class="str">'editor.size'</span>)); <span class="comment">// 14</span></code></pre><pre data-panel="2" hidden><code><span class="kw">import</span> <span class="type">Chainson</span> <span class="kw">from</span> <span class="str">'chainson'</span>;
+
+<span class="kw">const</span> db = <span class="kw">await</span> <span class="type">Chainson</span>.<span class="fn">open</span>(<span class="str">'settings'</span>, {
+  undoLimit: <span class="num">2</span>
+});
+
+<span class="kw">await</span> db.<span class="fn">set</span>(<span class="str">'theme'</span>, <span class="str">'dark'</span>);
+<span class="kw">await</span> db.<span class="fn">update</span>(<span class="str">'theme'</span>, <span class="str">'light'</span>);
+<span class="kw">await</span> db.<span class="fn">undo</span>();
+
+console.<span class="fn">log</span>(<span class="kw">await</span> db.<span class="fn">get</span>(<span class="str">'theme'</span>)); <span class="comment">// dark</span></code></pre></section><section class="editor"><h2><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H6q-2 0-2 2v4l-2 3 2 3v4q0 2 2 2h3M15 3h3q2 0 2 2v4l2 3-2 3v4q0 2-2 2h-3"/></svg>settings.json<button type="button" class="copy" aria-label="Copy code" title="Copy code"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-1-2-1H5q-2 0-2 2v8q0 2 2 2"/></svg><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></button></h2>
+ <pre data-panel="0" ><code>{
+  <span class="str">&quot;version&quot;</span>: <span class="str">&quot;1.0.0&quot;</span>,
+  <span class="str">&quot;createdAt&quot;</span>: <span class="str">&quot;2026-12-31T09:19:34.639Z&quot;</span>,
+  <span class="str">&quot;updatedAt&quot;</span>: <span class="str">&quot;2026-12-31T09:19:34.642Z&quot;</span>,
+  <span class="str">&quot;chain&quot;</span>: {
+    <span class="str">&quot;chainsuccess&quot;</span>: <span class="num">true</span>,
+    <span class="str">&quot;theme&quot;</span>: <span class="str">&quot;dark&quot;</span>
+  },
+  <span class="str">&quot;encoding&quot;</span>: <span class="str">&quot;maps-v1&quot;</span>
+}</code></pre><pre data-panel="1" hidden><code>{
+  <span class="str">&quot;version&quot;</span>: <span class="str">&quot;1.0.0&quot;</span>,
+  <span class="str">&quot;createdAt&quot;</span>: <span class="str">&quot;2026-12-31T09:19:34.688Z&quot;</span>,
+  <span class="str">&quot;updatedAt&quot;</span>: <span class="str">&quot;2026-12-31T09:19:34.692Z&quot;</span>,
+  <span class="str">&quot;chain&quot;</span>: {
+    <span class="str">&quot;chainsuccess&quot;</span>: <span class="num">true</span>,
+    <span class="str">&quot;editor&quot;</span>: {
+      <span class="str">&quot;size&quot;</span>: <span class="num">14</span>,
+      <span class="str">&quot;wrap&quot;</span>: <span class="num">true</span>
+    }
+  },
+  <span class="str">&quot;encoding&quot;</span>: <span class="str">&quot;maps-v1&quot;</span>
+}</code></pre><pre data-panel="2" hidden><code>{
+  <span class="str">&quot;version&quot;</span>: <span class="str">&quot;1.0.0&quot;</span>,
+  <span class="str">&quot;createdAt&quot;</span>: <span class="str">&quot;2026-12-31T09:19:34.736Z&quot;</span>,
+  <span class="str">&quot;updatedAt&quot;</span>: <span class="str">&quot;2026-12-31T09:19:34.742Z&quot;</span>,
+  <span class="str">&quot;chain&quot;</span>: {
+    <span class="str">&quot;chainsuccess&quot;</span>: <span class="num">true</span>,
+    <span class="str">&quot;theme&quot;</span>: <span class="str">&quot;dark&quot;</span>
+  },
+  <span class="str">&quot;history&quot;</span>: [
+    <span class="str">&quot;{\&quot;chain\&quot;:{\&quot;chainsuccess\&quot;:true},\&quot;encoding\&quot;:\&quot;maps-v1\&quot;}&quot;</span>
+  ],
+  <span class="str">&quot;encoding&quot;</span>: <span class="str">&quot;maps-v1&quot;</span>
+}</code></pre></section></div>
+ <p class="note">Each example starts with an empty directory. Chainson adds <a href="/api/options/#includesuccess"><code>chainsuccess</code></a> to new files by default.</p>
+ </section>
+ <section class="fit"><h2>When to use Chainson</h2>
+ <p>For a CLI config, a local cache or a small personal project, you can keep the whole database in one file. Chainson has no runtime dependencies.</p>
+ <p>Every instance loads the file into memory and rewrites it on each save. If several processes need to write at once, read about <a href="/docs/storage/">locking and stale writes</a> before choosing Chainson.</p>
+ <p>Using an alpha version? Check how <a href="/docs/migration/">v1.0.0 handles dotted keys</a> before upgrading.</p></section>
+ </div></main>
 <footer><div class="wrap"><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="38" height="38">Chainson</a><span>v1.0.0 · Apache 2.0</span><nav><a href="/docs/">Docs</a><a href="https://www.npmjs.com/package/chainson">npm</a><a href="https://github.com/abcdan/chainson">GitHub <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav></div></footer>
 <dialog aria-label="Search docs"><div class="query"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" aria-label="Search terms" placeholder="Search guides, methods, and examples…" autocomplete="off"><button aria-label="Close search"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div><div class="results"></div></dialog>
 <div id="status" role="status"></div>
