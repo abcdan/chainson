@@ -61,19 +61,20 @@ npm ci --prefix benchmarks/storage
 node benchmarks/storage/run.js > /tmp/chainson-results.json
 ```
 
-The lowdb dependency stays in the benchmark subdirectory. The script uses
-synchronous APIs, precomputed keys and integer values. It rotates the four
-implementations through each position three times in 12 timed rounds after
-three warmups. Each round measures 20,000 reads followed by 16 updates
-saved separately. It checks read totals and verifies all final values on
-reopen. The clock includes JavaScript loop overhead. Storage guarantees differ,
-especially SQLite's per-update transaction and plain JSON's direct overwrite.
+The lowdb dependency stays in the benchmark subdirectory. Thirty timed rounds
+follow three warmups. Each round measures 20,000 synchronous reads, 16 single saves
+and four groups of 16 keys saved together. A separate promise run awaits each
+save. Adapter order rotates. The script checks read totals and verifies all final
+values on reopen. SQLite commits once per save. JSONL includes periodic compaction.
 
 The site reads [the measured batches](storage/results.json) at build time.
-When refreshing them, review the environment and workload described in
-`website/pages/benchmarks.md` before committing a replacement.
+Review the environment and workload in `website/pages/benchmarks.md` before
+committing a replacement. A [separate checksum benchmark](hashing) measures
+nine implementations with strings and buffers.
 
 ## JSON Lines experiment
+
+Historical prototype. The 1.2 comparison above uses the shipping JSONL implementation.
 
 Run `node benchmarks/storage/jsonl.js` after building the library. It creates
 temporary fixtures only. The first line holds a snapshot and subsequent
@@ -86,5 +87,5 @@ a missing middle record and a cleanly truncated tail.
 [Recorded batches](storage/jsonl-results.json) cover only single-writer
 updates of existing flat integer keys. The log has no compaction, history,
 undo, migration or crash recovery. Full-file revision checks take progressively
-more work as the log grows. See the [design notes](https://chainson.js.org/benchmarks/#json-lines-experiment)
-before interpreting the results. This script is excluded from npm.
+more work as the log grows. See the [current design](https://chainson.js.org/docs/storage/#json-lines)
+for differences. This script is excluded from npm.

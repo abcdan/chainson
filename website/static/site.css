@@ -1162,7 +1162,7 @@ td:first-child {
 }
 .measurement {
   display: grid;
-  grid-template-columns: 86px 1fr 82px;
+  grid-template-columns: 135px 1fr 82px;
   align-items: center;
   gap: 12px;
   padding: 8px 0;
@@ -1178,7 +1178,8 @@ td:first-child {
   background: #464740;
   width: var(--small);
 }
-.scale + .measurement i {
+.scale + .measurement i,
+.scale + .measurement + .measurement i {
   background: #ff5725;
 }
 .measurement b {
@@ -1220,7 +1221,7 @@ td:first-child {
 }
 @media (max-width: 480px) {
   .measurement {
-    grid-template-columns: 74px 1fr 70px;
+    grid-template-columns: 114px 1fr 62px;
     gap: 8px;
     font-size: 14px;
   }

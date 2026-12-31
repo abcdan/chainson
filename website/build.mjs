@@ -17,7 +17,7 @@ const pages = [
   ['Start here', 'Choosing an API', '/docs/modes/', 'modes'],
   ['Guides', 'Storage and locking', '/docs/storage/', 'storage'],
   ['Guides', 'Backups and recovery', '/docs/recovery/', 'recovery'],
-  ['Guides', 'Upgrading to 1.1', '/docs/migration/', 'migration'],
+  ['Guides', 'Upgrading to 1.2', '/docs/migration/', 'migration'],
   ['Reference', 'API reference', '/api/', 'api'],
   ['Reference', 'Options', '/api/options/', 'options'],
   ['Resources', 'Examples', '/examples/', 'examples'],

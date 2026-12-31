@@ -11,7 +11,7 @@ function median(samples, batches = settings.batches) {
   const mid = Math.floor(sorted.length / 2);
   return (sorted[mid] + sorted[sorted.length - 1 - mid]) / 2;
 }
-const names = ['Chainson', 'lowdb', 'SQLite', 'Plain JSON'];
+const names = ['Chainson JSONL', 'Chainson JSON', 'lowdb', 'SQLite', 'Plain JSON'];
 const sizes = [100, 2000];
 const rows = names.map((name) => ({
   name,
@@ -34,35 +34,43 @@ export function chart() {
  ${times.map(({ write }) => `<b>${write.toFixed(2)} ms</b>`).join('')}</div>`,
    )
    .join('')}
- <p>Median time per update, one writer on Node.js. Each option offers different safeguards. <a href="/benchmarks/">See results and method</a></p></figure>`;
+ <p>Median blocking save, one writer on Node.js. JSONL holds a lock until close. Safeguards differ. <a href="/benchmarks/">See results and method</a></p></figure>`;
 }
-function logComparison() {
-  const trial = JSON.parse(readFileSync('benchmarks/storage/jsonl-results.json'));
-  const ms = (samples) => median(samples, trial.settings.batches).toFixed(2);
+function table(data, size, sync) {
+  const selected = data.filter((row) => row.size === size);
+  assert.deepEqual(
+    selected.map((row) => row.name),
+    sync ? names : names.slice(0, 3),
+  );
+  const ms = (samples) => (median(samples) / 1000).toFixed(3);
+  const mean = (samples) => (samples.reduce((total, x) => total + x, 0) / samples.length / 1000).toFixed(3);
   return [
-    '| Keys | Format | Save | Open | Bytes |',
-    '| ---: | --- | ---: | ---: | ---: |',
-    ...trial.results.map(
-      ({ size, name, writeMs, openMs, bytes }) =>
-        `| ${size.toLocaleString('en-US')} | ${name} | ${ms(writeMs)} | ${ms(openMs)} | ${bytes.toLocaleString('en-US')} |`,
+    '| Storage | ' + (sync ? 'Read (µs) | ' : '') + 'Save | Mean save | 16 keys | Mean 16 |',
+    '| --- | ' + (sync ? '---: | ' : '') + '---: | ---: | ---: | ---: |',
+    ...selected.map(
+      (row) =>
+        '| ' +
+        row.name +
+        ' | ' +
+        (sync ? median(row.reads).toFixed(3) + ' | ' : '') +
+        [ms(row.writes), mean(row.writes), ms(row.groups), mean(row.groups)].join(' | ') +
+        ' |',
     ),
   ].join('\n');
 }
+
 export function benchmarkPage(text) {
-  const table = sizes
-    .map((size, i) =>
+  const tables = sizes
+    .map((size) =>
       [
         '## ' + size.toLocaleString('en-US') + ' keys',
-        '',
-        '| Storage | Read (µs) | Save (ms) |',
-        '| --- | ---: | ---: |',
-        ...rows.map(({ name, times }) => `| ${name} | ${times[i].read.toFixed(3)} | ${times[i].write.toFixed(3)} |`),
-      ].join('\n'),
+        'Blocking API',
+        table(report.results, size, true),
+        'Promise API, one save awaited at a time',
+        table(report.asyncResults, size, false),
+      ].join('\n\n'),
     )
     .join('\n\n');
   const environment = `Chainson ${report.chainson}, lowdb ${report.lowdb} and SQLite ${report.sqlite} on Node.js ${report.node}, ${report.platform}, ${report.cpu}. Recorded ${report.date.slice(0, 10)}.`;
-  return text
-    .replace('{{jsonl}}', logComparison())
-    .replace('{{results}}', table)
-    .replace('{{environment}}', environment);
+  return text.replace('{{results}}', tables).replace('{{environment}}', environment);
 }
